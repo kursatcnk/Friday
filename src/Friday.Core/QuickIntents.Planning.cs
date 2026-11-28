@@ -15,6 +15,13 @@ public static partial class QuickIntents
             return Command("gun_plani");
         }
 
+        // "Yarın için 3 iş planla", "yarını planla": gün planı yalnızca bugünün kalanını kurar; yarın için yarının gündemi
+        // (etkinlikler, hatırlatmalar, son günü gelen işler) söylenir. Eskiden model 46 sn düşünüp "yapamadım" diyordu.
+        if (TomorrowPlanRequest().IsMatch(sentence))
+        {
+            return Command("takvim", ("gun", "yarin"));
+        }
+
         if (NetworkQuestion().IsMatch(sentence))
         {
             return Command("baglanti");
@@ -70,6 +77,9 @@ public static partial class QuickIntents
             ? Command("uygulama_sesi", ("islem", action), ("ad", app), ("deger", level))
             : null;
     }
+
+    [GeneratedRegex(@"^(?:yarını|yarınımı) planla(?:r mısın|yalım)?$|^yarın için (?:(?:bir|iki|üç|dört|beş|\d+) )?(?:(?:iş|görev)(?:ler)? )?(?:plan(?:la|layalım)|plan (?:yap|çıkar|hazırla))(?:r mısın)?$|^yarının planı(?: ne| nedir)?$")]
+    private static partial Regex TomorrowPlanRequest();
 
     [GeneratedRegex(@"^(?:günümü|bugünü|günü|bugünümü) planla(?:r mısın|yalım)?$|^(?:bugün için |günlük )?(?:bir )?plan (?:yap|çıkar|hazırla)$|^(?:bugünün|günün) planı(?: ne| nedir)?$|^bugün ne zaman ne yapayım$")]
     private static partial Regex DayPlanRequest();

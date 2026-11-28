@@ -312,4 +312,15 @@ public class EverydayFixesTests
             }
         }
     }
+
+    [Theory]
+    [InlineData("yarın için 3 iş planla")]
+    [InlineData("yarını planla")]
+    [InlineData("yarın için plan yap")]
+    public void PlansForTomorrowWithTomorrowsAgenda(string sentence)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("takvim", command?.Tool);
+        Assert.Equal("yarin", command!.Arguments["gun"]);
+    }
 }
