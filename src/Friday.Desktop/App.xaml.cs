@@ -410,6 +410,7 @@ public sealed partial class App : Application, IDisposable
             SmartModelInstalled = SmartModelInstalled(paths, settings),
             BackupData = () => BackupData(paths, ledger),
             TestCalendar = url => tools.Calendar.TestAsync(url, CancellationToken.None),
+            AddNote = text => Recorded("not ekleme", () => notes.Add(text, DateTime.Now)),
             AddTodo = text => Recorded($"\"{text}\" işini ekleme", () => todos.Add(text, DateTime.Now)),
             ToggleTodo = (id, done) => Recorded($"{TodoName(id)} {(done ? "tamamlama" : "yeniden açma")}", () =>
             {

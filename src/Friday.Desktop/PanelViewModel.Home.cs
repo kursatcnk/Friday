@@ -47,7 +47,7 @@ public sealed partial class PanelViewModel
     public ObservableCollection<SystemRow> SystemRows { get; } = [];
 
     [ObservableProperty]
-    private string _systemNote = "";
+    private string _systemNote = "Ölçülüyor…";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HomeEditorLabel))]

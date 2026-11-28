@@ -40,6 +40,20 @@ public sealed partial class PanelViewModel
 
     private bool CanAddTodo() => NewTodo.Trim().Length > 0;
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddNoteCommand))]
+    private string _newNote = "";
+
+    private bool CanAddNote() => NewNote.Trim().Length > 0;
+
+    /// <summary>Bugün ekranındaki not kutusu: sesli "not al" ile aynı dosyaya yazar.</summary>
+    [RelayCommand(CanExecute = nameof(CanAddNote))]
+    private void AddNote()
+    {
+        _actions.AddNote(NewNote.Trim());
+        NewNote = "";
+    }
+
     [RelayCommand(CanExecute = nameof(CanAddTodo))]
     private void AddTodo()
     {

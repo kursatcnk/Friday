@@ -178,6 +178,8 @@ public sealed class PanelActions
 
     public Action<string> AddTodo { get; init; } = _ => { };
 
+    public Action<string> AddNote { get; init; } = _ => { };
+
     /// <summary>İşi tamamlar ya da yeniden açar.</summary>
     public Action<string, bool> ToggleTodo { get; init; } = (_, _) => { };
 

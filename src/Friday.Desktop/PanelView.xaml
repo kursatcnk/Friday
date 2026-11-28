@@ -720,7 +720,7 @@
                                         </Button>
                                     </Grid>
                                     <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,6,0,0" Visibility="{Binding HasNotes, Converter={StaticResource Hidden}}"
-                                               Text="&quot;Not al: süt ve ekmek&quot; de, buraya yazayım. &quot;Notlarımı oku&quot; deyince okurum."/>
+                                               Text="Aşağıya yaz ya da &quot;not al: süt ve ekmek&quot; de. &quot;Notlarımı oku&quot; deyince okurum."/>
                                     <ItemsControl ItemsSource="{Binding RecentNotes}" Margin="0,6,0,0">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="{x:Type local:NoteView}">
@@ -735,6 +735,27 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
+                                    <!-- Hızlı not: yazıp Enter; notes.md'ye saatle eklenir, Ctrl+Z geri alır. -->
+                                    <Grid Margin="0,8,0,0">
+                                        <TextBox Text="{Binding NewNote, UpdateSourceTrigger=PropertyChanged}" Padding="12,7" FontSize="12.5" AutomationProperties.Name="Yeni not">
+                                            <TextBox.InputBindings>
+                                                <KeyBinding Key="Enter" Command="{Binding AddNoteCommand}"/>
+                                            </TextBox.InputBindings>
+                                        </TextBox>
+                                        <TextBlock Text="Not yaz, Enter'a bas" Foreground="{DynamicResource FaintBrush}" IsHitTestVisible="False" Margin="14,0,0,0"
+                                                   VerticalAlignment="Center" FontSize="12.5">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding NewNote}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
                                 </StackPanel>
                             </Border>
                         <!-- Ekran süresi: en çok kullanılan uygulamalar ve siteler. -->
