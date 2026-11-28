@@ -191,6 +191,32 @@ public sealed class ExpenseBook : IRestorableStore
         }
     }
 
+    /// <summary>En son eklenen harcama; yoksa null.</summary>
+    public Expense? Newest()
+    {
+        lock (_gate)
+        {
+            return _data.Items.MaxBy(item => item.When);
+        }
+    }
+
+    /// <summary>"Yanlış, 60 liraydı": bir harcamanın tutarını düzeltir.</summary>
+    public Expense? SetAmount(string id, decimal amount)
+    {
+        lock (_gate)
+        {
+            var index = _data.Items.FindIndex(item => item.Id == id);
+            if (index < 0)
+            {
+                return null;
+            }
+
+            _data.Items[index] = _data.Items[index] with { Amount = Math.Round(amount, 2) };
+            Save();
+            return _data.Items[index];
+        }
+    }
+
     public Expense Add(decimal amount, string note, DateTime when, string? category = null)
     {
         var clean = CleanNote(note);

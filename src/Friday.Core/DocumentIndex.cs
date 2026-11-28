@@ -333,6 +333,7 @@ public static partial class AgentPlan
         "uyandırırım", "takip edeceğim", "dürteceğim", "seslenirim", "sesleneceğim", "kaydedeceğim", "ekleyeceğim", "not edeceğim",
         "kaydediyorum", "ekliyorum", "not ediyorum", "kuruyorum", "hatırlatıyorum", "yazdım bile", "listene attım", "listeye attım",
         "hatırlayacağım", "bilgilendireceğim", "bilgilendiririm", "uyaracağım", "uyarırım",
+        "güncelledim", "güncelliyorum", "düzelttim", "düzeltiyorum", "değiştirdim", "erteledim", "taşıdım", "iptal ettim",
         "taslağını hazırladım", "taslağı hazırladım", "taslak hazırladım", "e-postayı hazırladım", "e-postanı hazırladım", "maili hazırladım",
         "mailini hazırladım", "taslağını açtım", "taslağı açtım",
         "beklettim", "duraklattım", "askıya aldım", "devam ettiriyorum", "devam ettirdim", "molanı uzattım", "molayı uzattım", "odağı uzattım",

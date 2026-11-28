@@ -186,6 +186,16 @@ public sealed partial class AssistantTools
         var amount = decimal.TryParse(amountText.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : 0;
         switch (Simplify(action))
         {
+            case "duzelt":
+                // "Kahve 80 lira" → "yanlış, 60 liraydı": son 10 dakikada eklenen harcamanın tutarı düzeltilir. Eskiden model
+                // "güncelledim" deyip hiçbir şey yapmıyordu.
+                if (book.Newest() is not { } newestExpense || now - newestExpense.When > TimeSpan.FromMinutes(10) || amount <= 0 || book.SetAmount(newestExpense.Id, amount) is not { } fixedExpense)
+                {
+                    return new QuickReply("Düzeltilecek yeni bir harcama yok; tutarı değiştirmek için harcamayı silip yeniden söyleyebilirsin.");
+                }
+
+                ledger.Record(DataFlow.Local, "Harcama", "Bir harcamanın tutarı düzeltildi");
+                return new QuickReply($"Düzelttim: {(fixedExpense.Note.Length > 0 ? fixedExpense.Note.ToLower(Turkish) : fixedExpense.Category.ToLower(Turkish))}, {ExpenseBook.Spoken(fixedExpense.Amount)} (önce {ExpenseBook.Spoken(newestExpense.Amount)} idi).");
             case "ekle":
                 if (amount <= 0 || amount > 10_000_000)
                 {

@@ -41,6 +41,13 @@ public sealed partial class AssistantTools
         }
 
         var now = DateTime.Now;
+        // "Rapor yaz ekle" → "onu önemli yap": zamir son eklenen açık işi gösterir; eskiden "onu" diye bir iş aranıyordu.
+        if (text.Trim().ToLower(Turkish) is "onu" or "bunu" or "şunu" or "o" or "bu" or "son işi" or "sonuncuyu" or "son eklediğimi"
+            && todos.Open.MaxBy(item => item.Created) is { } newestTodo)
+        {
+            text = newestTodo.Text;
+        }
+
         switch (Simplify(action))
         {
             case "ekle":

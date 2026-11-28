@@ -367,4 +367,41 @@ public class EverydayFixesTests
         Assert.Equal("geri_al", command?.Tool);
         Assert.Equal("yeni", command!.Arguments["islem"]);
     }
+
+    [Theory]
+    [InlineData("yanlış, 60 liraydı", "60")]
+    [InlineData("hayır 75,5 lira", "75.5")]
+    public void CorrectsTheAmountJustSaved(string sentence, string amount)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("harcama", command?.Tool);
+        Assert.Equal("duzelt", command!.Arguments["islem"]);
+        Assert.Equal(amount, command.Arguments["tutar"]);
+    }
+
+    [Fact]
+    public void ChangesAnExpenseAmount()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "friday-expenses-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var book = new ExpenseBook(Path.Combine(folder, "expenses.json"));
+            var now = new DateTime(2026, 11, 28, 12, 0, 0);
+            book.Add(150, "market", now);
+            var coffee = book.Add(80, "kahve", now.AddMinutes(1));
+            Assert.Equal(coffee.Id, book.Newest()?.Id);
+            Assert.Equal(60, book.SetAmount(coffee.Id, 60)?.Amount);
+            Assert.Equal(60, book.Newest()?.Amount);
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+    }
+
+    [Fact]
+    public void UpdatingWithoutAToolIsAClaim() => Assert.True(AgentPlan.ClaimsAction("Harcamanı 60 lira olarak güncelledim."));
 }

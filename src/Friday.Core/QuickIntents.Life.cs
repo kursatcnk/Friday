@@ -56,6 +56,11 @@ public static partial class QuickIntents
 
     private static QuickCommand? Life(string sentence)
     {
+        if (AmountCorrection().Match(sentence) is { Success: true } amountFix)
+        {
+            return Command("harcama", ("islem", "duzelt"), ("tutar", amountFix.Groups["a"].Value.Replace(',', '.')));
+        }
+
         if (HabitAdd().Match(sentence) is { Success: true } add && add.Groups["x"].Value.Trim().Length > 1)
         {
             return Command("aliskanlik", ("islem", "ekle"), ("ad", add.Groups["x"].Value.Trim()));
@@ -171,6 +176,10 @@ public static partial class QuickIntents
 
     [GeneratedRegex(@"^(?:aylık )?bütçe(?:m|mi|yi)? (?<a>[\d.,]+(?: bin)?|[\p{L}]+(?: [\p{L}]+){0,3}?) (?:lira|tl)(?:['’]?(?:ye|ya|e|a))?(?: olsun| yap| ayarla| olarak ayarla| çek)?$")]
     private static partial Regex BudgetSet();
+
+    /// <summary>"Yanlış, 60 liraydı", "hayır 60 lira": az önce kaydedilen harcamanın tutarı.</summary>
+    [GeneratedRegex(@"^(?:hayır|yok|yanlış|pardon|düzeltiyorum)[,]? (?:o )?(?<a>\d+(?:[.,]\d+)?) (?:lira|tl)(?:ydı|ydi|dı|di| olacak| olmalı)?$")]
+    private static partial Regex AmountCorrection();
 
     /// <summary>"Market harcamamı sil", "son kahve harcamasını kaldır".</summary>
     [GeneratedRegex(@"^(?:son )?(?<x>\p{L}+(?: \p{L}+)?) harcama(?:sını|mı|yı) (?:sil|geri al|iptal et|kaldır)$")]
