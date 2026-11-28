@@ -377,6 +377,10 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:(?:en )?son (?:notu|notumu|yazdığım notu|aldığım notu|eklediğim notu)|(?<x>.+?) notunu) (?:sil|kaldır|unut)(?:ir misin|ebilir misin|sene)?$")]
     private static partial Regex NoteDelete();
 
+    /// <summary>"Bugün kaç bardak su içtim": soru; eskiden su sayacına bir bardak ekleniyordu.</summary>
+    [GeneratedRegex(@"^(?:bugün )?(?:kaç bardak|ne kadar) su içtim$|^(?:bugün )?kaç bardak su (?:oldu|içmişim)$")]
+    private static partial Regex WaterQuestion();
+
     private static QuickCommand? Timer(string sentence)
     {
         if (TimerCancel().IsMatch(sentence))
@@ -564,6 +568,7 @@ public static partial class QuickIntents
             _ when BreakRequest().IsMatch(sentence) => "mola",
             _ when BreathingRequest().IsMatch(sentence) => "nefes",
             _ when StretchRequest().IsMatch(sentence) => "esneme",
+            _ when WaterQuestion().IsMatch(sentence) => "su_durum",
             _ when WaterLog().IsMatch(sentence) => "su",
             _ when DayStatus().IsMatch(sentence) => "durum",
             _ when WeekStatus().IsMatch(sentence) => "hafta",

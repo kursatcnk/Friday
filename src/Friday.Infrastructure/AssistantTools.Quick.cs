@@ -522,6 +522,7 @@ public sealed partial class AssistantTools
             "nefes" => RhythmCoach.Breathe(),
             "esneme" => RhythmCoach.Stretch(),
             "su" => WaterWithHabit(coach),
+            "su_durum" => coach.WaterSoFar(),
             "durum" => coach.Status(),
             "hafta" => coach.WeekSummary(),
             "kaldigimyer" => Resume(),

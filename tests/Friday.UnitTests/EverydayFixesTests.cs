@@ -334,4 +334,14 @@ public class EverydayFixesTests
         Assert.Equal(routine, command!.Arguments["ad"]);
         Assert.Equal(step, command.Arguments["metin"], ignoreCase: true);
     }
+
+    [Theory]
+    [InlineData("bugün kaç bardak su içtim", "su_durum")]
+    [InlineData("su içtim", "su")]
+    public void AskingAboutWaterDoesNotCountAGlass(string sentence, string action)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("ritim", command?.Tool);
+        Assert.Equal(action, command!.Arguments["islem"]);
+    }
 }

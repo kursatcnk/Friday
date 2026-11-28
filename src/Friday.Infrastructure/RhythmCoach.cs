@@ -417,6 +417,18 @@ public sealed partial class RhythmCoach : IDisposable
         return new QuickReply("Mola önerileri yeniden açık.");
     }
 
+    /// <summary>"Bugün kaç bardak su içtim": sayaç artmaz, yalnızca söylenir.</summary>
+    public QuickReply WaterSoFar()
+    {
+        int glasses;
+        lock (_gate)
+        {
+            glasses = _tracker.Today.Water;
+        }
+
+        return new QuickReply(glasses == 0 ? "Bugün henüz su içtiğini söylemedin." : $"Bugün {glasses} bardak su içtin.");
+    }
+
     public QuickReply Water()
     {
         int glasses;
