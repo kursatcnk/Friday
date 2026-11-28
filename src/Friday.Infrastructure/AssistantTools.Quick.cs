@@ -81,6 +81,7 @@ public sealed partial class AssistantTools
                 "rutin" => await RoutineReplyAsync(Arg("ad"), cancellationToken).ConfigureAwait(false),
                 "video_ac" => new QuickReply(await OpenVideoAsync(Arg("arama"), cancellationToken).ConfigureAwait(false)),
                 "ritim" => RhythmCommand(Arg("islem"), Arg("dakika"), Arg("is"), Arg("donem")),
+                "hatirlatici" when Arg("islem") == "duzelt" => FixNewestReminder(Arg("zaman")),
                 "hatirlatici" when Arg("islem") == "ne_zaman" => ReminderCommand(Arg("islem"), "", Arg("metin")) is { Length: > 0 } when ? new QuickReply(when) : null,
                 "hatirlatici" => new QuickReply(ReminderCommand(Arg("islem"), Arg("zaman"), Arg("metin"), Arg("tekrar"))),
                 "not" => new QuickReply(NoteCommand(Arg("islem"), Arg("metin"))),
@@ -129,6 +130,9 @@ public sealed partial class AssistantTools
                 "ozel_gunler" => SpecialDaysCommand(),
                 "haftalik_rapor" => WeeklyReportFile(),
                 "ne_yapayim" => NextAction(),
+                "geri_al" when Arg("islem") == "yeni" => Changes.Entries is { Count: > 0 } done && DateTime.Now - done[^1].At < TimeSpan.FromMinutes(3)
+                    ? UndoCommand("geri_al")
+                    : new QuickReply("Tamam, vazgeçtik."),
                 "geri_al" => UndoCommand(Arg("islem")),
                 "duzeltme" => CorrectionCommand(Arg("islem")),
                 "aktif_saatler" => ActiveHoursAnswer(),
@@ -418,6 +422,19 @@ public sealed partial class AssistantTools
     }
 
     /// <summary>"Ne kadar kaldı": çalışan zamanlayıcılar (en fazla üç) ve süren odak.</summary>
+    /// <summary>
+    /// "Hayır 10'da": son 10 dakikada kurulan (zamanlayıcı olmayan) hatırlatma yeni saate alınır. Eskiden model
+    /// "güncelliyorum" deyip hiçbir şey yapmıyordu. Yakın zamanda kurulan yoksa söz dil modeline gider.
+    /// </summary>
+    private QuickReply? FixNewestReminder(string when)
+    {
+        var now = DateTime.Now;
+        var newest = reminders.Upcoming.Where(item => item.Trigger is null).MaxBy(item => item.Created);
+        return newest is { IsTimer: false } && now - newest.Created < TimeSpan.FromMinutes(10)
+            ? new QuickReply(ReminderCommand("tasi", when, ""))
+            : null;
+    }
+
     /// <summary>Çalışan zamanlayıcıları (kısa süreli, saatli hatırlatmalar) kaldırır.</summary>
     internal string CancelTimers(DateTime now)
     {

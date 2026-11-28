@@ -51,11 +51,16 @@ if (options.Ask is { } question)
     world.Assistant.Diagnostics += (_, line) => Console.WriteLine($"{At()} model  {line}");
     world.Assistant.ToolStarted += (_, tool) => Console.WriteLine($"{At()} araç   {tool}");
     world.Assistant.AssistantSaid += (_, text) => Console.WriteLine($"{At()} ekran  {text.ReplaceLineEndings(" ")}");
-    var quick = QuickIntents.Match(question);
-    Console.WriteLine("Hızlı komut: " + (quick is null ? "yok" : $"{quick.Tool} {string.Join(";", quick.Arguments.Select(pair => $"{pair.Key}={pair.Value}"))}{(quick.Tentative ? " (belirsiz)" : "")}"));
-    using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(90));
-    await world.Assistant.AskAsync(question, limit.Token);
-    Console.WriteLine($"{At()} cevap  {lastReply}");
+    // "önce → sonra": aynı sohbette art arda sorulur (düzeltme ve bağlam cümleleri için).
+    foreach (var turn in question.Split(" → ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    {
+        var quick = QuickIntents.Match(turn);
+        Console.WriteLine($"» {turn}");
+        Console.WriteLine("Hızlı komut: " + (quick is null ? "yok" : $"{quick.Tool} {string.Join(";", quick.Arguments.Select(pair => $"{pair.Key}={pair.Value}"))}{(quick.Tentative ? " (belirsiz)" : "")}"));
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        await world.Assistant.AskAsync(turn, limit.Token);
+        Console.WriteLine($"{At()} cevap  {lastReply}");
+    }
     Console.WriteLine($"Araçlar: {string.Join(", ", world.TakeUsedTools())}");
     return 0;
 }

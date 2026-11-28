@@ -7,6 +7,10 @@ public static partial class QuickIntents
 {
     private static QuickCommand? Undo(string sentence) =>
         UndoRequest().IsMatch(sentence) ? Command("geri_al", ("islem", "geri_al"))
+        // "10 dakika sonra haber ver" → "onu iptal et": az önce yapılan değişiklik geri alınır (yalnızca son birkaç dakikadaysa).
+        : JustNowCancel().IsMatch(sentence) ? Command("geri_al", ("islem", "yeni"))
+        // "Yarın 9'da dişçiyi hatırlat" → "hayır 10'da": az önce kurulan hatırlatmanın saati düzeltilir.
+        : TimeCorrection().Match(sentence) is { Success: true } fix ? Command("hatirlatici", ("islem", "duzelt"), ("zaman", fix.Groups["when"].Value.Trim()))
         : RedoRequest().IsMatch(sentence) ? Command("geri_al", ("islem", "geri_getir"))
         : ChangesQuestion().IsMatch(sentence) ? Command("geri_al", ("islem", "liste"))
         : CorrectionsReset().IsMatch(sentence) ? Command("duzeltme", ("islem", "sifirla"))
@@ -16,6 +20,12 @@ public static partial class QuickIntents
 
     [GeneratedRegex(@"^(?:ben )?genelde (?:saat )?(?:kaçta|ne zaman) (?:başlıyorum|bırakıyorum|bilgisayar başındayım|bilgisayarı bırakıyorum|çalışmayı bırakıyorum|günü bitiriyorum|yatıyorum)$|^günüm genelde (?:ne zaman|kaçta) (?:bitiyor|başlıyor)$|^(?:günlük ritmim|aktif saatlerim|bilgisayar başında olduğum saatler|çalışma saatlerim) (?:ne|neler|nasıl|ne öğrendin)$|^hangi saatlerde bilgisayar başındayım$")]
     private static partial Regex DayShapeQuestion();
+
+    [GeneratedRegex(@"^(?:(?:onu|bunu|şunu) (?:iptal et|sil|kaldır|geri al)|iptal et|vazgeçtim|boş ver(?: onu)?|boşver(?: onu)?|onu istemiyorum)$")]
+    private static partial Regex JustNowCancel();
+
+    [GeneratedRegex(@"^(?:hayır|yok|pardon|yanlış(?: oldu)?|düzeltiyorum)[,]? (?:saat )?(?<when>(?:(?:yarın|bugün|akşam|sabah|öğlen|gece) )?(?:\d{1,2}(?::\d{2})?|bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|on bir|on iki)(?:\.\d{2})?['’]?(?:da|de|ta|te|ya|ye|a|e))(?: olsun| olacak| olmalı| kur)?$")]
+    private static partial Regex TimeCorrection();
 
     [GeneratedRegex(@"^(?:öğrendiğin |bütün )?düzeltmeleri (?:unut|sıfırla|sil|temizle)$")]
     private static partial Regex CorrectionsReset();

@@ -344,4 +344,27 @@ public class EverydayFixesTests
         Assert.Equal("ritim", command?.Tool);
         Assert.Equal(action, command!.Arguments["islem"]);
     }
+
+    [Theory]
+    [InlineData("hayır 10'da", "10'da")]
+    [InlineData("Hayır, saat 11'de", "11'de")]
+    [InlineData("yok yarın 9'da olsun", "yarın 9'da")]
+    public void CorrectsTheTimeJustSet(string sentence, string when)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("hatirlatici", command?.Tool);
+        Assert.Equal("duzelt", command!.Arguments["islem"]);
+        Assert.Equal(when, command.Arguments["zaman"]);
+    }
+
+    [Theory]
+    [InlineData("onu iptal et")]
+    [InlineData("vazgeçtim")]
+    [InlineData("boş ver")]
+    public void CancelsWhatWasJustDone(string sentence)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("geri_al", command?.Tool);
+        Assert.Equal("yeni", command!.Arguments["islem"]);
+    }
 }
