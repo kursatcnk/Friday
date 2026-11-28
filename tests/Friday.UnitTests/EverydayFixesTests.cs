@@ -404,4 +404,21 @@ public class EverydayFixesTests
 
     [Fact]
     public void UpdatingWithoutAToolIsAClaim() => Assert.True(AgentPlan.ClaimsAction("Harcamanı 60 lira olarak güncelledim."));
+
+    [Theory]
+    [InlineData("annemi aramayı hatırlat", "annemi aramayı")]
+    [InlineData("faturayı ödemeyi unutma", "faturayı ödemeyi")]
+    public void AsksWhenAReminderHasNoTime(string sentence, string what)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("hatirlatici", command?.Tool);
+        Assert.Equal("sor", command!.Arguments["islem"]);
+        Assert.Equal(what, command.Arguments["metin"]);
+    }
+
+    [Theory]
+    [InlineData("bunu unutma")]
+    [InlineData("yarın annemi aramayı hatırlat")]
+    public void ATimeOrAPronounIsNotAnUntimedReminder(string sentence) =>
+        Assert.NotEqual("sor", QuickIntents.Match(sentence)?.Arguments.GetValueOrDefault("islem"));
 }

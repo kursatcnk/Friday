@@ -82,6 +82,7 @@ public sealed partial class AssistantTools
                 "video_ac" => new QuickReply(await OpenVideoAsync(Arg("arama"), cancellationToken).ConfigureAwait(false)),
                 "ritim" => RhythmCommand(Arg("islem"), Arg("dakika"), Arg("is"), Arg("donem")),
                 "hatirlatici" when Arg("islem") == "duzelt" => FixNewestReminder(Arg("zaman")),
+                "hatirlatici" when Arg("islem") == "sor" => new QuickReply("Ne zaman hatırlatayım? Ör. \"akşam 9'da\", \"yarın sabah\", \"1 saat sonra\"."),
                 "hatirlatici" when Arg("islem") == "ne_zaman" => ReminderCommand(Arg("islem"), "", Arg("metin")) is { Length: > 0 } when ? new QuickReply(when) : null,
                 "hatirlatici" => new QuickReply(ReminderCommand(Arg("islem"), Arg("zaman"), Arg("metin"), Arg("tekrar"))),
                 "not" => new QuickReply(NoteCommand(Arg("islem"), Arg("metin"))),
@@ -481,7 +482,7 @@ public sealed partial class AssistantTools
         var span = TurkishGrammar.Duration(minutes);
         return string.IsNullOrWhiteSpace(note)
             ? $"Tamam, {span} sonra haber veririm."
-            : $"Tamam, {span} sonra {note} hatırlatırım.";
+            : $"Tamam, {span} sonra {TurkishGrammar.ToYou(note.Trim())} hatırlatırım.";
     }
 
     private async Task<QuickReply?> RoutineReplyAsync(string name, CancellationToken cancellationToken)

@@ -1185,8 +1185,20 @@ public sealed class FridayAssistant : IDisposable
             ? CompoundCommand.Split(text, command, Quick)
             : null;
 
-        // "Dolar kaç"tan sonra "peki euro?", "market listeme süt ekle"den sonra "yumurta da" (bkz. FollowUp).
+        // "Annemi aramayı hatırlat" → "Ne zaman?" → "akşam 9'da": söylenen zaman bekleyen hatırlatmayla birleşir.
         var spoken = text;
+        if (command is null or { Tentative: true } && compound is null && !answering && !checklist && correction.Length == 0
+            && _lastQuick is { Command: { Tool: "hatirlatici" } asked } pending && DateTime.Now - pending.At < FollowUp.Window
+            && asked.Arguments.GetValueOrDefault("islem") == "sor" && asked.Arguments.GetValueOrDefault("metin") is { Length: > 0 } waiting
+            && Quick($"{text.Trim().TrimEnd('.', '!', '?')} {waiting} hatırlat") is { Tool: "hatirlatici" or "kosullu_hatirlatici" or "zamanlayici", Tentative: false } timed
+            && timed.Arguments.GetValueOrDefault("islem") != "sor")
+        {
+            spoken = $"{text.Trim().TrimEnd('.', '!', '?')} {waiting} hatırlat";
+            FridayLog.Info($"Bekleyen hatırlatmanın zamanı: \"{text}\" → \"{spoken}\"");
+            command = timed;
+        }
+
+        // "Dolar kaç"tan sonra "peki euro?", "market listeme süt ekle"den sonra "yumurta da" (bkz. FollowUp).
         if (command is null && compound is null && !answering && !checklist && correction.Length == 0
             && _lastQuick is { } previous && DateTime.Now - previous.At < FollowUp.Window
             && FollowUp.Resolve(text, previous.Text, previous.Command, Quick) is { } follow)

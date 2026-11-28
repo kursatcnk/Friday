@@ -163,13 +163,31 @@ public static partial class QuickIntents
             ?? TodoDone(sentence)
             ?? CloseApp(sentence)
             ?? App(sentence)
-            ?? DoneSaid(sentence);
+            ?? DoneSaid(sentence)
+            ?? ReminderWithoutTime(sentence);
     }
 
     /// <summary>
     /// "Annemi aradım", "raporu gönderdim", "mail attım": birinci tekil geçmiş zamanlı kısa bir cümle açık bir işi
     /// karşılıyor olabilir (bkz. <see cref="DoneStatement"/>). Kesin değildir: eşleşen iş yoksa soru dil modeline gider.
     /// </summary>
+    /// <summary>
+    /// "Annemi aramayı hatırlat", "faturayı ödemeyi unutma": zaman söylenmemiş. Friday ne zaman diye sorar; sonraki söz
+    /// ("akşam 9'da") bununla birleşip hatırlatma kurulur. Eskiden model kendisi bir saat uyduruyordu (yarın 09:00, 23:59,
+    /// "1 dakikalık zamanlayıcı").
+    /// </summary>
+    private static QuickCommand? ReminderWithoutTime(string sentence) =>
+        UntimedReminder().Match(sentence) is { Success: true } match && match.Groups["x"].Value.Trim() is { Length: > 3 } what
+            && !TimeHint().IsMatch(what) && what is not ("bunu" or "şunu" or "onu" or "beni")
+            ? Command("hatirlatici", ("islem", "sor"), ("metin", what))
+            : null;
+
+    [GeneratedRegex(@"^(?<x>.+?) (?:hatırlat|hatırlatır mısın|hatırlatsana|hatırlatırsın|unutma|unutturma)$")]
+    private static partial Regex UntimedReminder();
+
+    [GeneratedRegex(@"\d|\b(?:sabah|öğlen|öğle|akşam|gece|yarın|bugün|saat|dakika|gün|hafta|ay|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|sonra|önce|her|bir|iki|üç|beş|on|yarım|dönünce|gelince|açılınca|açınca|olunca|bitince)\b")]
+    private static partial Regex TimeHint();
+
     private static QuickCommand? DoneSaid(string sentence) =>
         sentence.Split(' ').Length is >= 2 and <= 7 && DoneStatement.IsDoneStatement(sentence)
             ? new QuickCommand("yapilacak", new Dictionary<string, string> { ["islem"] = "yaptim", ["metin"] = sentence }, Tentative: true)
