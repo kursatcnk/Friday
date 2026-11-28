@@ -65,7 +65,7 @@ public static class ToolRouter
         (["bu belge", "bu sayfa", "bu pdf", "bu dosya", "bu sözleşme", "bu makale", "bu mail", "bu metin", "burada", "bunda", "önümdeki", "ekrandaki", "çevir",
           "evrak", "doküman", "döküman", "ödev", "incele", "açtığım", "açık olan", "ne yapmam gerek"], ["onumdeki"]),
         (["konuşmuştuk", "konuştuk", "konuştuğumuz", "demiştin", "dediğin", "söylemiştin", "söylediğin", "sormuştum", "sorduğum", "bahsetmiştin",
-          "bahsettiğin", "bahsetmiştik", "önermiştin", "önerdiğin", "anlatmıştın", "geçen sefer", "önceki sohbet", "hatırlıyor musun"], ["gecmis"])
+          "bahsettiğin", "bahsetmiştik", "önermiştin", "önerdiğin", "anlatmıştın", "anlatmıştım", "söylemiştim", "demiştim", "söylediğim", "dediğim", "geçen sefer", "önceki sohbet", "hatırlıyor musun"], ["gecmis"])
     ];
 
     /// <summary>Yalnızca sorunun konusundan çıkan araçlar (çekirdek ve son kullanılanlar hariç).</summary>
