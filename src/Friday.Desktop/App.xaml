@@ -98,6 +98,12 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Padding" Value="18"/>
+            <!-- Üzerine gelince kenar belirginleşir: kartın etkileşimli olduğu anlaşılır, renk değişmez. -->
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <!-- Düz düğme: ince kenar, üzerine gelince hafifçe aydınlanır. -->
