@@ -78,4 +78,49 @@ public class EverydayFixesTests
             }
         }
     }
+
+    [Theory]
+    [InlineData("faturayı öde işini tamamla", "faturayı öde")]
+    [InlineData("sunum işini bitir", "sunum")]
+    public void CompletingANamedTodoIsExplicit(string sentence, string item)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("yapilacak", command?.Tool);
+        Assert.Equal("tamamla", command!.Arguments["islem"]);
+        Assert.Equal(item, command.Arguments["metin"]);
+        Assert.Equal("1", command.Arguments["kesin"]);
+    }
+
+    [Fact]
+    public void ASharedVerbAloneDoesNotMatchAnotherTodo()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "friday-todos-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var todos = new TodoStore(Path.Combine(folder, "todos.json"));
+            todos.Add("Kirayı öde", DateTime.Now);
+            todos.Add("Elektrik faturasını öde", DateTime.Now);
+            Assert.Null(todos.Find("suyu öde"));
+            Assert.Equal("Elektrik faturasını öde", todos.Find("faturayı ödedim")?.Text);
+            Assert.Equal("Kirayı öde", todos.Find("kirayı öde")?.Text);
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("odaklanmam lazım 45 dakika", "45")]
+    [InlineData("45 dakika odaklanacağım", "45")]
+    [InlineData("odak modu", "25")]
+    public void StartsFocusWithTheDurationAnywhere(string sentence, string minutes)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("ritim", command?.Tool);
+        Assert.Equal(minutes, command!.Arguments["dakika"]);
+    }
 }

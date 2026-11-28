@@ -410,7 +410,7 @@ public sealed partial class ReminderStore : IRestorableStore
         {
             var timed = _items.Where(item => item.Trigger is null && item.Text != QuickIntents.AlarmText).ToList();
             var found = needle.Length == 0
-                ? timed.MaxBy(item => item.Created)
+                ? timed.OrderByDescending(item => item.Created).ThenBy(item => item.Due).FirstOrDefault()
                 : timed.Where(item => Mentions(item.Text, needle)).MinBy(item => item.Due);
             if (found is null || retime(found) is not { } due)
             {

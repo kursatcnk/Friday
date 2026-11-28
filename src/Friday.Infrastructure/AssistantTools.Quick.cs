@@ -118,7 +118,8 @@ public sealed partial class AssistantTools
                 "indirilenler" => DownloadsCommand(Arg("islem")),
                 "gun_sonu" => await DayEndAsync(cancellationToken).ConfigureAwait(false),
                 "onay" => await ConfirmAsync(Arg("cevap") == "evet", cancellationToken).ConfigureAwait(false),
-                "yapilacak" => TodoCommand(Arg("islem"), Arg("metin")),
+                "yapilacak" => TodoCommand(Arg("islem"), Arg("metin"))
+                    ?? (Arg("kesin") == "1" ? new QuickReply($"Listende \"{Arg("metin")}\" diye açık bir iş bulamadım.") : null),
                 "ortam" => AmbientCommand(Arg("islem"), Arg("tur"), Arg("dakika")),
                 "pano_gecmisi" => ClipboardHistoryCommand(Arg("islem"), Arg("sira")),
                 "uygulama_kapat" => CloseAppCommand(Arg("ad")),

@@ -142,9 +142,10 @@ public sealed class TodoStore : IRestorableStore
             return null;
         }
 
+        // "Faturayı öde" sorulunca "Kirayı öde" bulunuyordu: tek ortak söz sondaki fiil ("öde", "ara") ise eşleşme sayılmaz.
         lock (_gate)
         {
-            return _items.Where(item => !item.IsDone)
+            return _items.Where(item => !item.IsDone && SharesMoreThanTheVerb(Words(item.Text), words))
                 .Select(item => (Item: item, Score: Words(item.Text).Count(word => words.Any(other => Similar(word, other)))))
                 .Where(entry => entry.Score > 0 && entry.Score * 2 >= Math.Min(words.Count, Words(entry.Item.Text).Count))
                 .OrderByDescending(entry => entry.Score)
@@ -217,6 +218,9 @@ public sealed class TodoStore : IRestorableStore
         items.OrderBy(item => item.Due ?? DateOnly.MaxValue).ThenByDescending(item => item.Important).ThenBy(item => item.Created);
 
     /// <summary>Ekleri farklı olsa da aynı kelime sayılır: "faturayı", "fatura", "faturaları" → ilk 5 harf.</summary>
+    private static bool SharesMoreThanTheVerb(List<string> item, List<string> query) =>
+        item.Count == 1 || item.Take(item.Count - 1).Any(word => query.Any(other => Similar(word, other)));
+
     private static bool Similar(string first, string second) =>
         first == second || (first.Length >= 4 && second.Length >= 4 && first[..Math.Min(5, first.Length)] == second[..Math.Min(5, second.Length)]);
 

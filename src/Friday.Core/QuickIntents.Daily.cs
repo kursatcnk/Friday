@@ -72,10 +72,21 @@ public static partial class QuickIntents
     }
 
     /// <summary>"Faturayı ödedim": listede eşleşen iş varsa tamamlanır; yoksa soru dil modeline gider.</summary>
-    private static QuickCommand? TodoDone(string sentence) =>
-        TodoComplete().Match(sentence) is { Success: true } done && done.Groups["x"].Value.Trim().Length > 2
+    private static QuickCommand? TodoDone(string sentence)
+    {
+        // "Faturayı öde işini tamamla": açık bir istek; listede yoksa model başka bir işi (ör. "Kirayı öde") kapatıyordu.
+        if (TodoCompleteRequest().Match(sentence) is { Success: true } asked && asked.Groups["x"].Value.Trim().Length > 2)
+        {
+            return Command("yapilacak", ("islem", "tamamla"), ("metin", asked.Groups["x"].Value.Trim()), ("kesin", "1"));
+        }
+
+        return TodoComplete().Match(sentence) is { Success: true } done && done.Groups["x"].Value.Trim().Length > 2
             ? new QuickCommand("yapilacak", new Dictionary<string, string> { ["islem"] = "tamamla", ["metin"] = done.Groups["x"].Value.Trim() }, Tentative: true)
             : null;
+    }
+
+    [GeneratedRegex(@"^(?<x>.+?) (?:işini|görevini|maddesini) (?:tamamla|bitir|kapat|tamamlandı (?:olarak )?işaretle|yapıldı (?:olarak )?işaretle|listeden (?:çıkar|düş))(?:ır mısın|ır mısın|ebilir misin|sene)?$")]
+    private static partial Regex TodoCompleteRequest();
 
     private static QuickCommand? RecurringReminder(string sentence)
     {

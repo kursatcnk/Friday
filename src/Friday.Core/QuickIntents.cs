@@ -695,7 +695,7 @@ public static partial class QuickIntents
     private static partial Regex TimerRequest();
 
     // "odak modu", "25 dakika odaklanacağım", "pomodoro başlat", "elli dakikalık odak aç"
-    [GeneratedRegex(@"^(?:(?<n>[\p{L}\d]+(?: [\p{L}]+)?) dakika(?:lık)? )?(?:odak(?: modu(?:nu)?)?(?: aç)?|odaklan(?:mam lazım|mak istiyorum|acağım|alım)|pomodoro(?: aç)?)$")]
+    [GeneratedRegex(@"^(?:(?<n>[\p{L}\d]+(?: [\p{L}]+)?) dakika(?:lık)? )?(?:odak(?: modu(?:nu)?)?(?: aç)?|odaklan(?:mam lazım|mak istiyorum|acağım|alım)|pomodoro(?: aç)?)(?: (?<n>[\p{L}\d]+(?: [\p{L}]+)?) dakika(?:lık)?)?$")]
     private static partial Regex FocusStart();
 
     [GeneratedRegex(@"^(?:odak(?: modu(?:nu)?)?|odağı) (?:bitir|kapat|durdur|sonlandır)$")]
