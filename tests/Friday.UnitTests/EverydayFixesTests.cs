@@ -245,4 +245,36 @@ public class EverydayFixesTests
             }
         }
     }
+
+    [Theory]
+    [InlineData("parlaklığı azalt", "azalt", null)]
+    [InlineData("ekran parlaklığını 40 yap", null, "40")]
+    [InlineData("ekranı biraz aydınlat", "artir", null)]
+    public void ChangesBrightness(string sentence, string? direction, string? value)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("sistem", command?.Tool);
+        Assert.Equal("parlaklik", command!.Arguments["islem"]);
+        Assert.Equal(direction, command.Arguments.GetValueOrDefault("yon"));
+        Assert.Equal(value, command.Arguments.GetValueOrDefault("deger"));
+    }
+
+    [Theory]
+    [InlineData("pilim ne durumda")]
+    [InlineData("şarjım kaç")]
+    [InlineData("pil durumu")]
+    public void AnswersBatteryQuestions(string sentence)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("sistem", command?.Tool);
+        Assert.Equal("pil", command!.Arguments["islem"]);
+    }
+
+    [Fact]
+    public void ToolNamesAreNotSpoken() =>
+        Assert.Equal("Onaylıyor musun?", SpokenText.Clean("masaustu_kontrol Onaylıyor musun?"));
+
+    [Fact]
+    public void ReadsTheBatteryOrSaysThereIsNone() =>
+        Assert.Matches("^(Pil yüzde|Bu bilgisayarda pil yok|Pil durumunu okuyamadım)", Friday.Infrastructure.SystemControl.Battery());
 }

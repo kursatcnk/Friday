@@ -119,6 +119,7 @@ public sealed partial class AssistantTools
             "kapat" => SystemControl.ScheduleShutdown(
                 int.TryParse(minutesText.Split('.')[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var minutes) ? minutes : 1),
             "kapatiptal" => SystemControl.CancelShutdown(),
+            "pil" => SystemControl.Battery(),
             _ => $"Bilinmeyen bilgisayar işlemi: {action}"
         };
         ledger.Record(DataFlow.Local, "Bilgisayar", text);

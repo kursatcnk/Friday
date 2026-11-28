@@ -10,6 +10,8 @@ public static partial class SpokenText
     public static string Clean(string text)
     {
         var cleaned = MarkdownLinkPattern().Replace(text, "$1");
+        // "masaustu_kontrol Onaylıyor musun?": model ara sıra araç adını düz metne yazıyor; Türkçe sözcükte alt çizgi olmaz.
+        cleaned = ToolNamePattern().Replace(cleaned, "");
         cleaned = UrlPattern().Replace(cleaned, "bağlantı");
         cleaned = ListMarkerPattern().Replace(cleaned, "");
         cleaned = cleaned.Replace("**", "", StringComparison.Ordinal)
@@ -97,4 +99,7 @@ public static partial class SpokenText
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex WhitespacePattern();
+
+    [GeneratedRegex(@"\b[a-z]+(?:_[a-z]+)+\b")]
+    private static partial Regex ToolNamePattern();
 }

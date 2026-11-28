@@ -83,6 +83,13 @@ public static partial class QuickIntents
 
     private static QuickCommand? StatusReport(string sentence) => StatusRequest().IsMatch(sentence) ? Command("durum_raporu") : null;
 
+    // "parlaklığı azalt", "ekran parlaklığını 40 yap", "ekranı biraz karart"
+    [GeneratedRegex(@"^(?:(?:ekran(?:ın)? )?parlaklı(?:ğı|ğını|k) (?:biraz |daha )?(?:(?:yüzde )?(?<n>\d{1,3}) ?(?:yap|olsun|'?(?:e|a|ye|ya) (?:çek|getir|ayarla|indir|düşür))|(?<d>artır|arttır|yükselt|aç|azalt|düşür|kıs))|ekranı (?:biraz )?(?<d>karart|aydınlat))$")]
+    private static partial Regex BrightnessRequest();
+
+    [GeneratedRegex(@"^(?:pil(?:im)?|şarj(?:ım)?|batarya(?:m|nın)?)(?: durumu)?(?: ne durumda| kaç| yüzde kaç| nasıl| ne kadar(?: kaldı)?| kaç kaldı)?$|^kaç (?:pil|şarj)(?:ım)? (?:var|kaldı)$")]
+    private static partial Regex BatteryQuestion();
+
     private static QuickCommand? SystemControl(string sentence)
     {
         if (ShutdownRequest().Match(sentence) is { Success: true } shutdown)
@@ -90,6 +97,19 @@ public static partial class QuickIntents
             var amount = ParseNumber(shutdown.Groups["n"].Value) ?? 1;
             var minutes = shutdown.Groups["u"].Value == "saat" ? amount * 60 : amount;
             return Command("sistem", ("islem", "kapat"), ("dakika", Math.Max(1, minutes).ToString("0", CultureInfo.InvariantCulture)));
+        }
+
+        if (BrightnessRequest().Match(sentence) is { Success: true } bright)
+        {
+            var direction = bright.Groups["d"].Value is "azalt" or "düşür" or "kıs" or "karart" ? "azalt" : "artir";
+            return bright.Groups["n"].Success
+                ? Command("sistem", ("islem", "parlaklik"), ("deger", bright.Groups["n"].Value))
+                : Command("sistem", ("islem", "parlaklik"), ("yon", direction));
+        }
+
+        if (BatteryQuestion().IsMatch(sentence))
+        {
+            return Command("sistem", ("islem", "pil"));
         }
 
         if (ThemeRequest().Match(sentence) is { Success: true } theme)

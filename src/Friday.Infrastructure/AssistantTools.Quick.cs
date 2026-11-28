@@ -86,6 +86,7 @@ public sealed partial class AssistantTools
                 "hesap" => SpokenMath.Answer(Arg("soru")) is { } answer ? new QuickReply(answer) : null,
                 "gun_sayaci" => DayCountdown.Answer(Arg("hedef"), memory.Items, DateOnly.FromDateTime(DateTime.Now)) is { } left ? new QuickReply(left) : null,
                 "durum_raporu" => await StatusReportAsync(cancellationToken).ConfigureAwait(false),
+                "sistem" when Arg("islem") == "parlaklik" => new QuickReply(await Task.Run(() => SystemControl.Brightness(Arg("yon"), Arg("deger")), cancellationToken).ConfigureAwait(false)),
                 "sistem" => SystemCommand(Arg("islem"), Arg("dakika")),
                 "nobet" => await WatchCommandAsync(Arg("islem"), Arg("derece"), cancellationToken).ConfigureAwait(false),
                 "sans" => LuckCommand(Arg("islem"), Arg("adet"), Arg("en_az"), Arg("en_cok")),
