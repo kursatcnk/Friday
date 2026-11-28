@@ -570,6 +570,41 @@ public sealed class NoteStore(string file) : IRestorableStore
         return note;
     }
 
+    /// <summary>Son notu ya da metninde aranan söz geçen son notu siler; yoksa null. Ctrl+Z / "geri al" geri getirir.</summary>
+    public Note? RemoveLast(string? match = null)
+    {
+        Note? removed = null;
+        var needle = match?.Trim() ?? "";
+        lock (_gate)
+        {
+            if (!System.IO.File.Exists(file))
+            {
+                return null;
+            }
+
+            var lines = System.IO.File.ReadAllLines(file).ToList();
+            for (var index = lines.Count - 1; index >= 0; index--)
+            {
+                if (Parse(lines[index]) is { } note
+                    && (needle.Length == 0 || CultureInfo.GetCultureInfo("tr-TR").CompareInfo.IndexOf(note.Text, needle, CompareOptions.IgnoreCase) >= 0))
+                {
+                    UndoLog.Touching(this, file);
+                    lines.RemoveAt(index);
+                    System.IO.File.WriteAllText(file, string.Join("\n", lines) + "\n");
+                    removed = note;
+                    break;
+                }
+            }
+        }
+
+        if (removed is not null)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        return removed;
+    }
+
     private static Note? Parse(string line)
     {
         // "- [2026-11-17 14:35] süt al"

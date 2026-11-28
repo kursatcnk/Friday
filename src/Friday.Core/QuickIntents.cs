@@ -101,6 +101,7 @@ public static partial class QuickIntents
     {
         return Chat(sentence)
             ?? Front(sentence)
+            ?? AgendaAdd(sentence)
             ?? Reading(sentence)
             ?? Closing(sentence)
             ?? Trigger(sentence, triggers ?? [])
@@ -356,8 +357,33 @@ public static partial class QuickIntents
         return command.Length > 0 ? Command("medya", ("komut", command)) : null;
     }
 
+    /// <summary>
+    /// "Ajandama cuma 3'te dişçi ekle", "bunu takvimime yaz": Ajanda sayfasındaki Ekle kutusuyla aynı yol (saat varsa
+    /// hatırlatma, yoksa son günlü iş). Eskiden model bunu saatini işin metnine katarak yapılacaklara ekliyordu.
+    /// </summary>
+    private static QuickCommand? AgendaAdd(string sentence) =>
+        AgendaAddRequest().Match(sentence) is { Success: true } match && match.Groups["x"].Value.Trim() is { Length: > 1 } item
+            ? Command("ajanda_ekle", ("metin", item))
+            : null;
+
+    [GeneratedRegex(@"^(?:(?:ajandam|ajanda|takvimim|takvim|programım|program)(?:a|ya|e|ye) (?<x>.+?)|(?<x>.+?) (?:ajandam|ajanda|takvimim|takvim|programım|program)(?:a|ya|e|ye)) (?:ekle|yaz|koy|kaydet|gir|not et)(?:ir misin|er misin|ebilir misin|sene)?$")]
+    private static partial Regex AgendaAddRequest();
+
+    /// <summary>"Zamanlayıcıyı iptal et", "geri sayımı durdur": çalışan zamanlayıcılar kaldırılır.</summary>
+    [GeneratedRegex(@"^(?:(?:bütün |tüm |çalışan )?(?:zamanlayıcı(?:yı|ları|larımı|mı)?|geri sayım(?:ı|ları)?)) (?:iptal et|iptal|durdur|kapat|sil|kaldır|sustur|bitir)(?:ir misin|er misin|sene)?$")]
+    private static partial Regex TimerCancel();
+
+    /// <summary>"Son notumu sil", "süt notunu sil": son not ya da içinde o söz geçen son not silinir.</summary>
+    [GeneratedRegex(@"^(?:(?:en )?son (?:notu|notumu|yazdığım notu|aldığım notu|eklediğim notu)|(?<x>.+?) notunu) (?:sil|kaldır|unut)(?:ir misin|ebilir misin|sene)?$")]
+    private static partial Regex NoteDelete();
+
     private static QuickCommand? Timer(string sentence)
     {
+        if (TimerCancel().IsMatch(sentence))
+        {
+            return Command("zamanlayici", ("islem", "iptal"));
+        }
+
         // "Ne kadar kaldı", "zamanlayıcıda ne kadar kaldı": çalışan zamanlayıcıların ve odağın kalan süresi.
         if (TimeLeftQuestion().IsMatch(sentence))
         {
@@ -473,6 +499,12 @@ public static partial class QuickIntents
 
     private static QuickCommand? Notes(string sentence)
     {
+        if (NoteDelete().Match(sentence) is { Success: true } delete)
+        {
+            var which = delete.Groups["x"].Value.Trim();
+            return Command("not", ("islem", "sil"), ("metin", which is "son" or "en son" ? "" : which));
+        }
+
         if (NoteTake().Match(sentence) is { Success: true } take && take.Groups["x"].Value.Trim() is { Length: > 1 } note)
         {
             return Command("not", ("islem", "ekle"), ("metin", note));

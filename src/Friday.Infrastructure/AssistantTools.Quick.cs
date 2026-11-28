@@ -69,7 +69,13 @@ public sealed partial class AssistantTools
                     ? await ConvertCurrencyAsync(Arg("miktar"), Arg("kaynak"), Arg("hedef")).ConfigureAwait(false)
                     : new QuickReply(await CurrencySpeechAsync(Arg("birim"), cancellationToken).ConfigureAwait(false)),
                 "medya" => await MediaReplyAsync(Arg("komut"), Arg("deger")).ConfigureAwait(false),
-                "zamanlayici" => Arg("islem") == "kalan" ? TimeLeft(DateTime.Now) : new QuickReply(TimerSpeech(Arg("dakika"), Arg("not"))),
+                "zamanlayici" => Arg("islem") switch
+                {
+                    "kalan" => TimeLeft(DateTime.Now),
+                    "iptal" => new QuickReply(CancelTimers(DateTime.Now)),
+                    _ => new QuickReply(TimerSpeech(Arg("dakika"), Arg("not")))
+                },
+                "ajanda_ekle" => new QuickReply(await AddToAgendaAsync(Arg("metin"), cancellationToken).ConfigureAwait(false)),
                 "uygulama_ac" => FindApp(Arg("ad")) is { } app ? OpenAndRecord(app) : null,
                 "rutin" => await RoutineReplyAsync(Arg("ad"), cancellationToken).ConfigureAwait(false),
                 "video_ac" => new QuickReply(await OpenVideoAsync(Arg("arama"), cancellationToken).ConfigureAwait(false)),
@@ -409,6 +415,23 @@ public sealed partial class AssistantTools
     }
 
     /// <summary>"Ne kadar kaldı": çalışan zamanlayıcılar (en fazla üç) ve süren odak.</summary>
+    /// <summary>Çalışan zamanlayıcıları (kısa süreli, saatli hatırlatmalar) kaldırır.</summary>
+    internal string CancelTimers(DateTime now)
+    {
+        var active = Countdowns.Active(reminders.Upcoming, now);
+        foreach (var item in active)
+        {
+            reminders.Remove(item.Id);
+        }
+
+        return active.Count switch
+        {
+            0 => "Çalışan bir zamanlayıcı yok.",
+            1 => "Zamanlayıcıyı iptal ettim.",
+            var count => $"{count} zamanlayıcıyı iptal ettim."
+        };
+    }
+
     internal QuickReply TimeLeft(DateTime now)
     {
         var parts = Countdowns.Active(reminders.Upcoming, now).Take(3)

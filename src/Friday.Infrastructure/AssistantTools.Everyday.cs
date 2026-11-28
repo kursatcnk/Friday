@@ -139,6 +139,18 @@ public sealed partial class AssistantTools
 
     private string NoteCommand(string action, string text)
     {
+        if (Simplify(action) == "sil")
+        {
+            var target = text.Trim() is "son" or "en son" ? "" : text.Trim();
+            if (notes.RemoveLast(target) is { } gone)
+            {
+                ledger.Record(DataFlow.Local, "Not", "Bir not silindi");
+                return $"\"{gone.Text}\" notunu sildim. Yanlışlıkla olduysa \"geri al\" de.";
+            }
+
+            return target.Length == 0 ? "Silinecek bir not yok." : $"İçinde \"{target}\" geçen bir not bulamadım.";
+        }
+
         if (Simplify(action) == "ekle")
         {
             if (string.IsNullOrWhiteSpace(text))

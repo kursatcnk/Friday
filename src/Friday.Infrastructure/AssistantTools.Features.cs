@@ -76,7 +76,8 @@ public sealed partial class AssistantTools
         ("liste", "ekle" or "cikar" or "temizle") => true,
         ("yapilacaklar", "ekle" or "tamamla" or "onemli") => true,
         ("hatirlatici", "ekle" or "sil" or "tasi") => true,
-        ("not", "ekle") => true,
+        ("not", "ekle" or "sil") => true,
+        ("zamanlayici", "iptal") => true,
         ("hatirla", _) => true,
         ("ritim", var action) => action is not ("odaklar" or "durum" or "hafta" or "kaldigimyer"),
         _ => false
