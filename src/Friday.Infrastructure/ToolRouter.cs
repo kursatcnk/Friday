@@ -31,6 +31,8 @@ public static class ToolRouter
           "kaldığım yerden", "emek", "vakit ayır", "zaman ayır"], ["ritim", "pomodoro", "odak_hedefi", "isle_odak"]),
         (["müzik", "şarkı", "parça", "çalan", "spotify", "ses", "video", "youtube", "klip", "izle", "dinle"], ["medya", "uygulama_sesi", "video_ac", "sarki_kaydet"]),
         (["dosya", "klasör", "belge", "pdf", "word", "excel", "sunum", "sözleşme", "kontrat", "poliçe", "dekont", "makbuz", "rapor", "indir"], ["dosya_bul", "dosya_ac", "belgelerde_ara", "belge_oku", "dosya_kaydet"]),
+        (["nerede", "göster", "hangisi", "düğme", "buton", "menüsü", "sekmesi"], ["goster"]),
+        (["bluetooth", "wifi", "wi-fi", "kablosuz", "güç planı", "performans modu", "tasarruf", "çoğalt", "genişlet", "projeksiyon", "ayarlarını aç", "gece ışığı", "windows ayar"], ["windows_ayar"]),
         (["pencere", "sekme", "masaüstü", "masam", "masa düzen", "ekran", "tıkla", "yaz"], ["masaustu", "masaustu_kontrol", "pencere", "masa_duzeni", "ekran_suresi", "ekran_metni"]),
         (["bilgisayar", "sistem", "kilitle", "uyku", "tema", "disk", "temizl", "yavaş", "sıcak", "derece", "işlemci", "bellek", "ekran kartı", "kapat"], ["sistem_durumu", "bilgisayar", "durum_raporu", "temizlik", "disk_analizi", "nobet"]),
         (["internet", "bağlantı", "wi-fi", "wifi", "ping"], ["baglanti", "nobet"]),

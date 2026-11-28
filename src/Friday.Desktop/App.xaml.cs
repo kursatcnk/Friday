@@ -471,6 +471,7 @@ public sealed partial class App : Application, IDisposable
             panel.ReloadRoutines();
             panel.ReloadSnippets();
         });
+        tools.SpotRequested += (_, spot) => Ui(() => HighlightWindow.Flash(spot));
         tools.SettingsChanged += (_, _) => Ui(() =>
         {
             panel.ReloadRoutines();

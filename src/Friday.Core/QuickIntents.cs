@@ -101,6 +101,8 @@ public static partial class QuickIntents
     {
         return Chat(sentence)
             ?? Front(sentence)
+            ?? WindowsSetting(sentence)
+            ?? ShowOnScreen(sentence)
             ?? AgendaAdd(sentence)
             ?? Reading(sentence)
             ?? Closing(sentence)

@@ -9,6 +9,9 @@ public sealed record OpenWindow(IntPtr Handle, int ProcessId, string Process, st
 
 public sealed record BrowserTab(string Browser, string Title, bool Selected, IntPtr Window);
 
+/// <summary>Bulunan öğe ve içinde bulunduğu pencerenin ekrandaki yeri (fiziksel piksel).</summary>
+public sealed record Located(Friday.Core.ScreenSpot Spot, System.Windows.Rect Window);
+
 /// <summary>
 /// Masaüstünün yapısını Windows'un erişilebilirlik altyapısıyla (UI Automation) okur ve kullanır: pencereler,
 /// tarayıcı sekmeleri, düğmeler, yazı alanları. Ekran görüntüsündeki pikselleri tahmin etmek yerine gerçek veriyle
@@ -233,6 +236,39 @@ public static partial class Desktop
         NativeMethods.SetForegroundWindow(window);
         Thread.Sleep(150);
         return NativeMethods.GetForegroundWindow() == window;
+    }
+
+    /// <summary>
+    /// "Bana göster": penceredeki adı eşleşen öğe (düğme, menü, sekme, kutu, yazı) ve ekrandaki yeri; yoksa null.
+    /// Hiçbir şeye tıklamaz, pencereyi öne getirmez. Tam ad, sonra adla başlayan, sonra adı içeren ve kısa olan seçilir.
+    /// </summary>
+    public static Located? Locate(OpenWindow window, string name)
+    {
+        var wanted = AssistantTools.Simplify(name);
+        if (wanted.Length < 2)
+        {
+            return null;
+        }
+
+        var root = AutomationElement.FromHandle(window.Handle);
+        var condition = new OrCondition(Is(ControlType.Button), Is(ControlType.Hyperlink), Is(ControlType.MenuItem), Is(ControlType.ListItem),
+            Is(ControlType.TabItem), Is(ControlType.CheckBox), Is(ControlType.RadioButton), Is(ControlType.ComboBox), Is(ControlType.Edit),
+            Is(ControlType.TreeItem), Is(ControlType.SplitButton), Is(ControlType.Text));
+        var best = root.FindAll(TreeScope.Descendants, condition).Cast<AutomationElement>()
+            .Select(element => (Name: element.Current.Name ?? "", Box: element.Current.BoundingRectangle, Hidden: element.Current.IsOffscreen))
+            .Where(item => !item.Hidden && item.Name.Length > 0 && !item.Box.IsEmpty && item.Box.Width > 1 && item.Box.Height > 1)
+            .Select(item => (item.Name, item.Box, Key: AssistantTools.Simplify(item.Name)))
+            .Where(item => item.Key.Contains(wanted, StringComparison.Ordinal))
+            .OrderBy(item => item.Key == wanted ? 0 : item.Key.StartsWith(wanted, StringComparison.Ordinal) ? 1 : 2)
+            .ThenBy(item => item.Name.Length)
+            .FirstOrDefault();
+        if (best.Name is null)
+        {
+            return null;
+        }
+
+        var label = best.Name.Length > 40 ? best.Name[..40] + "…" : best.Name;
+        return new Located(new Friday.Core.ScreenSpot(best.Box.X, best.Box.Y, best.Box.Width, best.Box.Height, label), root.Current.BoundingRectangle);
     }
 
     /// <summary>Penceredeki adı eşleşen düğmeye, bağlantıya ya da menü öğesine basar.</summary>

@@ -14,6 +14,23 @@ public sealed partial class AssistantTools
 
     private async Task<string> LookAtScreenAsync(string question, bool wholeScreen, CancellationToken cancellationToken)
     {
+        // Önce pencerenin yazısı (UI Automation, ~1 sn): yeterliyse görme modeli hiç yüklenmez. Eskiden her "bu ne diyor"
+        // görme modelini yükleyip ekran görüntüsünü okutuyordu (~1 dakika).
+        if (!wholeScreen && !ScreenText.NeedsPicture(question) && await WindowTextAsync(cancellationToken).ConfigureAwait(false) is var (title, text) && ScreenText.IsUseful(text))
+        {
+            ledger.Record(DataFlow.Local, "Pencere metni", $"{title} · yazı olarak okundu, ekran görüntüsü alınmadı");
+            FridayLog.Info("Ekrana bakış pencere yazısından cevaplandı (görme modeli yüklenmedi)");
+            return (await chat.CompleteAsync(
+                Settings.OllamaModel,
+                "Kullanıcının bilgisayarında öndeki pencerenin yazılarını okuyorsun (ekran görüntüsü değil, pencerenin metni). Soruyu " +
+                "bu yazılara göre Türkçe, kısa ve net cevapla; cevabın sesli okunacak, en fazla 3 cümle kullan, markdown kullanma. Hata " +
+                "mesajı varsa ne anlama geldiğini ve nasıl çözüleceğini söyle. Yazılarda olmayan şeyleri uydurma.",
+                $"Pencere: {title}\n\nPencerede yazanlar:\n{text}\n\nSoru: {(string.IsNullOrWhiteSpace(question) ? "Ekranda ne var?" : question)}",
+                null,
+                null,
+                cancellationToken).ConfigureAwait(false)).Trim();
+        }
+
         var screen = ScreenCapture.Capture(wholeScreen);
         ledger.Record(DataFlow.Local, "Ekran görüntüsü",
             $"{screen.Title} · bellekte işlendi, kaydedilmedi, yerel modele verildi");
@@ -29,6 +46,28 @@ public sealed partial class AssistantTools
             "0",
             cancellationToken).ConfigureAwait(false);
         return answer;
+    }
+
+    /// <summary>Öndeki pencerenin başlığı ve yazısı; okunamazsa ya da 4 saniyede bitmezse boş.</summary>
+    private static async Task<(string Title, string Text)> WindowTextAsync(CancellationToken cancellationToken)
+    {
+        if (Desktop.Foreground() is not { } window)
+        {
+            return ("", "");
+        }
+
+        try
+        {
+            var text = await Task.Run(() => Desktop.ReadText(window, 6000), cancellationToken)
+                .WaitAsync(TimeSpan.FromSeconds(4), cancellationToken).ConfigureAwait(false);
+            return (Desktop.CleanTitle(window.Title), text);
+        }
+        catch (Exception exception) when (exception is TimeoutException or System.Windows.Automation.ElementNotAvailableException
+                                              or InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            FridayLog.Info("Pencere yazısı okunamadı, ekran görüntüsüne geçiliyor: " + exception.Message);
+            return ("", "");
+        }
     }
 
     /// <summary>
