@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Friday.Core;
 
 namespace Friday.Infrastructure;
@@ -42,6 +43,9 @@ public sealed partial class AssistantTools
                 return new QuickReply(book.Habits.Count == before
                     ? $"{habit.Name} zaten takip ettiğin alışkanlıklar arasında."
                     : $"Tamam, \"{habit.Name}\" alışkanlığını {(habit.IsWeekly ? $"haftada {habit.PerWeek} kez olarak " : "")}takip ediyorum. Yaptığın gün söylemen yeter, ör. \"{DoneExample(habit.Name)}\".");
+            case "yaptim" when HabitQuestion().IsMatch(name) || HabitQuestion().IsMatch(LastUserText):
+                // "Bu hafta kaç gün spor yaptım" bir sorudur; model bunu "yaptım" sayıp alışkanlığı işaretlemeye kalkıyordu.
+                return HabitReport(book, today);
             case "yaptim":
                 // "Sütü aldım": öyle bir alışkanlık yoksa yapılacaklardaki "süt al" işi kapanır.
                 return MarkHabit(book, name, today) ?? (LastUserText.Length > 0 ? TodoCommand("yaptim", LastUserText) : null);
@@ -66,6 +70,9 @@ public sealed partial class AssistantTools
                 return HabitReport(book, today);
         }
     }
+
+    [GeneratedRegex(@"(?:^|\s)(?:kaç|nasıl|ne zaman|hangi|kaçıncı)(?:\s|$)|\s(?:mı|mi|mu|mü)(?:yım|yim|sın|sin)?\??$|\?$", RegexOptions.IgnoreCase)]
+    private static partial Regex HabitQuestion();
 
     private QuickReply? MarkHabit(HabitBook book, string name, DateOnly today)
     {

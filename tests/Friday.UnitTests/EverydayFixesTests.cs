@@ -224,4 +224,25 @@ public class EverydayFixesTests
             }
         }
     }
+
+    [Fact]
+    public void FindsAReminderAskedAsItsReminder()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "friday-reminders-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var reminders = new ReminderStore(Path.Combine(folder, "reminders.json"));
+            var now = new DateTime(2026, 11, 28, 12, 0, 0);
+            reminders.Add(now.AddDays(1), "Dişçi randevusu", now);
+            Assert.Equal("Dişçi randevusu", reminders.Find("dişçi hatırlatması", now)?.Text);
+            Assert.Equal(1, reminders.Cancel("dişçi hatırlatmasını"));
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+    }
 }

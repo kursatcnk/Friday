@@ -378,9 +378,17 @@ public sealed partial class ReminderStore : IRestorableStore
     /// null dönerse taşınmaz. Taşınamadıysa null; taşındıysa eski ve yeni hali.
     /// </summary>
     /// <summary>Metninde aranan sözcükler (kök eşleşmesiyle) geçen en yakın hatırlatma ("dişçi" → "Dişçi randevusu"); yoksa null.</summary>
+    /// <summary>"Dişçi hatırlatması" → "dişçi": aranan sözden "hatırlatma(sı/yı/sını)" atılır; metinde bu söz geçmez.</summary>
+    private static string Subject(string query)
+    {
+        var words = query.Trim().ToLower(CultureInfo.GetCultureInfo("tr-TR")).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var kept = words.Where(word => !word.StartsWith("hatırlatma", StringComparison.Ordinal)).ToArray();
+        return string.Join(' ', kept.Length > 0 ? kept : words);
+    }
+
     public Reminder? Find(string query, DateTime now)
     {
-        var needle = query.Trim().ToLower(CultureInfo.GetCultureInfo("tr-TR"));
+        var needle = Subject(query);
         if (needle.Length < 2)
         {
             return null;
@@ -424,7 +432,7 @@ public sealed partial class ReminderStore : IRestorableStore
 
     public (Reminder Old, Reminder New)? Move(string query, Func<Reminder, DateTime?> retime)
     {
-        var needle = query.Trim().ToLower(CultureInfo.GetCultureInfo("tr-TR"));
+        var needle = Subject(query);
         (Reminder Old, Reminder New) moved;
         lock (_gate)
         {
@@ -464,7 +472,7 @@ public sealed partial class ReminderStore : IRestorableStore
     /// <summary>Metninde aranan ifade (ya da sözcük kökleri: "dişçi" → "dişçiyi aramamı") geçen hatırlatmaları siler.</summary>
     public int Cancel(string query)
     {
-        var needle = query.Trim().ToLower(CultureInfo.GetCultureInfo("tr-TR"));
+        var needle = Subject(query);
         // "Bu akşamki Mert hatırlatması": zaman sözleri metinde geçmez, aranmaz; o zaman yalnızca en yakın eşleşen silinir.
         var tokens = needle.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var content = tokens.Where(token => !TimeWords.Contains(token)).ToList();
