@@ -78,6 +78,10 @@ public sealed partial class AssistantTools
                 return reminders.Find(text, now) is { } found
                     ? $"{TurkishGrammar.Capitalize(found.Text)}: {TurkishTime.Describe(found.Due, now)}."
                     : "";
+            case "sil" when text.Trim().ToLower(Turkish) is "son" or "en son" or "sonuncu" or "son kurduğun" or "son kurduğum":
+                return reminders.RemoveNewest() is { } newest
+                    ? $"Son kurulan hatırlatmayı sildim: {newest.Text} ({TurkishTime.Describe(newest.Due, now)}). Yanlışlıkla olduysa \"geri al\" de."
+                    : "Silinecek bir hatırlatma yok.";
             case "sil":
                 var removed = reminders.Cancel(text);
                 return removed == 0 ? $"'{text}' diye bir hatırlatma bulamadım." : "Tamam, hatırlatmayı sildim.";

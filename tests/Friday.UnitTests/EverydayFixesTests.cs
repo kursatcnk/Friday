@@ -160,4 +160,68 @@ public class EverydayFixesTests
             }
         }
     }
+
+    [Fact]
+    public void RemovingATodoIsNotCompletingIt()
+    {
+        var command = QuickIntents.Match("kira işini sil");
+        Assert.Equal("yapilacak", command?.Tool);
+        Assert.Equal("sil", command!.Arguments["islem"]);
+        Assert.Equal("kira", command.Arguments["metin"]);
+    }
+
+    [Theory]
+    [InlineData("sunum işini yarına ertele", "sunum", "yarına")]
+    [InlineData("kira işini cumaya al", "kira", "cumaya")]
+    public void PostponesATodo(string sentence, string item, string when)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("yapilacak", command?.Tool);
+        Assert.Equal("ertele", command!.Arguments["islem"]);
+        Assert.Equal(item, command.Arguments["metin"]);
+        Assert.Equal(when, command.Arguments["zaman"]);
+    }
+
+    [Fact]
+    public void FindsATodoByAShortStem()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "friday-todos-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var todos = new TodoStore(Path.Combine(folder, "todos.json"));
+            var item = todos.Add("Kirayı öde", DateTime.Now);
+            Assert.Equal("Kirayı öde", todos.Find("kira")?.Text);
+            Assert.True(todos.Reschedule(item.Id, new DateOnly(2026, 12, 4)));
+            Assert.Equal(new DateOnly(2026, 12, 4), todos.Open[0].Due);
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+    }
+
+    [Fact]
+    public void RemovesTheNewestReminder()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "friday-reminders-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var reminders = new ReminderStore(Path.Combine(folder, "reminders.json"));
+            var now = new DateTime(2026, 11, 28, 12, 0, 0);
+            reminders.Add(now.AddHours(5), "Mert'i ara", now);
+            reminders.Add(now.AddDays(1), "Dişçi", now.AddMinutes(3));
+            Assert.Equal("Dişçi", reminders.RemoveNewest()?.Text);
+            Assert.Equal("Mert'i ara", Assert.Single(reminders.Upcoming).Text);
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+    }
 }

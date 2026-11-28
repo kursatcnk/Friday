@@ -336,6 +336,26 @@ public sealed partial class ReminderStore : IRestorableStore
         return a.Length >= 3 && b.Length >= 3 && (b.Contains(a, StringComparison.Ordinal) || a.Contains(b, StringComparison.Ordinal));
     }
 
+    /// <summary>"Son hatırlatmayı sil": en son kurulan hatırlatmayı siler; yoksa null.</summary>
+    public Reminder? RemoveNewest()
+    {
+        Reminder? newest;
+        lock (_gate)
+        {
+            newest = _items.Where(item => item.Text != QuickIntents.AlarmText).OrderByDescending(item => item.Created).ThenBy(item => item.Due).FirstOrDefault();
+            if (newest is null)
+            {
+                return null;
+            }
+
+            _items.Remove(newest);
+            Save();
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+        return newest;
+    }
+
     public bool Remove(string id)
     {
         lock (_gate)

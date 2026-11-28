@@ -25,8 +25,15 @@ public sealed partial class AssistantTools
 
     // ---------- Yapılacaklar ----------
 
+    /// <summary>"yarına", "cumaya", "haftaya", "5 aralığa": işin yeni son günü ("… kadar" kalıbıyla aynı ayrıştırma).</summary>
+    private static DateOnly? DueDay(string when, DateTime now)
+    {
+        var phrase = when.Trim().ToLower(Turkish).TrimEnd('.');
+        return phrase.Length == 0 ? null : TodoDue.Extract($"{phrase} kadar iş", now).Due ?? TodoDue.Extract($"{phrase} iş", now).Due;
+    }
+
     /// <returns>Cevap; "faturayı ödedim" listede yoksa null (soru dil modeline gider).</returns>
-    private QuickReply? TodoCommand(string action, string text)
+    private QuickReply? TodoCommand(string action, string text, string when = "")
     {
         if (Todos is not { } todos)
         {
@@ -49,6 +56,31 @@ public sealed partial class AssistantTools
                 return new QuickReply(todos.Open.Count == before
                     ? $"\"{item.Text}\" zaten listende.{deadline}"
                     : $"Yapılacaklara ekledim: {item.Text}.{deadline}" + (item.Important ? " Önemli olarak işaretledim." : ""));
+            case "sil" or "kaldir":
+                // "Kira işini sil": eskiden böyle bir işlem yoktu; model işi tamamlıyordu.
+                if (todos.Find(text) is not { } gone)
+                {
+                    return new QuickReply($"Listende \"{text}\" diye açık bir iş bulamadım.");
+                }
+
+                todos.Remove(gone.Id);
+                ledger.Record(DataFlow.Local, "Yapılacaklar", "Bir iş silindi");
+                return new QuickReply($"\"{gone.Text}\" işini listeden sildim. Yanlışlıkla olduysa \"geri al\" de.");
+            case "ertele" or "tasi":
+                // "Sunum işini yarına ertele": son gün değişir. Eskiden model işi tamamlıyordu.
+                if (todos.Find(text) is not { } moving)
+                {
+                    return new QuickReply($"Listende \"{text}\" diye açık bir iş bulamadım.");
+                }
+
+                if (DueDay(when, now) is not { } newDue)
+                {
+                    return new QuickReply($"\"{moving.Text}\" işini hangi güne alayım?");
+                }
+
+                todos.Reschedule(moving.Id, newDue);
+                ledger.Record(DataFlow.Local, "Yapılacaklar", "Bir işin son günü değişti");
+                return new QuickReply($"\"{moving.Text}\" işinin son günü artık {DueSpoken(newDue, DateOnly.FromDateTime(now))}.");
             case "tamamla":
                 if (todos.Find(text) is not { } match)
                 {

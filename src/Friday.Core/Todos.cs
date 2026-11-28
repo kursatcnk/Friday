@@ -158,6 +158,9 @@ public sealed class TodoStore : IRestorableStore
 
     public bool Reopen(string id) => Update(id, item => item with { Done = null });
 
+    /// <summary>İşin son gününü değiştirir ("sunum işini yarına ertele"); null son günü kaldırır.</summary>
+    public bool Reschedule(string id, DateOnly? due) => Update(id, item => item with { Due = due });
+
     public bool Remove(string id)
     {
         lock (_gate)
@@ -221,8 +224,10 @@ public sealed class TodoStore : IRestorableStore
     private static bool SharesMoreThanTheVerb(List<string> item, List<string> query) =>
         item.Count == 1 || item.Take(item.Count - 1).Any(word => query.Any(other => Similar(word, other)));
 
+    // "kira" ile "kirayı" da aynı kök sayılır: ortak ilk 4-5 harf (kısa olanın boyu kadar).
     private static bool Similar(string first, string second) =>
-        first == second || (first.Length >= 4 && second.Length >= 4 && first[..Math.Min(5, first.Length)] == second[..Math.Min(5, second.Length)]);
+        first == second || (first.Length >= 4 && second.Length >= 4
+            && first[..Math.Min(5, Math.Min(first.Length, second.Length))] == second[..Math.Min(5, Math.Min(first.Length, second.Length))]);
 
     /// <summary>Türkçe büyük/küçük harf farkı gözetmeyen karşılaştırma anahtarı (I/ı, İ/i).</summary>
     private static string Key(string text) => text.ToLower(Turkish);

@@ -74,6 +74,16 @@ public static partial class QuickIntents
     /// <summary>"Faturayı ödedim": listede eşleşen iş varsa tamamlanır; yoksa soru dil modeline gider.</summary>
     private static QuickCommand? TodoDone(string sentence)
     {
+        if (TodoRemoveRequest().Match(sentence) is { Success: true } removal && removal.Groups["x"].Value.Trim().Length > 2)
+        {
+            return Command("yapilacak", ("islem", "sil"), ("metin", removal.Groups["x"].Value.Trim()));
+        }
+
+        if (TodoPostpone().Match(sentence) is { Success: true } postpone && postpone.Groups["x"].Value.Trim().Length > 2)
+        {
+            return Command("yapilacak", ("islem", "ertele"), ("metin", postpone.Groups["x"].Value.Trim()), ("zaman", postpone.Groups["when"].Value.Trim()));
+        }
+
         // "Faturayı öde işini tamamla": açık bir istek; listede yoksa model başka bir işi (ör. "Kirayı öde") kapatıyordu.
         if (TodoCompleteRequest().Match(sentence) is { Success: true } asked && asked.Groups["x"].Value.Trim().Length > 2)
         {
@@ -87,6 +97,12 @@ public static partial class QuickIntents
 
     [GeneratedRegex(@"^(?<x>.+?) (?:işini|görevini|maddesini) (?:tamamla|bitir|kapat|tamamlandı (?:olarak )?işaretle|yapıldı (?:olarak )?işaretle|listeden (?:çıkar|düş))(?:ır mısın|ır mısın|ebilir misin|sene)?$")]
     private static partial Regex TodoCompleteRequest();
+
+    [GeneratedRegex(@"^(?<x>.+?) (?:işini|görevini|maddesini) (?:sil|kaldır|listeden (?:sil|kaldır))(?:ır mısın|ebilir misin|sene)?$")]
+    private static partial Regex TodoRemoveRequest();
+
+    [GeneratedRegex(@"^(?<x>.+?) (?:işini|görevini|maddesini) (?<when>.+?) (?:ertele|al|kaydır|taşı|bırak)(?:ır mısın|ebilir misin|sene)?$")]
+    private static partial Regex TodoPostpone();
 
     private static QuickCommand? RecurringReminder(string sentence)
     {

@@ -144,6 +144,8 @@ internal static class Cases
             new("saat", ["5 dakikalık geri sayım başlat", "zamanlayıcıyı iptal et"], "(?i)iptal ettim"),
             new("saat", ["ajandama cuma 3'te dişçi ekle"], "(?i)cuma|15[.:]00", Tools: "ajanda_ekle"),
             new("saat", ["son notumu sil"], "(?i)notunu sildim"),
+            new("saat", ["sunum işini yarına ertele"], "(?i)son günü artık yarın"),
+            new("saat", ["faturayı öde işini tamamla"], "(?i)bulamadım"),
             new("saat", ["1500 liranın yüzde 20 indirimlisi kaç"], @"1[.]?200"),
             new("saat", ["bugünden 45 gün sonra hangi gün"], "45 gün sonra"),
             new("saat", ["2 su bardağı kaç ml"], @"\b400\b"),
