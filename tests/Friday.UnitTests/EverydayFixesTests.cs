@@ -123,4 +123,41 @@ public class EverydayFixesTests
         Assert.Equal("ritim", command?.Tool);
         Assert.Equal(minutes, command!.Arguments["dakika"]);
     }
+
+    [Theory]
+    [InlineData("market harcamamı sil", "market")]
+    [InlineData("son kahve harcamasını sil", "kahve")]
+    public void RemovesANamedExpense(string sentence, string kind)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("harcama", command?.Tool);
+        Assert.Equal("sil_son", command!.Arguments["islem"]);
+        Assert.Equal(kind, command.Arguments["aciklama"]);
+    }
+
+    [Fact]
+    public void TodayIsAPastDayQuestionToo() => Assert.Equal("o_gun", QuickIntents.Match("bugün ne yaptım")?.Tool);
+
+    [Fact]
+    public void RemovesTheLastExpenseOfAKind()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "friday-expenses-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var book = new ExpenseBook(Path.Combine(folder, "expenses.json"));
+            var now = new DateTime(2026, 11, 28, 12, 0, 0);
+            book.Add(150, "market", now);
+            book.Add(430, "eczane", now.AddMinutes(5));
+            Assert.Equal(150, book.RemoveLast("market")?.Amount);
+            Assert.Null(book.RemoveLast("kahve"));
+            Assert.Equal(430, book.RemoveLast()?.Amount);
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+    }
 }

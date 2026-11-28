@@ -204,17 +204,26 @@ public sealed class ExpenseBook : IRestorableStore
         return expense;
     }
 
-    /// <summary>Son eklenen harcamayı siler; yoksa null.</summary>
-    public Expense? RemoveLast()
+    /// <summary>
+    /// Son eklenen harcamayı (söz verilmişse açıklamasında ya da kategorisinde o söz geçen son harcamayı) siler; yoksa null.
+    /// "Market harcamamı sil" eskiden hangisi olursa olsun son harcamayı siliyordu.
+    /// </summary>
+    public Expense? RemoveLast(string? match = null)
     {
+        var needle = match?.Trim() ?? "";
+        var compare = CultureInfo.GetCultureInfo("tr-TR").CompareInfo;
         lock (_gate)
         {
-            if (_data.Items.Count == 0)
+            var last = _data.Items
+                .Where(item => needle.Length == 0
+                    || compare.IndexOf(item.Note, needle, CompareOptions.IgnoreCase) >= 0
+                    || compare.IndexOf(item.Category, needle, CompareOptions.IgnoreCase) >= 0)
+                .MaxBy(item => item.When);
+            if (last is null)
             {
                 return null;
             }
 
-            var last = _data.Items.MaxBy(item => item.When)!;
             _data.Items.Remove(last);
             Save();
             return last;

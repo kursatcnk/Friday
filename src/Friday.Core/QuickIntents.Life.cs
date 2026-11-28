@@ -81,6 +81,11 @@ public static partial class QuickIntents
             return Command("harcama", ("islem", "sil_son"));
         }
 
+        if (ExpenseRemoveNamed().Match(sentence) is { Success: true } named && named.Groups["x"].Value.Trim() is { Length: > 1 } kind)
+        {
+            return Command("harcama", ("islem", "sil_son"), ("aciklama", kind));
+        }
+
         if (ExpenseExport().IsMatch(sentence))
         {
             return Command("harcama", ("islem", "disa_aktar"));
@@ -155,6 +160,10 @@ public static partial class QuickIntents
 
     [GeneratedRegex(@"^(?:aylık )?bütçe(?:m|mi|yi)? (?<a>[\d.,]+(?: bin)?|[\p{L}]+(?: [\p{L}]+){0,3}?) (?:lira|tl)(?:['’]?(?:ye|ya|e|a))?(?: olsun| yap| ayarla| olarak ayarla| çek)?$")]
     private static partial Regex BudgetSet();
+
+    /// <summary>"Market harcamamı sil", "son kahve harcamasını kaldır".</summary>
+    [GeneratedRegex(@"^(?:son )?(?<x>\p{L}+(?: \p{L}+)?) harcama(?:sını|mı|yı) (?:sil|geri al|iptal et|kaldır)$")]
+    private static partial Regex ExpenseRemoveNamed();
 
     [GeneratedRegex(@"^(?:son|o|bu) harcama(?:yı|mı)? (?:sil|geri al|iptal et|kaldır)$|^son harcamayı yanlış (?:girdim|söyledim)$")]
     private static partial Regex ExpenseUndo();

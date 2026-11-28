@@ -43,7 +43,7 @@ public static partial class QuickIntents
             ? Command("o_gun", ("gun", match.Groups["d"].Value))
             : null;
 
-    [GeneratedRegex(@"^(?<d>dün|önceki gün|evvelsi gün|dünden önceki gün|\d{1,3} gün önce|(?:geçen (?:hafta )?)?(?:pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)|\d{1,2} (?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık))(?: günü)? (?:ne(?:ler)? yaptım|ne(?:ler)? yapmışım|nasıl geçti|ne(?:yle)? uğraştım|ne yapıyordum|neler oldu|ne yaptığımı (?:söyle|anlat))$")]
+    [GeneratedRegex(@"^(?<d>bugün|dün|önceki gün|evvelsi gün|dünden önceki gün|\d{1,3} gün önce|(?:geçen (?:hafta )?)?(?:pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)|\d{1,2} (?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık))(?: günü)? (?:ne(?:ler)? yaptım|ne(?:ler)? yapmışım|nasıl geçti|ne(?:yle)? uğraştım|ne yapıyordum|neler oldu|ne yaptığımı (?:söyle|anlat))$")]
     private static partial Regex PastDay();
 
     // "Daha detaylı anlat" tek seferlik bir istektir (son cevabı aç); kalıcı tercih "konuş", "cevap ver", "bundan sonra" ile söylenir.

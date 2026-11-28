@@ -189,12 +189,12 @@ public sealed partial class AssistantTools
                 ShowExpenseCard(book, "ay", null, now);
                 return new QuickReply($"Kaydettim: {what}, {ExpenseBook.Spoken(expense.Amount)}. Bu ay toplam {ExpenseBook.Spoken(monthTotal)}." + BudgetNote(book.MonthlyBudget, monthBefore, monthTotal));
             case "silson":
-                if (book.RemoveLast() is not { } last)
+                if (book.RemoveLast(note) is not { } last)
                 {
-                    return new QuickReply("Silinecek bir harcama yok.");
+                    return new QuickReply(note.Trim().Length == 0 ? "Silinecek bir harcama yok." : $"\"{note.Trim()}\" diye bir harcama bulamadım.");
                 }
 
-                return new QuickReply($"Son harcamayı sildim: {(last.Note.Length > 0 ? last.Note.ToLower(Turkish) + ", " : "")}{ExpenseBook.Spoken(last.Amount)}.");
+                return new QuickReply($"{(note.Trim().Length == 0 ? "Son harcamayı" : $"Son {note.Trim().ToLower(Turkish)} harcamasını")} sildim: {(last.Note.Length > 0 ? last.Note.ToLower(Turkish) + ", " : "")}{ExpenseBook.Spoken(last.Amount)}.");
             case "butce":
                 book.MonthlyBudget = amount;
                 if (amount <= 0)

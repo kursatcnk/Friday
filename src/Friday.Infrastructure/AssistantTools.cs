@@ -305,7 +305,7 @@ public sealed partial class AssistantTools(
         Tool("ozel_gunler", "Yaklaşan önemli günler: hafızadaki doğum günleri, yıldönümleri ve resmî günler (iki ay içinde).", []),
         Tool("aliskanlik", "Günlük alışkanlık takipçisi (kitap okumak, spor, meditasyon…): yeni alışkanlık ekler, bugün yapıldığını işaretler (yaptim), işareti kaldırır (geri_al), siler ya da serileri ve bu haftayı söyler (listele).",
             [("islem", "string", "ekle, yaptim, geri_al, sil ya da listele", true), ("ad", "string", "Alışkanlığın adı", false)]),
-        Tool("harcama", "Harcama kaydı: harcama ekler (tutar TL ve ne için), bugün/hafta/ay harcamalarını kategori kategori özetler, son harcamayı siler, aylık bütçe koyar ya da hepsini Excel'e (CSV) aktarır.",
+        Tool("harcama", "Harcama kaydı: harcama ekler (tutar TL ve ne için), bugün/hafta/ay harcamalarını kategori kategori özetler, son harcamayı (açıklama verilirse o türden son harcamayı) siler, aylık bütçe koyar ya da hepsini Excel'e (CSV) aktarır.",
             [("islem", "string", "ekle, ozet, sil_son, butce ya da disa_aktar", true), ("tutar", "number", "TL cinsinden tutar (ekle ve butce için)", false),
              ("aciklama", "string", "Ne için, ör. kahve, market", false), ("donem", "string", "bugun, dun, hafta, ay ya da gecen_ay", false),
              ("kategori", "string", "Özet için kategori ya da sözcük, ör. market", false)]),
