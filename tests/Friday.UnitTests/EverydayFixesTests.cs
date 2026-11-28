@@ -288,4 +288,28 @@ public class EverydayFixesTests
         Assert.Equal(period, command!.Arguments["donem"]);
         Assert.Equal(kind, command.Arguments["kategori"]);
     }
+
+    [Fact]
+    public void TimersAreMarkedAndSurviveARestart()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "friday-timers-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var file = Path.Combine(folder, "reminders.json");
+            var now = new DateTime(2026, 11, 28, 21, 0, 0);
+            var store = new ReminderStore(file);
+            store.Add(now.AddMinutes(10), "", now, timer: true);
+            store.Add(now.AddHours(2), "Mert'i ara", now);
+            var reloaded = new ReminderStore(file).Upcoming;
+            Assert.True(reloaded.Single(item => item.Text.Length == 0).IsTimer);
+            Assert.False(reloaded.Single(item => item.Text == "Mert'i ara").IsTimer);
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+    }
 }

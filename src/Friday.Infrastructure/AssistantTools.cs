@@ -589,7 +589,7 @@ public sealed partial class AssistantTools(
 
         // Hatırlatma kalıcıdır: Friday kapanıp açılsa da kaybolmaz. Notsuzsa "10 dakika doldu." diye söylenir.
         var now = DateTime.Now;
-        reminders.Add(now.AddMinutes(minutes), note.Trim(), now);
+        reminders.Add(now.AddMinutes(minutes), note.Trim(), now, timer: true);
         EnsureReminderClock();
         ledger.Record(DataFlow.Local, "Hatırlatma", $"{TurkishGrammar.Duration(minutes)} sonrasına kuruldu");
         return $"{minutes.ToString("0.#", Turkish)} dakikalık zamanlayıcı kuruldu.";

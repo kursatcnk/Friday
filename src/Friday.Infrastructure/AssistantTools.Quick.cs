@@ -420,7 +420,8 @@ public sealed partial class AssistantTools
     /// <summary>Çalışan zamanlayıcıları (kısa süreli, saatli hatırlatmalar) kaldırır.</summary>
     internal string CancelTimers(DateTime now)
     {
-        var active = Countdowns.Active(reminders.Upcoming, now);
+        // Yalnızca zamanlayıcı olarak kurulanlar (ve adsız eski zamanlayıcılar); "Mert'i ara" gibi saatli hatırlatmalar kalır.
+        var active = Countdowns.Active(reminders.Upcoming, now).Where(item => item.IsTimer || item.Text.Trim().Length == 0).ToList();
         foreach (var item in active)
         {
             reminders.Remove(item.Id);

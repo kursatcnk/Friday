@@ -12,6 +12,12 @@ public sealed record Reminder(string Id, DateTime Due, string Text, DateTime Cre
 
     public bool Repeats => Repeat is not null;
 
+    /// <summary>
+    /// Zamanlayıcı olarak kuruldu ("10 dakika sonra haber ver", Bugün ekranındaki 5/10/25 dk). "Zamanlayıcıyı iptal et"
+    /// yalnızca bunları (ve adsız eski zamanlayıcıları) siler; yakın zamanda kurulmuş saatli hatırlatmalar silinmez.
+    /// </summary>
+    public bool IsTimer { get; init; }
+
     /// <summary>Saat yerine olay: "donus" (bilgisayara dönünce) ya da "uygulama:chrome" (o uygulama öne gelince).</summary>
     public string? Trigger { get; init; }
 
@@ -250,11 +256,12 @@ public sealed partial class ReminderStore : IRestorableStore
         }
     }
 
-    public Reminder Add(DateTime due, string text, DateTime now, string? repeat = null)
+    public Reminder Add(DateTime due, string text, DateTime now, string? repeat = null, bool timer = false)
     {
         var reminder = new Reminder(Guid.NewGuid().ToString("N")[..8], repeat is null ? due : RepeatRule.First(due, repeat), text.Trim(), now)
         {
-            Repeat = repeat
+            Repeat = repeat,
+            IsTimer = timer
         };
         lock (_gate)
         {
