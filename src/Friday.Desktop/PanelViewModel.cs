@@ -630,6 +630,47 @@ public sealed partial class PanelViewModel : ObservableObject
         }
 
         HasUpcoming = Upcoming.Count > 0;
+
+        // Sıradaki: 24 saat içindeki ilk saatli hatırlatma ya da etkinlik (koşullu ve tekrarlayanlar dahil, tarih bilgileri hariç).
+        var next = reminders.Where(item => item.Trigger is null && item.Due > now && item.Due - now <= TimeSpan.FromHours(24))
+            .Select(item => (At: item.Due, Text: item.Text.Length > 0 ? TurkishGrammar.Capitalize(item.Text) : "Zamanlayıcı"))
+            .Concat((events ?? []).Where(item => item.Start > now && item.Start - now <= TimeSpan.FromHours(24)).Select(item => (At: item.Start, Text: item.Title)))
+            .OrderBy(item => item.At)
+            .FirstOrDefault();
+        _nextUpAt = next.Text is null ? null : next.At;
+        NextUpText = next.Text ?? "";
+        NextUpTime = next.Text is null ? "" : next.At.Date == now.Date ? next.At.ToString("HH:mm", Turkish) : "yarın " + next.At.ToString("HH:mm", Turkish);
+        HasNextUp = _nextUpAt is not null;
+        TickNextUp(now);
+    }
+
+    private DateTime? _nextUpAt;
+
+    [ObservableProperty]
+    private bool _hasNextUp;
+
+    [ObservableProperty]
+    private string _nextUpText = "";
+
+    [ObservableProperty]
+    private string _nextUpTime = "";
+
+    [ObservableProperty]
+    private string _nextUpLeft = "";
+
+    /// <summary>Saniyede bir: sıradakine kalan süre ("41 dk sonra", "2 sa 5 dk sonra", "şimdi").</summary>
+    public void TickNextUp(DateTime now)
+    {
+        if (_nextUpAt is not { } at)
+        {
+            return;
+        }
+
+        var left = at - now;
+        NextUpLeft = left <= TimeSpan.Zero ? "şimdi"
+            : left < TimeSpan.FromMinutes(1) ? "1 dk içinde"
+            : left < TimeSpan.FromHours(1) ? $"{Math.Ceiling(left.TotalMinutes):0} dk sonra"
+            : $"{(int)left.TotalHours} sa {left.Minutes} dk sonra";
     }
 
     public ObservableCollection<ScreenTimeRow> ScreenTimeRows { get; } = [];

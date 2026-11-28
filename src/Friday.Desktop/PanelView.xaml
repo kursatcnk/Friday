@@ -117,13 +117,8 @@
                 <!-- ================= Bugün ================= -->
                 <ScrollViewer Visibility="{Binding IsToday, Converter={StaticResource Visible}}" VerticalScrollBarVisibility="Auto" Margin="36,4,24,24">
                     <StackPanel Margin="0,0,12,0" MaxWidth="1180" HorizontalAlignment="Stretch">
-                        <DockPanel Margin="0,0,0,10" LastChildFill="False">
-                            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Padding="12,6" Command="{Binding ToggleHomeEditorCommand}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE70F;" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding HomeEditorLabel}" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
+                        <DockPanel Margin="0,0,0,6" LastChildFill="False" HorizontalAlignment="Left" Width="{Binding ActualWidth, ElementName=TodayCards}">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{Binding HomeEditorLabel}" Command="{Binding ToggleHomeEditorCommand}"/>
                         </DockPanel>
                         <!-- Ana ekranı düzenle: kartları aç/kapat ve sırala. -->
                         <Border Style="{StaticResource Card}" Margin="0,0,0,14" BorderBrush="{DynamicResource SelectedLineBrush}"
@@ -164,15 +159,40 @@
                         </Border>
                         <local:CardFlowPanel x:Name="TodayCards" Gap="0" MaxWidth="780" HorizontalAlignment="Left">
                         <!-- Selam ve hava. -->
-                        <Border local:CardFlowPanel.Key="greeting" local:CardFlowPanel.Wide="True" Padding="2,6,2,10">
+                        <Border local:CardFlowPanel.Key="greeting" local:CardFlowPanel.Wide="True" Padding="22,18,22,16" Margin="0,0,0,12"
+                                CornerRadius="12" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <!-- Sıradaki: 24 saat içindeki ilk hatırlatma ya da etkinlik, canlı geri sayımla. -->
+                                <Border Grid.Row="1" Grid.ColumnSpan="3" Margin="0,14,0,0" Padding="0,12,0,0" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0"
+                                        Visibility="{Binding HasNextUp, Converter={StaticResource Visible}}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                            <Run Text="Sıradaki" Foreground="{DynamicResource MutedBrush}"/>
+                                            <Run Text="  "/>
+                                            <Run Text="{Binding NextUpTime, Mode=OneWay}" FontWeight="SemiBold"/>
+                                            <Run Text="  "/>
+                                            <Run Text="{Binding NextUpText, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="2" Text="{Binding NextUpLeft}" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                    </Grid>
+                                </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding TimeGreeting}" FontFamily="{StaticResource DisplayFont}" FontSize="20" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding TimeGreeting}" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold"/>
                                     <TextBlock Text="{Binding TodaySummary}" Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,4,0,0">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">

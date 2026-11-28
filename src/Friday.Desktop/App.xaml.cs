@@ -494,6 +494,7 @@ public sealed partial class App : Application, IDisposable
                 if (panel.IsToday)
                 {
                     panel.ShowCountdowns(Countdowns.Active(reminders.Upcoming, DateTime.Now), DateTime.Now);
+                    panel.TickNextUp(DateTime.Now);
                 }
 
                 // Odak sürerken Ritim sayfasında, o odakta hangi uygulamada ne kadar kalındığı 5 sn'de bir tazelenir.
