@@ -277,4 +277,15 @@ public class EverydayFixesTests
     [Fact]
     public void ReadsTheBatteryOrSaysThereIsNone() =>
         Assert.Matches("^(Pil yüzde|Bu bilgisayarda pil yok|Pil durumunu okuyamadım)", Friday.Infrastructure.SystemControl.Battery());
+
+    [Theory]
+    [InlineData("bu hafta kaç kere markete gittim", "hafta", "market")]
+    [InlineData("kaç kez eczaneye gittim", "ay", "eczane")]
+    public void CountsVisitsFromExpenses(string sentence, string period, string kind)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("harcama", command?.Tool);
+        Assert.Equal(period, command!.Arguments["donem"]);
+        Assert.Equal(kind, command.Arguments["kategori"]);
+    }
 }

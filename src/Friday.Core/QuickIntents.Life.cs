@@ -96,6 +96,14 @@ public static partial class QuickIntents
             return Command("harcama", ("islem", "butce"), ("tutar", limit.ToString("0.##", CultureInfo.InvariantCulture)));
         }
 
+        // "Bu hafta kaç kere markete gittim": harcama kayıtlarından sayılır (özet "N kez" der). Eskiden soru alışkanlık
+        // işaretlemesine ya da modele gidiyor, model ara sıra alakasız bir tanıtım söylüyordu.
+        if (VisitCount().Match(sentence) is { Success: true } visits)
+        {
+            return Command("harcama", ("islem", "ozet"), ("donem", PeriodKey(visits.Groups["p"].Success ? visits.Groups["p"].Value : "bu ay")),
+                ("kategori", visits.Groups["c"].Value.Trim()));
+        }
+
         if (ExpenseQuestion().Match(sentence) is { Success: true } question)
         {
             return Command("harcama", ("islem", "ozet"), ("donem", PeriodKey(question.Groups["p"].Value)), ("kategori", question.Groups["c"].Value.Trim()));
@@ -152,6 +160,9 @@ public static partial class QuickIntents
     private static partial Regex ExpenseAdd();
 
     // "bu ay ne kadar harcadım", "bu hafta kahveye ne kadar harcadım", "dün kaç lira harcadım"
+    [GeneratedRegex(@"^(?:(?<p>bugün|dün|bu hafta|bu ay|geçen ay) )?kaç (?:kere|kez|defa|sefer) (?<c>[\p{L}]+?)['’]?(?:ya|ye|a|e) (?:gittim|gitmişim|uğradım|alışverişe gittim)$")]
+    private static partial Regex VisitCount();
+
     [GeneratedRegex(@"^(?:(?<p>bugün|dün|bu hafta|bu ay|geçen ay) )?(?:(?<c>[\p{L}]+?)['’]?(?:ya|ye|na|ne|a|e) )?(?:toplam )?(?:ne kadar|kaç lira|kaç para|kaç tl) (?:para )?(?:harcadım|harcamışım|harcadık|gitti|verdim|verdik|ödedim|ödedik)$")]
     private static partial Regex ExpenseQuestion();
 
