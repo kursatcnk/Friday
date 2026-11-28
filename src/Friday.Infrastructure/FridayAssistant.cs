@@ -86,6 +86,12 @@ public sealed class FridayAssistant : IDisposable
     /// <summary>Son istek: söz, hızlı yolda çalıştıysa aracı, cevap ve kayıtlarda yaptığı değişiklik.</summary>
     private LastTurn? _lastTurn;
 
+    /// <summary>Sorunlu turların yerel kaydı (bkz. <see cref="IssueLog"/>).</summary>
+    private IssueLog? _issues;
+
+    /// <summary>Bu turda olan aksilikler ("boş döndü", "yapamam dedi"…); tur sonunda sorun kaydına yazılır.</summary>
+    private readonly List<string> _turnNotes = [];
+
     /// <summary>Son çalışan hızlı komut ve söylenişi; "peki euro?", "yumurta da" gibi devam sözleri bunun üzerine kurulur.</summary>
     private (string Text, QuickCommand Command, DateTime At)? _lastQuick;
 
@@ -302,6 +308,7 @@ public sealed class FridayAssistant : IDisposable
         _tools.Style = new ReplyStyle(Path.Combine(paths.Data, "reply-style.json"));
         _tools.Shortcuts = new LearnedShortcuts(Path.Combine(paths.Data, "shortcuts.json"));
         _tools.FocusFile = Path.Combine(paths.Data, "last-focus.txt");
+        _issues = new IssueLog(Path.Combine(paths.Data, "issues.jsonl"));
         _tools.SettingsChanged += (_, _) => ScheduleRoutines();
         _tools.ReportFolder = Path.Combine(paths.Data, "reports");
         _tools.UndoFile = Path.Combine(paths.Data, "downloads-undo.json");
@@ -1243,6 +1250,14 @@ public sealed class FridayAssistant : IDisposable
         _shown = "";
         _modelAnswer = false;
         _turnCalls.Clear();
+        _turnNotes.Clear();
+        var turnStarted = DateTime.Now;
+        // "Olmadı", "yanlış anladın": bir önceki tur kullanıcının gözünde sorunluydu; nedeniyle birlikte kaydedilir.
+        if (IssueLog.IsComplaint(text) && _lastTurn is { } complained)
+        {
+            _issues?.Record(new Issue(complained.At, complained.Text, complained.Reply, complained.QuickTool ?? "", 0, $"kullanıcı: \"{text}\""));
+        }
+
         var chatAtStart = _chats.CurrentId;
         var context = _activeWindow is { } window ? $"\n[Bağlam: kullanıcı \"{window.Title}\" ({window.Process}) penceresindeydi]" : "";
         _memory.Add(new ChatMessage(ChatRole.User, text + context + correction));
@@ -1286,6 +1301,30 @@ public sealed class FridayAssistant : IDisposable
         if (_turnCalls.Count > 0)
         {
             FridayLog.Info("Araçlar: " + string.Join(", ", _turnCalls.Select(call => call.Name)));
+        }
+
+        // Sorunlu görünen tur kendiliğinden kaydedilir: yavaşlık, yeniden deneme, ekrana bakma, "yapamadım".
+        var turnSeconds = (DateTime.Now - turnStarted).TotalSeconds;
+        var reasons = new List<string>(_turnNotes);
+        if (turnSeconds > 8)
+        {
+            reasons.Add(string.Create(CultureInfo.InvariantCulture, $"yavaş ({turnSeconds:0.0} sn)"));
+        }
+
+        if (_turnCalls.Any(call => call.Name == "ekrana_bak"))
+        {
+            reasons.Add("ekrana bakıldı (görme modeli)");
+        }
+
+        if (reply.Length > 0 && AgentPlan.SoundsUnable(reply))
+        {
+            reasons.Add("yapamadım dedi");
+        }
+
+        if (reasons.Count > 0)
+        {
+            _issues?.Record(new Issue(DateTime.Now, text, reply, quickTool ?? string.Join(", ", _turnCalls.Select(call => call.Name)),
+                Math.Round(turnSeconds, 1), string.Join("; ", reasons)));
         }
 
         // Dil modeli bu söz için tek ve zararsız bir araç çağırdıysa kısayol öğrenimine sayılır (bkz. LearnedShortcuts).
@@ -1599,6 +1638,7 @@ public sealed class FridayAssistant : IDisposable
             if (unable && remind is { } named)
             {
                 FridayLog.Info($"Model yapamam dedi ama aracı var ({string.Join(", ", named)}); tur hatırlatılarak yineleniyor");
+                _turnNotes.Add("yapamam dedi, yinelendi");
                 reminded = true;
                 remind = null;
                 nudge = AgentPlan.UnableNudge(named);
@@ -1611,6 +1651,7 @@ public sealed class FridayAssistant : IDisposable
             if (unable)
             {
                 FridayLog.Info("Seçilen araçlar yetmedi; tur bütün araçlarla yineleniyor");
+                _turnNotes.Add("araçlar yetmedi, yinelendi");
                 widened = true;
                 reply.Length = replyStart;
                 Show(reply.ToString());
@@ -1662,6 +1703,7 @@ public sealed class FridayAssistant : IDisposable
                 if (calls.Count == 0)
                 {
                     FridayLog.Info("Model araç çağırmadan işi yaptım dedi; cümle okunmadı, tur işi araçla yapması istenerek yineleniyor");
+                    _turnNotes.Add("araçsız iddia, yinelendi");
                     // Bütün araçlar verilince model çoğu kez yanlış aracı seçiyordu; iddianın kendi aracı adıyla eklenir.
                     claimRetried = true;
                     claimed = AgentPlan.ClaimedTools(content.ToString());
@@ -1677,6 +1719,7 @@ public sealed class FridayAssistant : IDisposable
                 if (!retried)
                 {
                     FridayLog.Info(think ? "Model boş döndü; tur bir kez daha deneniyor" : "Model boş döndü (gizli düşünme); tur düşünme açık yineleniyor");
+                    _turnNotes.Add("boş döndü, yinelendi");
                     retried = true;
                     thinkOnRetry = !think;
                     round--;
