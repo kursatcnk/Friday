@@ -315,12 +315,15 @@ public sealed partial class PanelViewModel
         }
     }
 
+    /// <summary>
+    /// Rutin arka planda çalışır; sayfa değişmez, sonucu Friday söyler. Eskiden düğme Sohbet sayfasına geçiyordu.
+    /// </summary>
     [RelayCommand]
     private void RunRoutine(RoutineView view)
     {
-        GoToChat();
         // Özel komut adı söylenmiş gibi, rutin "… rutinini çalıştır" diye gider; ikisi de hızlı yoldan çalışır.
         _actions.Send(view.IsTrigger ? TurkishGrammar.Capitalize(view.Key) : $"{view.Key} rutinini çalıştır");
+        RoutineMessage = $"\"{view.Name}\" çalıştırıldı.";
     }
 
     private void OpenEditor(RoutineView? view, string title, string name, IEnumerable<string> steps, bool isTrigger)
@@ -372,6 +375,10 @@ public sealed partial class PanelViewModel
             if (_settings.RoutineSchedules.TryGetValue(name, out var scheduleText) && RoutineSchedule.Parse(scheduleText) is { } schedule)
             {
                 when.Add(schedule.Describe());
+                if (schedule.NextRun(DateTime.Now) is { } next)
+                {
+                    when.Add("sonraki: " + TurkishTime.Describe(next, DateTime.Now));
+                }
             }
 
             if (_settings.RoutineHotkeys.TryGetValue(name, out var hotkey))

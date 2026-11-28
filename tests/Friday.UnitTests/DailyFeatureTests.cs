@@ -366,4 +366,13 @@ public class ScreenTimeTests
         Assert.Equal(day, command!.Arguments["gun"]);
         Assert.Equal(app ?? "", command.Arguments.TryGetValue("uygulama", out var value) ? value : "");
     }
+
+    [Fact]
+    public void KnowsWhenAScheduledRoutineRunsNext()
+    {
+        var friday = new DateTime(2026, 11, 27, 10, 0, 0);
+        Assert.Equal(new DateTime(2026, 11, 30, 9, 0, 0), RoutineSchedule.Parse("09:00 haftaici")!.NextRun(friday));
+        Assert.Equal(new DateTime(2026, 11, 27, 18, 30, 0), RoutineSchedule.Parse("18:30 hergun")!.NextRun(friday));
+        Assert.Null(RoutineSchedule.Parse(RoutineSchedule.Startup)!.NextRun(friday));
+    }
 }

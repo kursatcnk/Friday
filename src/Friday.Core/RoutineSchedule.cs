@@ -64,6 +64,26 @@ public sealed record RoutineSchedule(TimeOnly? At, string Days, bool OnStart)
         ? "Friday açılınca"
         : $"{Days switch { "haftaici" => "Hafta içi her gün", "haftasonu" => "Hafta sonu", _ => "Her gün" }} {At!.Value.ToString("HH:mm", CultureInfo.InvariantCulture)}";
 
+    /// <summary>Saatli bir rutinin bir sonraki çalışma anı (bugün saati geçtiyse uygun ilk gün); saatsizse null.</summary>
+    public DateTime? NextRun(DateTime now)
+    {
+        if (OnStart || At is not { } at)
+        {
+            return null;
+        }
+
+        for (var offset = 0; offset < 8; offset++)
+        {
+            var candidate = now.Date.AddDays(offset) + at.ToTimeSpan();
+            if (candidate > now && Matches(candidate.DayOfWeek))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
     public bool Matches(DayOfWeek day) => Days switch
     {
         "haftaici" => day is not (DayOfWeek.Saturday or DayOfWeek.Sunday),
