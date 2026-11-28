@@ -62,7 +62,8 @@ public static class ToolRouter
           "farkı ne", "değişmiş", "eski sürüm"], ["okuduklarim"]),
         (["cevap yaz", "cevap ver", "yanıt yaz", "ingilizce yaz", "ingilizce mail", "ingilizce mesaj", "mail yaz", "mesaj yaz", "kibar yap",
           "resmi yap", "kısalt", "taslak"], ["yazi"]),
-        (["bu belge", "bu sayfa", "bu pdf", "bu dosya", "bu sözleşme", "bu makale", "bu mail", "bu metin", "burada", "bunda", "önümdeki", "ekrandaki", "çevir"], ["onumdeki"]),
+        (["bu belge", "bu sayfa", "bu pdf", "bu dosya", "bu sözleşme", "bu makale", "bu mail", "bu metin", "burada", "bunda", "önümdeki", "ekrandaki", "çevir",
+          "evrak", "doküman", "döküman", "ödev", "incele", "açtığım", "açık olan", "ne yapmam gerek"], ["onumdeki"]),
         (["konuşmuştuk", "konuştuk", "konuştuğumuz", "demiştin", "dediğin", "söylemiştin", "söylediğin", "sormuştum", "sorduğum", "bahsetmiştin",
           "bahsettiğin", "bahsetmiştik", "önermiştin", "önerdiğin", "anlatmıştın", "geçen sefer", "önceki sohbet", "hatırlıyor musun"], ["gecmis"])
     ];

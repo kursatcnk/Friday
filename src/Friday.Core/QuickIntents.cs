@@ -364,6 +364,13 @@ public static partial class QuickIntents
             return Command("zamanlayici", ("islem", "kalan"));
         }
 
+        // "5 dakikalık kronometre başlat", "10 dakikalık geri sayım kur": süre söylenmişse bu bir zamanlayıcıdır.
+        if (TimedStopwatch().Match(sentence) is { Success: true } timed && ParseNumber(timed.Groups["n"].Value) is { } count && count > 0)
+        {
+            var span = timed.Groups["u"].Value switch { "saniye" => count / 60, "saat" => count * 60, _ => count };
+            return Command("zamanlayici", ("dakika", span.ToString("0.###", CultureInfo.InvariantCulture)), ("not", ""));
+        }
+
         var match = TimerRequest().Match(sentence);
         if (!match.Success)
         {
@@ -667,6 +674,9 @@ public static partial class QuickIntents
 
     [GeneratedRegex(@"^(?:peki |daha )?ne kadar (?:kaldı|var)$|^(?:zamanlayıcıda|zamanlayıcıya|zamanlayıcının bitmesine|sayaçta|geri sayımda) (?:daha )?ne kadar (?:kaldı|var)$|^(?:zamanlayıcı|geri sayım) (?:ne durumda|kaç dakika kaldı)$|^kaç dakika kaldı$")]
     private static partial Regex TimeLeftQuestion();
+
+    [GeneratedRegex(@"^(?<n>\d+|\p{L}+(?: \p{L}+)?) (?<u>saniye|dakika|saat)(?:lık|lik)? (?:kronometre|geri sayım|sayaç|zamanlayıcı)(?:yı|yi|ı|i)? (?:başlat|kur|aç|ayarla)$")]
+    private static partial Regex TimedStopwatch();
 
     [GeneratedRegex(@"^(?:bugünden |bugünden itibaren )?(?<n>\d+|\p{L}+(?: \p{L}+)?) (?<u>gün|hafta|ay|yıl) (?<d>sonra|önce)(?:sı|ki)? (?:hangi gün(?:dü)?|ne günü|ne tarih|hangi tarih(?:ti)?|ayın kaçı|günlerden ne)(?: olur| oluyor| eder|e denk geliyor)?$")]
     private static partial Regex DateOffsetQuestion();

@@ -26,8 +26,18 @@ public static partial class QuickIntents
             return Command("onumdeki", ("islem", "ozetle"));
         }
 
+        // "Bu evrağı kapsamlı şekilde incele, ne yapmam gerektiğini anlat": belgeye dair serbest istek de belgeyi okuyan araca
+        // gider. Eskiden model ekrana bakan görme modelini seçiyordu (yüklenip okuması ~1 dakika).
+        if (FrontReview().IsMatch(sentence))
+        {
+            return Command("onumdeki", ("islem", "acikla"), ("soru", sentence));
+        }
+
         return FrontExplain().IsMatch(sentence) ? Command("onumdeki", ("islem", "acikla")) : null;
     }
+
+    [GeneratedRegex(@"^(?:şu |bu |önümdeki |açtığım |açık olan )(?:evrak|evrağı|belge|belgeyi|pdf'?i?|dosya|dosyayı|ödev|ödevi|sayfa|sayfayı|metin|metni|döküman|dökümanı|doküman|dokümanı|sözleşme|sözleşmeyi)\b.*(?:\bincele\w*|\banlat\w*|\baçıkla\w*|\bözetle\w*|\bne (?:yapmam|yapmalıyım|istiyor|diyor)|\bnedir|\boku(?:r musun|sana|yabilir misin)?$)")]
+    private static partial Regex FrontReview();
 
     // "bunu türkçeye çevir", "bu sayfayı çevir", "bu pdf'i türkçeye çevirir misin", "türkçeye çevir"
     [GeneratedRegex(@"^(?:(?:bunu|şunu|bu (?:sayfayı|belgeyi|pdf'?i|dosyayı|metni|yazıyı|makaleyi|maili|e-postayı))(?: bana)?(?: türkçe'?ye)?|türkçe'?ye) çevir(?:ir misin|ebilir misin|sene)?$")]

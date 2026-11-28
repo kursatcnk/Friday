@@ -89,4 +89,21 @@ public class ChronometerTests
         ];
         Assert.Equal(["d", "a"], Countdowns.Active(reminders, now).Select(item => item.Id));
     }
+
+    [Theory]
+    [InlineData("5 dakikalık kronometre başlat", "5")]
+    [InlineData("10 dakikalık geri sayım kur", "10")]
+    [InlineData("otuz saniyelik sayaç başlat", "0.5")]
+    public void ADurationMakesItATimer(string sentence, string minutes)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("zamanlayici", command?.Tool);
+        Assert.Equal(minutes, command!.Arguments["dakika"]);
+    }
+
+    [Theory]
+    [InlineData("Bu evrağı kapsamlı şekilde incelemeni istiyorum ve bana ne yapmam gerektiğini kısaca anlatmanı istiyorum.")]
+    [InlineData("bu ödevi incele, ne yapmam gerekiyor")]
+    [InlineData("açtığım pdf ne diyor")]
+    public void ADocumentReviewReadsTheDocument(string sentence) => Assert.Equal("onumdeki", QuickIntents.Match(sentence)?.Tool);
 }
