@@ -22,6 +22,11 @@ public static partial class QuickIntents
             return Command("takvim", ("gun", "yarin"));
         }
 
+        if (RoutineStepAdd().Match(sentence) is { Success: true } step && step.Groups["x"].Value.Trim().Length > 1)
+        {
+            return Command("rutin_adim", ("ad", step.Groups["r"].Value.Trim()), ("metin", step.Groups["x"].Value.Trim()));
+        }
+
         if (NetworkQuestion().IsMatch(sentence))
         {
             return Command("baglanti");
@@ -80,6 +85,10 @@ public static partial class QuickIntents
 
     [GeneratedRegex(@"^(?:yarını|yarınımı) planla(?:r mısın|yalım)?$|^yarın için (?:(?:bir|iki|üç|dört|beş|\d+) )?(?:(?:iş|görev)(?:ler)? )?(?:plan(?:la|layalım)|plan (?:yap|çıkar|hazırla))(?:r mısın)?$|^yarının planı(?: ne| nedir)?$")]
     private static partial Regex TomorrowPlanRequest();
+
+    // "çalışma modu rutinine spotify'ı ekle", "günaydın rutinime haberler.com.tr'yi ekle"
+    [GeneratedRegex(@"^(?<r>\p{L}[\p{L} ]{1,30}?) rutin(?:ine|ime) (?<x>[\p{L}\d .-]{2,40}?)(?:['’](?:yı|yi|yu|yü|ı|i|u|ü|nı|ni|nu|nü))? (?:de )?ekle$")]
+    private static partial Regex RoutineStepAdd();
 
     [GeneratedRegex(@"^(?:günümü|bugünü|günü|bugünümü) planla(?:r mısın|yalım)?$|^(?:bugün için |günlük )?(?:bir )?plan (?:yap|çıkar|hazırla)$|^(?:bugünün|günün) planı(?: ne| nedir)?$|^bugün ne zaman ne yapayım$")]
     private static partial Regex DayPlanRequest();

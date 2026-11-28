@@ -323,4 +323,15 @@ public class EverydayFixesTests
         Assert.Equal("takvim", command?.Tool);
         Assert.Equal("yarin", command!.Arguments["gun"]);
     }
+
+    [Theory]
+    [InlineData("çalışma modu rutinine spotify'ı ekle", "çalışma modu", "spotify")]
+    [InlineData("günaydın rutinime haberler.com.tr'yi ekle", "günaydın", "haberler.com.tr")]
+    public void AddsAStepToARoutine(string sentence, string routine, string step)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("rutin_adim", command?.Tool);
+        Assert.Equal(routine, command!.Arguments["ad"]);
+        Assert.Equal(step, command.Arguments["metin"], ignoreCase: true);
+    }
 }

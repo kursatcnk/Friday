@@ -88,6 +88,39 @@ public sealed partial class AssistantTools
         return new QuickReply(activity.Describe(when, yesterday ? "dün" : "bugün", string.IsNullOrWhiteSpace(app) ? null : app));
     }
 
+    /// <summary>
+    /// "Çalışma modu rutinine Spotify'ı ekle": rutinin sonuna "uygulama aç" (alan adıysa "site aç") adımı ekler. Eskiden
+    /// model "bunu yapamıyorum" diyordu; adımlar yalnızca Rutinler sayfasından eklenebiliyordu.
+    /// </summary>
+    internal string AddRoutineStep(string name, string target)
+    {
+        var routine = Settings.Routines.Keys.FirstOrDefault(key => Simplify(key) == Simplify(name));
+        if (routine is null)
+        {
+            return $"'{name}' adında bir rutin yok. Tanımlı rutinler: {string.Join(", ", Settings.Routines.Keys)}.";
+        }
+
+        var thing = target.Trim().Contains('.', StringComparison.Ordinal) ? target.Trim() : TurkishGrammar.Capitalize(target.Trim());
+        if (thing.Length < 2)
+        {
+            return "Rutine neyi ekleyeyim?";
+        }
+
+        var website = thing.Contains('.', StringComparison.Ordinal) && !thing.Contains(' ', StringComparison.Ordinal);
+        var step = website ? $"site:{thing}" : $"uygulama:{thing}";
+        var title = TurkishGrammar.Capitalize(routine);
+        if (Settings.Routines[routine].Contains(step, StringComparer.OrdinalIgnoreCase))
+        {
+            return $"{title} rutininde bu adım zaten var.";
+        }
+
+        Settings.Routines[routine].Add(step);
+        SaveSettings?.Invoke(Settings);
+        SettingsChanged?.Invoke(this, EventArgs.Empty);
+        ledger.Record(DataFlow.Local, "Rutin", $"{title} rutinine adım eklendi");
+        return $"{title} rutininin sonuna ekledim: {thing} {(website ? "sitesini" : "uygulamasını")} aç. Rutinler sayfasından sırasını değiştirebilir ya da kaldırabilirsin.";
+    }
+
     /// <summary>"rutin_zamanla": rutini her gün / hafta içi / hafta sonu belirli saatte ya da Friday açılınca çalıştırır.</summary>
     private string ScheduleRoutine(string name, string when)
     {
