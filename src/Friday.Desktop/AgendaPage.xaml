@@ -8,7 +8,7 @@
 
                 <!-- Hızlı ekleme: "yarın 9'da dişçi" hatırlatma, "cuma sunumu bitir" iş olur. -->
                 <Grid Margin="0,0,0,8">
-                    <TextBox Text="{Binding NewAgendaItem, UpdateSourceTrigger=PropertyChanged}" Padding="16,11,110,11">
+                    <TextBox x:Name="AgendaInput" Text="{Binding NewAgendaItem, UpdateSourceTrigger=PropertyChanged}" Padding="16,11,110,11">
                         <TextBox.InputBindings>
                             <KeyBinding Key="Enter" Command="{Binding AddAgendaItemCommand}"/>
                         </TextBox.InputBindings>
@@ -34,9 +34,12 @@
                     </Button>
                 </Grid>
 
+                <!-- Eklemenin sonucu kutunun hemen altında: eskiden özet satırının sağ ucunda küçük bir yazıydı, fark edilmiyordu. -->
+                <Border Margin="0,0,0,8" Padding="12,8" CornerRadius="6" Background="{DynamicResource SurfaceRaisedBrush}"
+                        Visibility="{Binding AgendaMessage, Converter={StaticResource TextVisible}}">
+                    <TextBlock Text="{Binding AgendaMessage}" Foreground="{DynamicResource TextBrush}" FontSize="13" TextWrapping="Wrap"/>
+                </Border>
                 <DockPanel Margin="2,4,0,14">
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding AgendaMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="12"
-                               TextTrimming="CharacterEllipsis" MaxWidth="520"/>
                     <TextBlock Text="{Binding AgendaSummary}" Style="{StaticResource Caption}"/>
                 </DockPanel>
 

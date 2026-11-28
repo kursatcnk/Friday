@@ -99,17 +99,33 @@ public sealed partial class PanelViewModel
             : $"7 günde {timed} hatırlatma ya da etkinlik, {due} son günlü iş" + (late > 0 ? $", {late} gecikmiş" : "") + ".";
     }
 
+    /// <summary>Ajanda kutusuna odak istenir (kutu boşken "Ekle"ye basıldı).</summary>
+    public event EventHandler? AgendaInputRequested;
+
     [RelayCommand]
     private async Task AddAgendaItem()
     {
         var text = NewAgendaItem.Trim();
         if (text.Length == 0)
         {
+            // Eskiden boş kutuda düğme hiçbir şey yapmıyordu; "çalışmıyor" sanılıyordu.
+            AgendaMessage = "Önce kutuya ne ekleneceğini yaz: ör. \"yarın 9'da dişçi\", \"cuma sunumu bitir\", \"her pazartesi 8'de spor\".";
+            AgendaInputRequested?.Invoke(this, EventArgs.Empty);
             return;
         }
 
-        AgendaMessage = await _actions.AddToAgenda(text);
-        NewAgendaItem = "";
+        AgendaMessage = "Ekleniyor…";
+        try
+        {
+            var reply = await _actions.AddToAgenda(text);
+            AgendaMessage = reply.Length > 0 ? reply : "Eklendi.";
+            NewAgendaItem = "";
+        }
+        catch (Exception exception) when (exception is System.IO.IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            AgendaMessage = "Eklenemedi: " + exception.Message;
+        }
+
         RefreshAgenda();
     }
 
