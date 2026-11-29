@@ -19,7 +19,7 @@ internal sealed class BenchWorld : IDisposable
         "saat_ve_tarih", "hesap", "gun_sayaci", "not", "hatirlatici", "hatirla", "unut", "gecmis", "liste", "yapilacaklar",
         "harcama", "aliskanlik", "o_gun", "her_yerde_ara", "ne_yapayim", "gun_plani", "okuduklarim", "ozel_gunler", "takvim",
         "sabit_gider", "yapilacak", "ruh_hali", "gunluk", "kontrol_listesi", "geri_al", "bilgi", "doviz", "hava_durumu",
-        "kelime_cevir", "kosullu_hatirlatici", "kronometre", "zamanlayici", "ajanda_ekle", "rutin_adim", "zaman_tuneli", "belirsiz_sil",
+        "kelime_cevir", "kosullu_hatirlatici", "kronometre", "zamanlayici", "ajanda_ekle", "ajanda_toplu", "rutin_adim", "zaman_tuneli", "belirsiz_sil",
     };
 
     private readonly HttpClient _http = new() { Timeout = Timeout.InfiniteTimeSpan };

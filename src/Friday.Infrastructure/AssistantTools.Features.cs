@@ -12,6 +12,14 @@ public sealed partial class AssistantTools
 
     private IReadOnlyList<FoundFile> _lastFiles = [];
 
+    /// <summary>
+    /// "Steam'de güncellemem gereken oyunlar hangileri" sorusuna "sol menüde bir oyun güncelleme bekliyor, tıklaman yeterli"
+    /// denmişti: soru adları istiyorsa adlar sayılır, kullanıcıya bakması söylenmez.
+    /// </summary>
+    private const string ScreenAnswerRules =
+        "Soru adları ya da bir liste istiyorsa (hangi oyunlar, hangi dosyalar, kimler, neler) gördüğün adları tek tek say. " +
+        "Kullanıcıya \"kendin bak\", \"tıklaman yeterli\" gibi şeyler söyleme; cevabı sen ver. Bir adı okuyamıyorsan okuyamadığını açıkça söyle.";
+
     private async Task<string> LookAtScreenAsync(string question, bool wholeScreen, CancellationToken cancellationToken)
     {
         // Önce pencerenin yazısı (UI Automation, ~1 sn): yeterliyse görme modeli hiç yüklenmez. Eskiden her "bu ne diyor"
@@ -24,7 +32,7 @@ public sealed partial class AssistantTools
                 Settings.OllamaModel,
                 "Kullanıcının bilgisayarında öndeki pencerenin yazılarını okuyorsun (ekran görüntüsü değil, pencerenin metni). Soruyu " +
                 "bu yazılara göre Türkçe, kısa ve net cevapla; cevabın sesli okunacak, en fazla 3 cümle kullan, markdown kullanma. Hata " +
-                "mesajı varsa ne anlama geldiğini ve nasıl çözüleceğini söyle. Yazılarda olmayan şeyleri uydurma.",
+                "mesajı varsa ne anlama geldiğini ve nasıl çözüleceğini söyle. " + ScreenAnswerRules + " Yazılarda olmayan şeyleri uydurma.",
                 $"Pencere: {title}\n\nPencerede yazanlar:\n{text}\n\nSoru: {(string.IsNullOrWhiteSpace(question) ? "Ekranda ne var?" : question)}",
                 null,
                 null,
@@ -40,7 +48,7 @@ public sealed partial class AssistantTools
             Settings.VisionModel,
             "Kullanıcının bilgisayar ekranının görüntüsüne bakıyorsun. Soruyu ekranda gördüklerine göre Türkçe, kısa ve net " +
             "cevapla; cevabın sesli okunacak, en fazla 3 cümle kullan, markdown kullanma. Hata mesajı varsa ne anlama " +
-            "geldiğini ve nasıl çözüleceğini söyle. Ekranda olmayan şeyleri uydurma.",
+            "geldiğini ve nasıl çözüleceğini söyle. " + ScreenAnswerRules + " Ekranda olmayan şeyleri uydurma.",
             string.IsNullOrWhiteSpace(question) ? "Ekranda ne var?" : question,
             [screen.Jpeg],
             "0",

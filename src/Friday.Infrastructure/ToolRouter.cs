@@ -50,6 +50,7 @@ public static class ToolRouter
         (["kısaltma", "imza", "adresim"], ["kisaltma"]),
         (["doğum", "bayram", "yıldönüm", "özel gün", "özel tarih", "önemli tarih", "önemli gün", "kaç gün", "yılbaşı"], ["ozel_gunler", "gun_sayaci"]),
         (["sınır", "limit", "en fazla", "en çok yarım"], ["sure_siniri", "ekran_suresi"]),
+        (["steam", "oyun"], ["steam"]),
         (["linguaflow", "çeviri", "altyazı", "canlı çevir"], ["linguaflow"]),
         (["okuma listesi", "sonra oku", "sayfa", "makale", "site", "link"], ["sonra_oku", "sayfayi_oku", "web_sitesi_ac", "web_ara"]),
         // Adı geçen bir web adresi: "haberler.com.tr'deki haberi oku", "x.com'u aç".

@@ -75,6 +75,8 @@ public sealed partial class AssistantTools
                     "iptal" => new QuickReply(CancelTimers(DateTime.Now)),
                     _ => new QuickReply(TimerSpeech(Arg("dakika"), Arg("not")))
                 },
+                "steam" => new QuickReply(await Task.Run(() => SteamAnswer(Arg("islem")), cancellationToken).ConfigureAwait(false)),
+                "ajanda_toplu" => new QuickReply(await AddManyToAgendaAsync(Arg("ogeler"), Arg("ozet"), cancellationToken).ConfigureAwait(false)),
                 "ajanda_ekle" => new QuickReply(await AddToAgendaAsync(Arg("metin"), cancellationToken).ConfigureAwait(false)),
                 "uygulama_ac" => FindApp(Arg("ad")) is { } app ? OpenAndRecord(app) : null,
                 "goster" => new QuickReply(await ShowOnScreenAsync(Arg("hedef"), cancellationToken).ConfigureAwait(false)),
