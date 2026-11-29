@@ -68,6 +68,17 @@
                     <TextBlock Text="{Binding AssistantName}" FontFamily="{StaticResource DisplayFont}" FontSize="15" FontWeight="SemiBold"
                                VerticalAlignment="Center" Margin="9,0,0,0"/>
                 </StackPanel>
+                <!-- Alt bilgi: Friday'in o anki durumu ve iki kısayol; kenar çubuğunun boş altı anlamlı kullanılır. -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="22,0,14,4">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="7" Height="7" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" MaxWidth="138"/>
+                    </StackPanel>
+                    <TextBlock FontSize="11" Foreground="{DynamicResource FaintBrush}" Margin="15,4,0,0" TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding SelectedHotkey, Mode=OneWay}"/><Run Text=" konuş"/>
+                    </TextBlock>
+                    <TextBlock Text="Ctrl+K komutlar" FontSize="11" Foreground="{DynamicResource FaintBrush}" Margin="15,2,0,0"/>
+                </StackPanel>
                 <StackPanel>
                     <RadioButton Style="{StaticResource NavItem}" Tag="&#xE80F;" Content="Bugün" IsChecked="{Binding IsToday}"/>
                     <RadioButton Style="{StaticResource NavItem}" Tag="&#xE8BD;" Content="Sohbet" IsChecked="{Binding IsChat}"/>
