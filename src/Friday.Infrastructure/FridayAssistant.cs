@@ -1022,12 +1022,13 @@ public sealed class FridayAssistant : IDisposable
     /// yapılamayan bir parça (ör. eksik bilgi) dil modeline yalnızca o parça olarak sorulur; hiçbiri yapılamadıysa null
     /// (bütün cümle dil modeline gider).
     /// </summary>
-    private async Task<string?> RunCompoundAsync(IReadOnlyList<CompoundPart> parts, CancellationToken cancellationToken)
+    private async Task<string?> RunCompoundAsync(IReadOnlyList<CompoundPart> parts, string message, CancellationToken cancellationToken)
     {
         FridayLog.Info("Birleşik komut: " + string.Join(" + ", parts.Select(part => part.Command.Tool)));
         var replies = new List<string>();
         var left = new List<string>();
-        foreach (var part in parts)
+        var forModel = parts.Where(part => part.Command.Tool == CompoundCommand.ForModel.Tool).Select(part => part.Text).ToList();
+        foreach (var part in parts.Where(part => part.Command.Tool != CompoundCommand.ForModel.Tool))
         {
             if (await RunQuickAsync(part.Command, cancellationToken).ConfigureAwait(false) is { Length: > 0 } said)
             {
@@ -1047,6 +1048,16 @@ public sealed class FridayAssistant : IDisposable
         foreach (var rest in left)
         {
             await WaitForBrainAsync(cancellationToken).ConfigureAwait(false);
+            replies.Add(await AnswerAsync(rest, cancellationToken).ConfigureAwait(false));
+        }
+
+        // Tanınmayan parçalar ("yarın 9'da dişçim var unutmayayım", "bugün çok yoruldum") tek seferde, bütün mesaj ve yapılanlarla
+        // birlikte modele gider: model yapılanı tekrarlamaz, kalan isteği yapar ya da kısaca karşılık verir.
+        if (forModel.Count > 0)
+        {
+            await WaitForBrainAsync(cancellationToken).ConfigureAwait(false);
+            var rest = $"{message}\n\n(Bu mesajda şunları zaten yaptım, tekrar yapma ve anlatma: {string.Join(" ", replies)} " +
+                       $"Kalan kısım: \"{string.Join(", ", forModel)}\". Kalan kısımda yapılacak bir iş varsa aracıyla yap; yoksa tek cümleyle karşılık ver.)";
             replies.Add(await AnswerAsync(rest, cancellationToken).ConfigureAwait(false));
         }
 
@@ -1205,6 +1216,14 @@ public sealed class FridayAssistant : IDisposable
             ? CompoundCommand.Split(text, command, Quick)
             : null;
 
+        // Bir paragrafın tamamı tek bir hatırlatmanın metni sanıldıysa ("bugün çok yoruldum, sabah 8'de kalktım, … sınavı
+        // hatırlat") hızlı yol kullanılmaz; mesaj bütün olarak dil modeline gider.
+        if (compound is null && CompoundCommand.Swallowed(command))
+        {
+            FridayLog.Info("Uzun mesaj tek komuta sığmadı; dil modeline gidiyor");
+            command = null;
+        }
+
         // "Annemi aramayı hatırlat" → "Ne zaman?" → "akşam 9'da": söylenen zaman bekleyen hatırlatmayla birleşir.
         var spoken = text;
         if (command is null or { Tentative: true } && compound is null && !answering && !checklist && correction.Length == 0
@@ -1309,7 +1328,7 @@ public sealed class FridayAssistant : IDisposable
         try
         {
             reply = compound is { } parts
-                ? await RunCompoundAsync(parts, cancellationToken).ConfigureAwait(false)
+                ? await RunCompoundAsync(parts, text, cancellationToken).ConfigureAwait(false)
                 : command is { } quick
                 ? await RunQuickAsync(quick, cancellationToken).ConfigureAwait(false)
                 : null;
@@ -1491,9 +1510,29 @@ public sealed class FridayAssistant : IDisposable
         Say(reply);
     }
 
+    /// <summary>Bir araç sonucunun ilk birkaç cümlesi (sesli okunacak kısa özet).</summary>
+    private static string FirstSentences(string text, int count)
+    {
+        var flat = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        var end = -1;
+        for (var found = 0; found < count; found++)
+        {
+            var next = flat.IndexOfAny(['.', '!', '?'], end + 1);
+            if (next < 0)
+            {
+                return flat;
+            }
+
+            end = next;
+        }
+
+        return flat[..(end + 1)];
+    }
+
     private async Task<string> AnswerAsync(string question, CancellationToken cancellationToken)
     {
         _modelAnswer = true;
+        var turnStart = _memory.Messages.Count;
         if (_tools.Style?.TakeNotice() == true)
         {
             Say("Uzun cevaplarımın sözünü sık kestiğini fark ettim; bundan sonra daha kısa konuşacağım.");
@@ -1524,6 +1563,8 @@ public sealed class FridayAssistant : IDisposable
         var thinkOnRetry = false;
         // "Yapamam" dendiğinde konuya uyan araçlar bir kez hatırlatılır.
         var reminded = false;
+        var introduced = false;
+        var introAgain = false;
         IReadOnlyList<string>? remind = null;
         var toolNames = _tools.Definitions.Select(tool => tool?["function"]?["name"]?.GetValue<string>()).OfType<string>().ToHashSet(StringComparer.Ordinal);
         // Araç çağrılmadan "not ettim" denirse cümle okunmaz; tur bir kez, işi araçla yapması istenerek yinelenir.
@@ -1657,6 +1698,16 @@ public sealed class FridayAssistant : IDisposable
                         break;
                     }
 
+                    // "Merhaba! Ben Friday…": istek yerine kendini tanıtma. Cümle okunmaz, tur bir kez uyarıyla yinelenir;
+                    // yine olursa cevap bu turda çalışan araçların sonuçlarından kurulur.
+                    if (AgentPlan.SelfIntro(sentence, question))
+                    {
+                        unable = true;
+                        introAgain = introduced;
+                        introduced = true;
+                        break;
+                    }
+
                     // "Not ettim" gibi bir iş iddiası, araç çağrısı gelene kadar okunmaz (bkz. AgentPlan.ClaimsAction).
                     held |= guardClaims && Unbacked(sentence);
                     if (!held && !textCall)
@@ -1674,6 +1725,32 @@ public sealed class FridayAssistant : IDisposable
                 {
                     Show(reply.ToString());
                 }
+            }
+
+            if (unable && introAgain)
+            {
+                // Araç sonuçları varsa onlar söylenir; yoksa ne istendiği sorulur. Kendini tanıtan metin hiç okunmaz.
+                var results = _memory.Messages.Skip(turnStart).Where(message => message.Role == ChatRole.Tool && AssistantTools.Speakable(message.Content))
+                    .Select(message => FirstSentences(message.Content, 2)).Where(text => text.Length > 0).ToList();
+                var instead = results.Count > 0 ? string.Join(" ", results) : "Mesajını tam anlayamadım; ne yapmamı istediğini kısaca söyler misin?";
+                FridayLog.Info("Model yine kendini tanıttı; cevap araç sonuçlarından kuruldu");
+                reply.Length = replyStart;
+                reply.Append(instead);
+                Show(reply.ToString());
+                Say(instead);
+                _memory.Add(new ChatMessage(ChatRole.Assistant, instead));
+                return reply.ToString();
+            }
+
+            if (unable && introduced && remind is null && nudge != AgentPlan.IntroNudge)
+            {
+                FridayLog.Info("Model isteği cevaplamak yerine kendini tanıttı; tur uyarıyla yineleniyor");
+                _turnNotes.Add("kendini tanıttı, yinelendi");
+                nudge = AgentPlan.IntroNudge;
+                reply.Length = replyStart;
+                Show(reply.ToString());
+                round--;
+                continue;
             }
 
             if (unable && remind is { } named)

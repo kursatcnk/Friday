@@ -74,4 +74,30 @@ public class CompoundCommandTests
     [InlineData("bugün ne yapsam ve neden")]
     [InlineData("dolar kaç")]
     public void LeavesSingleRequestsWhole(string text) => Assert.Null(Split(text));
+    [Theory]
+    [InlineData("Markete süt ekle. Yarın 3'te toplantıyı hatırlat. Bir de bugün kahveye 80 lira harcadım.", "liste+hatirlatici+harcama")]
+    [InlineData("bu akşam 7'de spor salonuna gideceğim, ondan önce 6'da yemek yemem lazım, ikisini de hatırlat", "hatirlatici+hatirlatici")]
+    [InlineData("yarın sabah 9'da dişçim var unutmayayım, ayrıca akşam annemi aramam lazım, bir de market listesine ekmek ile peynir ekle", "hatirlatici+model+liste")]
+    public void SplitsLongMessages(string text, string tools)
+    {
+        var parts = Split(text);
+        Assert.NotNull(parts);
+        Assert.Equal(tools, string.Join('+', parts.Select(part => part.Command.Tool)));
+    }
+
+    [Fact]
+    public void SharesTheEveningWithTheEarlierTime()
+    {
+        var parts = Split("bu akşam 7'de spor salonuna gideceğim, ondan önce 6'da yemek yemem lazım, ikisini de hatırlat");
+        Assert.NotNull(parts);
+        Assert.Equal("akşam 6'da", parts[1].Command.Arguments["zaman"]);
+    }
+
+    [Theory]
+    [InlineData("bugün çok yoruldum, sabah 8'de kalktım okula gittim, öğleden sonra kütüphanede 3 saat çalıştım, yarın da fizik sınavım var saat 10'da, bana yarın için bir plan yap ve sınavı hatırlat")]
+    public void LeavesNarrativesToTheModel(string text)
+    {
+        Assert.Null(Split(text));
+        Assert.True(CompoundCommand.Swallowed(QuickIntents.Match(text)) || QuickIntents.Match(text) is null);
+    }
 }

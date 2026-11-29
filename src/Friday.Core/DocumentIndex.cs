@@ -419,6 +419,35 @@ public static partial class AgentPlan
     private static partial System.Text.RegularExpressions.Regex ReadVerb();
 
     /// <summary>Model "yapamam" dedi ama işe uyan araçları var: onları adıyla hatırlatan not.</summary>
+    /// <summary>
+    /// Model isteği cevaplamak yerine kendini tanıtıyor mu ("Merhaba! Ben Friday, senin için neler yapabilirim")? Kullanıcı
+    /// Friday'i sormadıysa bu bir kaçamaktır: haftalık program ve uzun anlatımlarda araçlar çalıştıktan sonra bile görüldü.
+    /// </summary>
+    public static bool SelfIntro(string sentence, string question)
+    {
+        var said = sentence.ToLower(CultureInfo.GetCultureInfo("tr-TR"));
+        var asked = question.ToLower(CultureInfo.GetCultureInfo("tr-TR"));
+        if (AboutFriday().IsMatch(asked))
+        {
+            return false;
+        }
+
+        return IntroPhrase().IsMatch(said) || (said.TrimEnd('!', '.', ' ') == "merhaba" && !Greeting().IsMatch(asked));
+    }
+
+    public const string IntroNudge =
+        "\n[Kendini tanıtma, yapabildiklerini sayma ve selamlaşma. Kullanıcının bu mesajına doğrudan cevap ver: istediği işleri " +
+        "araçlarla yap, araç sonuçları varsa onları kısaca söyle.]";
+
+    [GeneratedRegex(@"\bben friday\b|senin (?:kişisel )?asistanın|neler yapabilirim|size nasıl yardımcı|sana nasıl yardımcı|senin için buradayım|yardımcı olmak için buradayım|ne yapmamı istersin")]
+    private static partial Regex IntroPhrase();
+
+    [GeneratedRegex(@"sen kimsin|kimsin|neler yapabilirsin|ne yapabilirsin|kendini tanıt|ne işe yararsın|adın ne|nesin sen")]
+    private static partial Regex AboutFriday();
+
+    [GeneratedRegex(@"\b(?:merhaba|selam|günaydın|iyi akşamlar|iyi geceler|hey)\b")]
+    private static partial Regex Greeting();
+
     public static string UnableNudge(IReadOnlyList<string> tools) =>
         $"\n[Bu işi yapabilirsin: {string.Join(", ", tools)} araçların var. \"Yapamam\" deme; uygun aracı çağırıp sonucunu kullanarak cevap ver.]";
 

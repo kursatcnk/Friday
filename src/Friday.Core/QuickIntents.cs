@@ -486,7 +486,14 @@ public static partial class QuickIntents
         // diye alıp "on bir buçukta"yı nota katıyor, hatırlatma 09:00'a kuruluyordu.
         // Türkçede iş çoğu kez önce söylenir: "dişçiyi yarın 9'da hatırlat", "toplantıyı pazartesi 10:30'da hatırlat".
         // Zaman başta gelmezse ikinci kalıp denenir; ölçümde 14 söyleyişten 8'i bu yüzden dil modeline gidiyordu.
-        var spoken = TurkishTime.Spoken(sentence);
+        // "Yarın 9'da dişçim var, unutmayayım" / "unutturma": hatırlatma isteğidir.
+        if (ForgetNot().Match(sentence) is { Success: true } forget && !sentence.EndsWith("hatırlat", StringComparison.Ordinal))
+        {
+            return ReminderAt(forget.Groups["x"].Value.Trim().TrimEnd(',') + " hatırlat");
+        }
+
+        // "Bu akşam 7'de", "bu sabah 9'da": "bu" gün bölümünün parçasıdır, notun değil.
+        var spoken = ThisPart().Replace(TurkishTime.Spoken(sentence), "$1 ");
         var match = ReminderRequest().Match(spoken);
         if (!match.Success || match.Groups["when"].Value.Trim().Length == 0 || TurkishTime.Parse(match.Groups["when"].Value, DateTime.Now) is null)
         {
@@ -500,7 +507,9 @@ public static partial class QuickIntents
 
         // "Bunu yarın hatırlat": neyin kastedildiğini sohbetten dil modeli bilir; hızlı yol "bunu" diye kurmaz.
         var note = match.Groups["note"].Value.Trim();
+        // "Bana yarın için bir plan yap ve sınavı hatırlat": "yarın için" bir zaman değildir.
         return note is "bunu" or "şunu" or "onu" or "bunları" or "şunları" or "onları" or "bunu da" or "onu da"
+               || note.StartsWith("için ", StringComparison.Ordinal)
             ? null
             : Command("hatirlatici", ("islem", "ekle"), ("zaman", match.Groups["when"].Value.Trim()), ("metin", note));
     }
@@ -843,6 +852,12 @@ public static partial class QuickIntents
     // "23 kasım'da", "ayın 15'inde"
     [GeneratedRegex(@"^(?<when>(?:(?:\d{1,2} (?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)|ayın \d{1,2})(?:['’]?\p{L}+)? ?)?(?:(?:bugün|yarından sonra|yarın|öbür gün|ertesi gün|hafta sonu|haftasonu|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)(?: günü)? ?)?(?:(?:sabahı|sabah|öğleden sonra|öğlen|öğle|akşamı|akşam|gecesi|gece) ?)?(?:saat ?)?(?:\d{1,2}(?:[:.]\d{2})?(?:['’]?(?:de|da|te|ta))?)?) (?!(?:dakika|saniye|saat|gün|buçuk)\b)(?:bana )?(?<note>.+?) (?:için )?(?:beni |bana )?(?:hatırlat|hatırlatır mısın|uyar|haber ver)$")]
     private static partial Regex ReminderRequest();
+
+    [GeneratedRegex(@"^(?<x>.+? (?:var|olacak|lazım|gerek|gideceğim|gitmem lazım|yapacağım))[,]? (?:unutmayayım|unutturma|unutmamalıyım|unutmamam lazım|unutmamam gerek|aklında olsun)$")]
+    private static partial Regex ForgetNot();
+
+    [GeneratedRegex(@"^bu (sabah|öğleden sonra|öğlen|akşam|gece) ")]
+    private static partial Regex ThisPart();
 
     // "<not> <zaman> hatırlat": "dişçiyi yarın 9'da hatırlat", "faturayı ödemeyi ayın 15'inde hatırlat"
     [GeneratedRegex(@"^(?:bana )?(?<note>.+?) (?<when>(?:(?:\d{1,2} (?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)|ayın \d{1,2})(?:['’]?\p{L}+)? ?)?(?:(?:bugün|yarın|öbür gün|ertesi gün|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)(?: günü)? ?)?(?:(?:sabah|öğleden sonra|öğlen|öğle|akşam|gece) ?)?(?:saat ?)?(?:\d{1,2}(?:[:.]\d{2})?(?:['’]?(?:de|da|te|ta))?)?) (?:bana )?(?:hatırlat|hatırlatır mısın|uyar|haber ver)$")]

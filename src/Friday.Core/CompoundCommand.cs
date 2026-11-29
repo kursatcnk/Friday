@@ -21,7 +21,26 @@ public static partial class CompoundCommand
     /// <summary>Bir istekte en fazla bu kadar komut.</summary>
     public const int MaxParts = 4;
 
-    private const int MaxAtoms = 6;
+    private const int MaxAtoms = 8;
+
+    /// <summary>
+    /// Tanınmayan parçanın komutu: hızlı yolda yapılamaz, mesajın geri kalanıyla birlikte dil modeline gider
+    /// ("yarın 9'da dişçim var unutmayayım, … market listesine ekmek ekle": liste hemen eklenir, gerisi modele).
+    /// </summary>
+    public static QuickCommand ForModel { get; } = new("model", new Dictionary<string, string>());
+
+    /// <summary>Kayıt değiştiren komutlar: tanınmayan parçalarla yan yana tek başına bile güvenle yapılır.</summary>
+    private static readonly HashSet<string> Records = new(StringComparer.Ordinal)
+    {
+        "liste", "hatirlatici", "kosullu_hatirlatici", "not", "harcama", "yapilacak", "yapilacaklar", "aliskanlik", "ajanda_ekle",
+        "ajanda_toplu", "zamanlayici", "hatirla", "rahatsiz_etme", "ritim",
+    };
+
+    /// <summary>Serbest metinli komutun metni bir paragraf mı (birden çok cümle ya da virgüllü uzun anlatım)?</summary>
+    public static bool Swallowed(QuickCommand? whole) =>
+        whole is { Tool: "hatirlatici" or "kosullu_hatirlatici" or "yapilacaklar" or "yapilacak" or "zamanlayici" or "ajanda_ekle" }
+        && (whole.Arguments.GetValueOrDefault("metin") ?? whole.Arguments.GetValueOrDefault("not") ?? "") is { Length: > 45 } text
+        && Boundary().Count(text) >= 1;
 
     private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
 
@@ -42,12 +61,17 @@ public static partial class CompoundCommand
     /// </summary>
     public static IReadOnlyList<CompoundPart>? Split(string text, QuickCommand? whole, Func<string, QuickCommand?> match)
     {
-        if (whole is { Tentative: false } && FreeText.Contains(whole.Tool))
+        if (whole is { Tentative: false } && FreeText.Contains(whole.Tool) && !Swallowed(whole))
         {
             return null;
         }
 
         var atoms = Atoms(text);
+        if (Distributed(atoms, match) is { } spread)
+        {
+            return spread;
+        }
+
         if (atoms.Count < 2 || atoms.Count > MaxAtoms)
         {
             return null;
@@ -62,7 +86,17 @@ public static partial class CompoundCommand
             if (!cache.TryGetValue(spoken, out var part))
             {
                 part = Accept(spoken, match(spoken), whole is null);
-                if (part is null && verb is not null && from == to && to < atoms.Count - 1 && spoken.Split(' ').Length <= 3)
+                // Birkaç atomluk grup, son atomu tek başına aynı komutu veriyorsa baştaki atomları yutmuştur ("akşam annemi
+                // aramam lazım, market listesine ekmek ekle" → yalnızca liste): grup sayılmaz, baştakiler ayrı ele alınır.
+                if (part is not null && from < to && match(atoms[to].Alone) is { } tail && tail.Tool == part.Command.Tool
+                    && tail.Arguments.Count == part.Command.Arguments.Count
+                    && tail.Arguments.All(pair => part.Command.Arguments.GetValueOrDefault(pair.Key) == pair.Value))
+                {
+                    part = null;
+                }
+                // Paylaşılan fiil yalnızca ad öbeklerine: "bugün çok yoruldum" + "hatırlat" bir hatırlatma değildir.
+                if (part is null && verb is not null && from == to && to < atoms.Count - 1 && spoken.Split(' ').Length <= 3
+                    && !FiniteVerb().IsMatch(spoken) && !verb.StartsWith("hatırlat", StringComparison.Ordinal))
                 {
                     var completed = spoken + " " + verb;
                     part = Accept(completed, match(completed), whole is null);
@@ -75,11 +109,15 @@ public static partial class CompoundCommand
         }
 
         List<CompoundPart>? best = null;
-        // Her ara bir sınır olabilir: bit i açıksa atom i ile i+1 arasında bölünür.
+        var bestScore = (Covered: 0, Recognized: 0, Unknown: 0);
+        // Her ara bir sınır olabilir: bit i açıksa atom i ile i+1 arasında bölünür. Tanınmayan tek atomlar dil modeline kalır;
+        // en çok atomu tanınan, sonra en çok parçalı, sonra en az tanınmayan bölünüş seçilir.
         for (var mask = 1; mask < 1 << (atoms.Count - 1); mask++)
         {
             var parts = new List<CompoundPart>();
             var start = 0;
+            var covered = 0;
+            var unknown = 0;
             for (var index = 0; index < atoms.Count && parts is not null; index++)
             {
                 if (index == atoms.Count - 1 || (mask & (1 << index)) != 0)
@@ -87,23 +125,93 @@ public static partial class CompoundCommand
                     if (Part(start, index) is { } part)
                     {
                         parts.Add(part);
-                        start = index + 1;
+                        covered += index - start + 1;
+                    }
+                    else if (start == index)
+                    {
+                        parts.Add(new CompoundPart(atoms[index].Original, ForModel));
+                        unknown++;
                     }
                     else
                     {
                         parts = null;
                     }
+
+                    start = index + 1;
                 }
             }
 
-            if (parts is { Count: >= 2 and <= MaxParts } && (best is null || parts.Count > best.Count))
+            var recognized = parts is null ? 0 : parts.Count - unknown;
+            if (parts is null || parts.Count < 2 || recognized == 0 || recognized > MaxParts
+                || (unknown > 0 && !PartialAllowed(parts)))
+            {
+                continue;
+            }
+
+            var score = (Covered: covered, Recognized: recognized, Unknown: unknown);
+            if (best is null || score.Covered > bestScore.Covered
+                || (score.Covered == bestScore.Covered && (score.Recognized > bestScore.Recognized
+                    || (score.Recognized == bestScore.Recognized && score.Unknown < bestScore.Unknown))))
             {
                 best = parts;
+                bestScore = score;
             }
         }
 
+        if (best is not null && bestScore.Unknown > 0 && whole is { Tentative: false } && !Swallowed(whole) && !FreeText.Contains(whole.Tool))
+        {
+            // Bütün cümle zaten tek bir komut olarak tanındıysa ("dolar kaç ve neden yükseliyor" değil) yarım bölünüş seçilmez.
+            return null;
+        }
+
         // "Dolar ve euro kaç" tek komut olarak zaten ikisini de veriyor: parçaların hepsi aynı araçsa bütün kalır.
-        return best is not null && whole is { Tentative: false } && best.All(part => part.Command.Tool == whole.Tool) ? null : best;
+        return best is not null && whole is { Tentative: false } && !Swallowed(whole) && best.All(part => part.Command.Tool == whole.Tool) ? null : best;
+    }
+
+    /// <summary>
+    /// Tanınmayan parçalar varken bölünüş yalnızca tanınanlar kayıt değiştiren komutlarsa ya da en az ikiyse yapılır:
+    /// "dolar kaç ve neden yükseliyor" bütün kalır (ikinci parça birinciyle ilgili bir soru), "dişçim var unutmayayım, market
+    /// listesine ekmek ekle" bölünür.
+    /// </summary>
+    private static bool PartialAllowed(List<CompoundPart> parts)
+    {
+        var known = parts.Where(part => part.Command.Tool != ForModel.Tool).ToList();
+        return known.Count >= 2 || known.All(part => Records.Contains(part.Command.Tool));
+    }
+
+    /// <summary>
+    /// "Akşam 7'de spora gideceğim, 6'da yemek yiyeceğim, ikisini de hatırlat": son parçadaki fiil önceki her parçaya uygulanır.
+    /// </summary>
+    private static List<CompoundPart>? Distributed(List<Atom> atoms, Func<string, QuickCommand?> match)
+    {
+        if (atoms.Count < 3 || Spread().Match(atoms[^1].Alone.ToLower(Turkish)) is not { Success: true } spread)
+        {
+            return null;
+        }
+
+        var verb = spread.Groups["v"].Value;
+        var parts = new List<CompoundPart>();
+        // "Bu akşam 7'de spora gideceğim, ondan önce 6'da yemek": gün bölümü söylenmeyen parça kardeşininkini alır (18:00).
+        var shared = atoms.Take(atoms.Count - 1).Select(atom => DayPart().Match(atom.Alone.ToLower(Turkish))).FirstOrDefault(found => found.Success)?.Value;
+        foreach (var atom in atoms.Take(atoms.Count - 1))
+        {
+            // "Ondan önce 6'da yemek yemem lazım": sıra sözü zamanın parçası değildir.
+            var alone = Ordering().Replace(atom.Alone, "");
+            if (shared is not null && !DayPart().IsMatch(alone.ToLower(Turkish)) && BareHour().IsMatch(alone))
+            {
+                alone = shared + " " + alone;
+            }
+
+            var said = verb.StartsWith("listeye", StringComparison.Ordinal) ? $"listeye {alone} ekle" : $"{alone} {verb}";
+            if (Accept(said, match(said), false) is not { } part)
+            {
+                return null;
+            }
+
+            parts.Add(part);
+        }
+
+        return parts.Count is >= 2 and <= MaxParts ? parts : null;
     }
 
     /// <summary>
@@ -112,6 +220,8 @@ public static partial class CompoundCommand
     /// </summary>
     private static CompoundPart? Accept(string spoken, QuickCommand? command, bool tentativeAllowed) =>
         command is not null && (tentativeAllowed || !command.Tentative) && command.Tool is not ("sohbet" or "serbest_cevap")
+        // Bir paragrafı yutmuş ya da "ne zaman?" diye soracak parça birleşik istekte kabul edilmez; mesajla birlikte modele gider.
+        && !Swallowed(command) && command.Arguments.GetValueOrDefault("islem") != "sor"
             ? new CompoundPart(spoken, command)
             : null;
 
@@ -164,6 +274,22 @@ public static partial class CompoundCommand
     }
 
     /// <summary>Bağlaçlar ve "-ıp/-ip/-up/-üp" ulaçları (ardından boşluk ve devam eden bir söz gelir).</summary>
-    [GeneratedRegex(@"\s*[,;]\s*(?:(?:ve|sonra|ardından|ayrıca|bir de)\s+)?|\s+(?:ve(?:\s+(?:sonra|ardından))?|sonra|ardından|ayrıca|bir de)\s+|(?<=\s|^)(?<v>\p{L}{2,}(?:ıp|ip|up|üp))\s+", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^(?:ikisini|üçünü|dördünü|hepsini|bunları|bunların hepsini|ikisi için de|hepsi için)(?: de| da)? (?<v>hatırlat|bana hatırlat|ajandaya ekle|takvime ekle|listeye ekle)$")]
+    private static partial Regex Spread();
+
+    [GeneratedRegex(@"^(?:ondan önce|ondan sonra|daha sonra|sonra da|önce de|önce|sonra|bir de|ayrıca)\s+", RegexOptions.IgnoreCase)]
+    private static partial Regex Ordering();
+
+    [GeneratedRegex(@"\b(?:bu )?(?:sabah|öğleden sonra|öğlen|akşam|gece)\b")]
+    private static partial Regex DayPart();
+
+    [GeneratedRegex(@"^(?:saat )?\d{1,2}(?:[:.]\d{2})?['’]?(?:de|da|te|ta)\b")]
+    private static partial Regex BareHour();
+
+    /// <summary>Çekimli fiille biten söz ("yoruldum", "gideceğim", "lazım"): tek başına bir ad öbeği değildir.</summary>
+    [GeneratedRegex(@"(?:dım|dim|dum|düm|tım|tim|tum|tüm|yorum|eceğim|acağım|ecek|acak|mış|miş|muş|müş|lazım|gerek)$")]
+    private static partial Regex FiniteVerb();
+
+    [GeneratedRegex(@"(?<=[\p{L}'’)])[.!?]+\s+|\s*[,;]\s*(?:(?:ve|sonra|ardından|ayrıca|bir de)\s+)?|\s+(?:ve(?:\s+(?:sonra|ardından))?|sonra|ardından|ayrıca|bir de)\s+|(?<=\s|^)(?<v>\p{L}{2,}(?:ıp|ip|up|üp))\s+", RegexOptions.IgnoreCase)]
     private static partial Regex Boundary();
 }
