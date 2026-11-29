@@ -81,7 +81,7 @@ public static partial class QuickIntents
     [GeneratedRegex(@"(?:^| )(?:okuduğum|incelediğim|okumuştum|okuduğumuz|okumuş olduğum)(?: |$)")]
     private static partial Regex ReadVerb();
 
-    [GeneratedRegex(@"(?:^| )(?:açtığım|baktığım|açmıştım|bakmıştım|indirdiğim)(?: |$)")]
+    [GeneratedRegex(@"(?:^| )(?:açtığım|baktığım|açmıştım|bakmıştım)(?: |$)")]
     private static partial Regex SeenVerb();
 
     [GeneratedRegex(@"belge|dosya|pdf|sözleşme|kontrat|rapor|makale|teklif|fatura|doküman|döküman|sunum|word|excel|metin|yazı|kitap|şartname|poliçe|tez|ödev|cv|özgeçmiş")]

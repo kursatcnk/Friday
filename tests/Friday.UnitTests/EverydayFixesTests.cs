@@ -421,4 +421,8 @@ public class EverydayFixesTests
     [InlineData("yarın annemi aramayı hatırlat")]
     public void ATimeOrAPronounIsNotAnUntimedReminder(string sentence) =>
         Assert.NotEqual("sor", QuickIntents.Match(sentence)?.Arguments.GetValueOrDefault("islem"));
+
+    [Fact]
+    public void ADownloadedFileIsNotReadingHistory() =>
+        Assert.NotEqual("okuduklarim", QuickIntents.Match("geçen hafta indirdiğim pdf'i bul")?.Tool);
 }

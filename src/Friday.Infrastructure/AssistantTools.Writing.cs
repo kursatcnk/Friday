@@ -80,7 +80,12 @@ public sealed partial class AssistantTools
         var said = revised
             ? "Değiştirdim, yenisi panoda."
             : $"{draft.Language} {(draft.Context.Length > 0 ? "cevabı" : "metni")} panoya koydum, Ctrl V ile yapıştırabilirsin.";
-        if (!turkish && draft.Turkish.Length > 0)
+        // "Bunu İngilizceye çevir: yarın toplantı var": kısa bir metnin kendisi söylenir; uzun taslakta Türkçe özeti.
+        if (!turkish && !revised && draft.Context.Length == 0 && draft.Text.Length <= 160 && !draft.Text.Contains('\n', StringComparison.Ordinal))
+        {
+            said = $"{draft.Language}{(draft.Language.EndsWith('a') ? "sı" : "si")}: {draft.Text.Trim()} Panoya da koydum.";
+        }
+        else if (!turkish && draft.Turkish.Length > 0)
         {
             said += " Kısaca: " + draft.Turkish.TrimEnd('.') + ".";
         }
