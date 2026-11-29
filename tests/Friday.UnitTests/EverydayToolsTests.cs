@@ -61,7 +61,7 @@ public class EverydayIntentTests
     [InlineData("Not al: süt ve ekmek al", "ekle", "süt ve ekmek al")]
     [InlineData("Şunu not et, yarın bankaya uğra", "ekle", "yarın bankaya uğra")]
     [InlineData("Notlarımı oku", "oku", "")]
-    [InlineData("Son notum neydi?", "oku", "")]
+    [InlineData("Son notum neydi?", "son", "")]
     public void RecognizesNotes(string sentence, string action, string text)
     {
         var command = QuickIntents.Match(sentence);

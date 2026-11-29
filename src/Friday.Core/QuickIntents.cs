@@ -535,6 +535,11 @@ public static partial class QuickIntents
             return Command("not", ("islem", "ekle"), ("metin", note));
         }
 
+        if (LastNote().IsMatch(sentence))
+        {
+            return Command("not", ("islem", "son"));
+        }
+
         return NoteRead().IsMatch(sentence) ? Command("not", ("islem", "oku")) : null;
     }
 
@@ -846,7 +851,11 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^ (?:modu|modunu|moduna|rutini|rutinini|rutinine)$")]
     private static partial Regex RoutineTail();
 
-    [GeneratedRegex(@"^(?:notlarımı (?:oku|söyle|göster)|notlarım (?:neler|ne)|son notum (?:ne|neydi)|notlarım)$")]
+    /// <summary>"Son notumu oku", "son notum neydi": yalnızca en son not.</summary>
+    [GeneratedRegex(@"^(?:son notum (?:ne|neydi)|son not(?:umu|u) (?:oku|söyle|göster))$")]
+    private static partial Regex LastNote();
+
+    [GeneratedRegex(@"^(?:notlarımı (?:oku|söyle|göster)|notlarım (?:neler|ne)|son notlarımı (?:oku|söyle|göster)|notlarım)$")]
     private static partial Regex NoteRead();
 
     [GeneratedRegex(@"^bu hafta (?:ne kadar (?:çalıştım|odaklandım)|kaç mola verdim)$")]

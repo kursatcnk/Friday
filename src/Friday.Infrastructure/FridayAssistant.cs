@@ -1198,6 +1198,15 @@ public sealed class FridayAssistant : IDisposable
             command = timed;
         }
 
+        // "Son notumu oku" → "onu sil": zamir son konuşulan nota, hatırlatmaya, işe, harcamaya ya da liste öğesine gider.
+        if (command is null or { Tentative: true } or { Tool: "belirsiz_sil" } && compound is null && !answering && !checklist && correction.Length == 0
+            && _lastQuick is { } spokenOf && DateTime.Now - spokenOf.At < FollowUp.Window
+            && FollowUp.PronounDelete(text, spokenOf.Command) is { } removal)
+        {
+            FridayLog.Info($"Zamirli silme: \"{text}\" → {removal.Tool}");
+            command = removal;
+        }
+
         // "Dolar kaç"tan sonra "peki euro?", "market listeme süt ekle"den sonra "yumurta da" (bkz. FollowUp).
         if (command is null && compound is null && !answering && !checklist && correction.Length == 0
             && _lastQuick is { } previous && DateTime.Now - previous.At < FollowUp.Window

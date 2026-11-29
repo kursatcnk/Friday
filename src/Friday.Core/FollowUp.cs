@@ -34,6 +34,38 @@ public static partial class FollowUp
         "sabah", "öğlen", "akşam", "gece", "dün"
     };
 
+    /// <summary>
+    /// "Son notumu oku" → "onu sil", "market listesine peynir ekle" → "onu çıkar": zamir son konuşulan şeyi gösterir.
+    /// Not, hatırlatma, iş, harcama ve liste öğesi için silme komutu; başka bir şeyse null ("onu iptal et" geri almadır).
+    /// </summary>
+    public static QuickCommand? PronounDelete(string text, QuickCommand last)
+    {
+        if (!DeletePronoun().IsMatch(text.Trim().TrimEnd('.', '!').ToLower(Turkish)))
+        {
+            return null;
+        }
+
+        string Arg(string key) => last.Arguments.GetValueOrDefault(key, "");
+        return last.Tool switch
+        {
+            "not" => Make("not", ("islem", "sil")),
+            "hatirlatici" when Arg("islem") is "ekle" or "kur" or "tasi" or "duzelt" => Make("hatirlatici", ("islem", "sil"), ("metin", "son")),
+            "yapilacak" or "yapilacaklar" when Arg("metin").Length > 0 => Make("yapilacak", ("islem", "sil"), ("metin", Arg("metin"))),
+            "harcama" when Arg("islem") == "ekle" => Make("harcama", ("islem", "sil_son"), ("aciklama", Arg("aciklama"))),
+            "liste" when Arg("oge").Length > 0 => Make("liste", ("islem", "cikar"), ("ad", Arg("ad")), ("oge", Arg("oge"))),
+            _ => null
+        };
+    }
+
+    /// <summary>"Onu sil", "bunu kaldır": neyin silineceği yalnızca bağlamdan anlaşılır.</summary>
+    public static bool IsPronounDelete(string text) => DeletePronoun().IsMatch(text.Trim().TrimEnd('.', '!').ToLower(Turkish));
+
+    private static QuickCommand Make(string tool, params (string Key, string Value)[] arguments) =>
+        new(tool, arguments.Where(pair => pair.Value.Length > 0).ToDictionary(pair => pair.Key, pair => pair.Value));
+
+    [GeneratedRegex(@"^(?:onu|bunu|şunu|o notu|bu notu) (?:sil|kaldır|çıkar|listeden çıkar|listeden sil)(?:ir misin|ebilir misin|sene)?$")]
+    private static partial Regex DeletePronoun();
+
     /// <summary>Devam sözünü son komutun üzerine kurar; kurulamazsa null.</summary>
     public static (string Text, QuickCommand Command)? Resolve(string text, string lastText, QuickCommand last, Func<string, QuickCommand?> match)
     {

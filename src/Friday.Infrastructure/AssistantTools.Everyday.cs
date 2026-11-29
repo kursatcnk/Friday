@@ -173,6 +173,11 @@ public sealed partial class AssistantTools
             return "Henüz bir notun yok.";
         }
 
+        if (Simplify(action) == "son")
+        {
+            return $"Son notun ({(all[^1].Time.Date == DateTime.Today ? all[^1].Time.ToString("HH:mm", Turkish) : all[^1].Time.ToString("d MMMM", Turkish))}): {all[^1].Text}";
+        }
+
         var recent = all.TakeLast(5).Reverse().ToList();
         ShowListCard("Notlar", "\uE70B", recent.Select(note =>
             new CardRow(note.Text, note.Time.Date == DateTime.Today ? note.Time.ToString("HH:mm", Turkish) : note.Time.ToString("d MMM", Turkish))));

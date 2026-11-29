@@ -9,6 +9,9 @@ public static partial class QuickIntents
         UndoRequest().IsMatch(sentence) ? Command("geri_al", ("islem", "geri_al"))
         // "10 dakika sonra haber ver" → "onu iptal et": az önce yapılan değişiklik geri alınır (yalnızca son birkaç dakikadaysa).
         : JustNowCancel().IsMatch(sentence) ? Command("geri_al", ("islem", "yeni"))
+        // "Onu sil" neyin silineceğini söylemez: son konuşulan şey bilinmiyorsa Friday sorar (bkz. FollowUp.PronounDelete).
+        // Eskiden model tahmin ediyordu ve bir keresinde alakasız bir işi sildi.
+        : FollowUp.IsPronounDelete(sentence) ? Command("belirsiz_sil")
         // "Yarın 9'da dişçiyi hatırlat" → "hayır 10'da": az önce kurulan hatırlatmanın saati düzeltilir.
         : TimeCorrection().Match(sentence) is { Success: true } fix ? Command("hatirlatici", ("islem", "duzelt"), ("zaman", fix.Groups["when"].Value.Trim()))
         : RedoRequest().IsMatch(sentence) ? Command("geri_al", ("islem", "geri_getir"))
@@ -21,7 +24,7 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:ben )?genelde (?:saat )?(?:kaçta|ne zaman) (?:başlıyorum|bırakıyorum|bilgisayar başındayım|bilgisayarı bırakıyorum|çalışmayı bırakıyorum|günü bitiriyorum|yatıyorum)$|^günüm genelde (?:ne zaman|kaçta) (?:bitiyor|başlıyor)$|^(?:günlük ritmim|aktif saatlerim|bilgisayar başında olduğum saatler|çalışma saatlerim) (?:ne|neler|nasıl|ne öğrendin)$|^hangi saatlerde bilgisayar başındayım$")]
     private static partial Regex DayShapeQuestion();
 
-    [GeneratedRegex(@"^(?:(?:onu|bunu|şunu) (?:iptal et|sil|kaldır|geri al)|iptal et|vazgeçtim|boş ver(?: onu)?|boşver(?: onu)?|onu istemiyorum)$")]
+    [GeneratedRegex(@"^(?:(?:onu|bunu|şunu) (?:iptal et|geri al)|iptal et|vazgeçtim|boş ver(?: onu)?|boşver(?: onu)?|onu istemiyorum)$")]
     private static partial Regex JustNowCancel();
 
     [GeneratedRegex(@"^(?:hayır|yok|pardon|yanlış(?: oldu)?|düzeltiyorum)[,]? (?:saat )?(?<when>(?:(?:yarın|bugün|akşam|sabah|öğlen|gece) )?(?:\d{1,2}(?::\d{2})?|bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|on bir|on iki)(?:\.\d{2})?['’]?(?:da|de|ta|te|ya|ye|a|e))(?: olsun| olacak| olmalı| kur)?$")]

@@ -425,4 +425,19 @@ public class EverydayFixesTests
     [Fact]
     public void ADownloadedFileIsNotReadingHistory() =>
         Assert.NotEqual("okuduklarim", QuickIntents.Match("geçen hafta indirdiğim pdf'i bul")?.Tool);
+
+    [Fact]
+    public void DeletesWhatWasJustTalkedAbout()
+    {
+        Assert.Equal("sil", FollowUp.PronounDelete("onu sil", QuickIntents.Match("son notumu oku")!)?.Arguments["islem"]);
+        var reminder = FollowUp.PronounDelete("bunu sil", QuickIntents.Match("yarın 9'da toplantıyı hatırlat")!);
+        Assert.Equal(("hatirlatici", "son"), (reminder?.Tool, reminder?.Arguments["metin"]));
+        var item = FollowUp.PronounDelete("onu çıkar", QuickIntents.Match("market listesine peynir ekle")!);
+        Assert.Equal(("liste", "cikar", "peynir"), (item?.Tool, item?.Arguments["islem"], item?.Arguments["oge"]));
+        Assert.Null(FollowUp.PronounDelete("onu sil", QuickIntents.Match("dolar kaç lira")!));
+        Assert.Null(FollowUp.PronounDelete("onu iptal et", QuickIntents.Match("son notumu oku")!));
+    }
+
+    [Fact]
+    public void ABarePronounDeleteAsksWhat() => Assert.Equal("belirsiz_sil", QuickIntents.Match("onu sil")?.Tool);
 }

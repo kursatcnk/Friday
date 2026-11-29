@@ -79,6 +79,7 @@ public sealed partial class AssistantTools
                 "uygulama_ac" => FindApp(Arg("ad")) is { } app ? OpenAndRecord(app) : null,
                 "goster" => new QuickReply(await ShowOnScreenAsync(Arg("hedef"), cancellationToken).ConfigureAwait(false)),
                 "windows_ayar" => new QuickReply(await WindowsSettingAsync(Arg("islem"), Arg("deger")).ConfigureAwait(false)),
+                "belirsiz_sil" => new QuickReply("Neyi sileyim? Ör. \"son notumu sil\", \"kira işini sil\", \"son hatırlatmayı sil\"."),
                 "zaman_tuneli" => new QuickReply(TimelineAnswer(Arg("zaman"))),
                 "rutin_adim" => new QuickReply(AddRoutineStep(Arg("ad"), Arg("metin"))),
                 "rutin" => await RoutineReplyAsync(Arg("ad"), cancellationToken).ConfigureAwait(false),
