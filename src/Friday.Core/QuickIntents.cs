@@ -811,7 +811,7 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?<x>.+?) (?:rutin(?:ini|i)?|protokol(?:ünü|ü)?) (?:çalıştır|aç|devreye sok)$")]
     private static partial Regex RoutineRun();
 
-    [GeneratedRegex(@"^(?:bir )?mola(?: ver(?:elim|eyim|iyorum|mek istiyorum)?| zamanı)?$|^molaya (?:çıkıyorum|çıkalım|gidiyorum)$|^(?:biraz )?mola (?:vermem|versem) (?:lazım|gerek|iyi olur)$")]
+    [GeneratedRegex(@"^(?:bir )?mola(?: ver(?:elim|eyim|iyorum|mek istiyorum)?| zamanı)?$|^molaya (?:çıkıyorum|çıkalım|gidiyorum)$|^(?:biraz )?mola (?:vermem|versem) (?:lazım|gerek|iyi olur)$|(?:^|, )(?:kısa |küçük |ufak )?bir mola (?:verelim|vereyim|ver|vermem lazım|vermek istiyorum)$|(?:^|, )(?:biraz )?(?:kısa |küçük )?mola verelim$")]
     private static partial Regex BreakRequest();
 
     [GeneratedRegex(@"^(?:molayı |hatırlatmayı )?(?:(?<n>[\p{L}\d]+(?: [\p{L}]+)?) dakika )?ertele$|^(?:sonra hatırlat|şimdi değil)$")]
