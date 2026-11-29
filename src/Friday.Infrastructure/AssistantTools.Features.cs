@@ -56,10 +56,16 @@ public sealed partial class AssistantTools
         return answer;
     }
 
+    /// <summary>
+    /// Yazısı UI Automation ile okunamayan uygulamalar (Steam gibi kendi çizimini yapanlar): bir kez zaman aşımına uğrayınca
+    /// bu oturumda bir daha beklenmez, doğrudan ekran görüntüsüne geçilir. Eskiden her soruda 4 sn boşa gidiyordu.
+    /// </summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> Unreadable = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Öndeki pencerenin başlığı ve yazısı; okunamazsa ya da 4 saniyede bitmezse boş.</summary>
     private static async Task<(string Title, string Text)> WindowTextAsync(CancellationToken cancellationToken)
     {
-        if (Desktop.Foreground() is not { } window)
+        if (Desktop.Foreground() is not { } window || Unreadable.ContainsKey(window.Process))
         {
             return ("", "");
         }
@@ -74,6 +80,11 @@ public sealed partial class AssistantTools
                                               or InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
             FridayLog.Info("Pencere yazısı okunamadı, ekran görüntüsüne geçiliyor: " + exception.Message);
+            if (exception is TimeoutException)
+            {
+                Unreadable[window.Process] = true;
+            }
+
             return ("", "");
         }
     }

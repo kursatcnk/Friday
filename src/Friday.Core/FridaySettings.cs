@@ -4,7 +4,7 @@ namespace Friday.Core;
 public sealed class FridaySettings
 {
     /// <summary>En güncel ayar sürümü. Eski dosyalar açılışta bu sürüme taşınır (yeni rutinler, yeni varsayılanlar).</summary>
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
 
     /// <summary>Dosyanın ayar sürümü; sürümsüz eski dosyalar 0 sayılır.</summary>
     public int SettingsVersion { get; set; }
@@ -124,9 +124,10 @@ public sealed class FridaySettings
 
     /// <summary>
     /// Bu kadar dakika kullanılmazsa dil modeli, Whisper ve Piper kapanır: VRAM 0'a iner, dil modelinin ~3 GB'lık RAM
-    /// payı da boşalır. Yeniden yükleme ~3 sn sürer ve kullanıcı konuşurken biter.
+    /// payı da boşalır. Modeller dönen bir diskteyse yeniden yükleme 20-30 sn sürebiliyor (gerçek kullanımda 26 sn ölçüldü);
+    /// bu yüzden varsayılan 15 dakika. Oyun ya da tam ekran uygulama açıkken modeller zaten 20 sn sonra boşaltılır.
     /// </summary>
-    public int GpuIdleMinutes { get; set; } = 2;
+    public int GpuIdleMinutes { get; set; } = 15;
 
     /// <summary>
     /// Oyun, tam ekran video ya da sunum açıkken modeller cevaptan ~20 sn sonra ekran kartından çıkar: Friday yine

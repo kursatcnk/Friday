@@ -112,6 +112,13 @@ public sealed class JsonSettingsStore(FridayPaths paths) : IRestorableStore
             settings.AccentColor = "sistem";
         }
 
+        // Sürüm 5: eski 2 dakikalık boşta kalma süresi 15 dakikaya çıkar. 2 dakika sonra model ekran kartından atılıyor ve
+        // sonraki soru modeli diskten yeniden yüklüyordu (26 sn). Tam ekranda boşaltma bundan etkilenmez.
+        if (settings.SettingsVersion < 5 && settings.GpuIdleMinutes == 2)
+        {
+            settings.GpuIdleMinutes = 15;
+        }
+
         settings.SettingsVersion = FridaySettings.CurrentVersion;
     }
 
