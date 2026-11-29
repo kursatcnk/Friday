@@ -154,6 +154,10 @@
                             </Border>
                         </Grid>
                         <ListBox Style="{StaticResource RhythmPills}" ItemsSource="{Binding GoalOptions}" SelectedItem="{Binding SelectedGoal}"/>
+                        <!-- Odak sesi hedefin altında: iki sütun aynı boyda kalır (eskiden solda büyük bir boşluk vardı). -->
+                        <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Margin="0,16,0,12"/>
+                        <TextBlock Text="Odakta ses" Style="{StaticResource Caption}" Margin="0,0,0,6"/>
+                        <ListBox Style="{StaticResource RhythmPills}" ItemsSource="{Binding FocusSoundOptions}" SelectedItem="{Binding SelectedFocusSound}" HorizontalAlignment="Left"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" MinWidth="230">
                         <StackPanel Orientation="Horizontal">
@@ -161,9 +165,8 @@
                             <TextBlock Text="Seri" Style="{StaticResource SectionTitle}"/>
                         </StackPanel>
                         <TextBlock Text="{Binding StreakText}" Style="{StaticResource Body}" Margin="0,6,0,14" TextWrapping="Wrap" MaxWidth="260" HorizontalAlignment="Left"/>
-                        <TextBlock Text="Odakta ses" Style="{StaticResource Caption}" Margin="0,0,0,6"/>
-                        <ListBox Style="{StaticResource RhythmPills}" ItemsSource="{Binding FocusSoundOptions}" SelectedItem="{Binding SelectedFocusSound}" MaxWidth="300" HorizontalAlignment="Left"/>
-                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding EyeBreaks}" Margin="0,12,0,0" MaxWidth="300" HorizontalAlignment="Left">
+                        <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Margin="0,2,0,12"/>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding EyeBreaks}" MaxWidth="300" HorizontalAlignment="Left">
                             <StackPanel>
                                 <TextBlock Text="20-20-20 göz molası" FontWeight="SemiBold"/>
                                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="20 dakika aralıksız ekrandaysan 20 saniye uzağa bakmanı hatırlatır."/>
@@ -185,8 +188,12 @@
                 </Border>
                 <Border Style="{StaticResource StatTile}">
                     <StackPanel>
-                        <TextBlock Text="Odak" Style="{StaticResource Caption}"/>
-                        <TextBlock Text="{Binding RhythmFocus}" Style="{StaticResource StatValue}" Foreground="{DynamicResource AccentBrush}"/>
+                        <!-- Değer normal yazı renginde; vurgu rengi küçük bir noktada (gri vurguda değer sönük görünüyordu). -->
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,1,6,0"/>
+                            <TextBlock Text="Odak" Style="{StaticResource Caption}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding RhythmFocus}" Style="{StaticResource StatValue}"/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource StatTile}">

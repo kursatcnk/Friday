@@ -28,6 +28,13 @@ internal static class Theme
             accent = Mix(accent, Colors.Black, 0.28);
         }
 
+        // Koyu zeminde koyu bir vurgu (Windows'ta koyu gri, lacivert) okunmaz: ritim halkası, ilerleme çubukları ve "Odak"
+        // değeri kayboluyordu. Okunur olana kadar açılır; rengin tonu korunur.
+        for (var step = 0; !light && step < 6 && Luminance(accent) < 0.40; step++)
+        {
+            accent = Mix(accent, Colors.White, 0.18);
+        }
+
         var palette = light ? Light : Dark;
         foreach (var (key, color) in palette)
         {
