@@ -276,32 +276,36 @@ public sealed partial class AssistantTools
 
     // ---------- İndirilenler ----------
 
-    private QuickReply DownloadsCommand(string action)
+    private QuickReply DownloadsCommand(string action, string place = "")
     {
         if (Simplify(action) == "gerial")
         {
             return UndoSort();
         }
 
-        var folder = WatchService.DownloadsFolder();
+        // "Masaüstümü düzenle" İndirilenler'le aynı yoldan: önce plan, onayla taşıma, "geri al" ile dönüş. Kısayollar
+        // (.lnk, .url) ve tanınmayan türler yerinde kalır.
+        var desktop = Simplify(place) == "masaustu";
+        var name = desktop ? "Masaüstü" : "İndirilenler";
+        var folder = desktop ? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) : WatchService.DownloadsFolder();
         if (!Directory.Exists(folder))
         {
-            return new QuickReply("İndirilenler klasörünü bulamadım.");
+            return new QuickReply($"{name} klasörünü bulamadım.");
         }
 
         var files = Directory.GetFiles(folder).Select(file => (file, File.GetLastWriteTime(file)));
         var plan = DownloadSorter.Plan(folder, files, DateTime.Now);
         if (plan.Count == 0)
         {
-            return new QuickReply("İndirilenler zaten düzenli; ayıracak dosya yok.");
+            return new QuickReply($"{name} zaten düzenli; ayıracak dosya yok.");
         }
 
-        Ask("İndirilenler", _ => Task.FromResult(ApplySort(plan)));
-        ShowListCard("İndirilenler", "\uE896", plan
+        Ask(name, _ => Task.FromResult(ApplySort(plan)));
+        ShowListCard(name, "\uE896", plan
             .GroupBy(move => Path.GetFileName(Path.GetDirectoryName(move.To)) ?? "")
             .OrderByDescending(group => group.Count())
             .Select(group => new CardRow(group.Key, $"{group.Count()} dosya")));
-        return new QuickReply($"İndirilenler'de {DownloadSorter.Summarize(plan)} var. Bunları Belgeler, Resimler gibi klasörlere ayırayım mı? Evet ya da hayır de.");
+        return new QuickReply($"{(desktop ? "Masaüstünde" : "İndirilenler'de")} {DownloadSorter.Summarize(plan)} var. Bunları Belgeler, Resimler gibi klasörlere ayırayım mı? Evet ya da hayır de.");
     }
 
     /// <summary>Bekleyen soruya verilen "evet" ya da "hayır".</summary>

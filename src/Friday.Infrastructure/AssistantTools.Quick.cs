@@ -122,7 +122,7 @@ public sealed partial class AssistantTools
                 "haber" => await NewsAsync(Arg("kategori"), cancellationToken).ConfigureAwait(false),
                 "rapor" => ResearchCommand(Arg("islem"), Arg("konu")),
                 "takvim" => await CalendarCommandAsync(Arg("gun"), cancellationToken).ConfigureAwait(false),
-                "indirilenler" => DownloadsCommand(Arg("islem")),
+                "indirilenler" => DownloadsCommand(Arg("islem"), Arg("klasor")),
                 "gun_sonu" => await DayEndAsync(cancellationToken).ConfigureAwait(false),
                 "onay" => await ConfirmAsync(Arg("cevap") == "evet", cancellationToken).ConfigureAwait(false),
                 "yapilacak" => TodoCommand(Arg("islem"), Arg("metin"), Arg("zaman"))

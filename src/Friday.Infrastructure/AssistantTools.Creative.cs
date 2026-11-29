@@ -186,12 +186,29 @@ public sealed partial class AssistantTools
 
         var topFolders = folders.Where(item => item.Bytes > 100L * 1024 * 1024).OrderByDescending(item => item.Bytes).Take(5).ToList();
         var topFiles = biggest.OrderByDescending(item => item.Bytes).Take(5).ToList();
-        if (topFolders.Count == 0 && topFiles.Count == 0)
+        // İndirilenler'de bir aydan eski kurulum ve arşiv dosyaları: çoğu kurulduktan sonra unutulur.
+        var downloadsRoot = roots.FirstOrDefault(root => root.EndsWith("Downloads", StringComparison.OrdinalIgnoreCase));
+        var leftovers = downloadsRoot is null ? [] : SpaceReport.OldDownloads(
+            new DirectoryInfo(downloadsRoot).EnumerateFiles("*", new EnumerationOptions { IgnoreInaccessible = true })
+                .Select(file => new ScannedFile(file.FullName, file.Length, file.LastWriteTime, "İndirilenler")), DateTime.Now);
+        var free = DriveInfo.GetDrives().Where(drive => drive.IsReady && drive.DriveType == DriveType.Fixed)
+            .Select(drive => $"{drive.Name.TrimEnd('\\')} {SpaceReport.Bytes(drive.AvailableFreeSpace)}").ToList();
+        if (topFolders.Count == 0 && topFiles.Count == 0 && leftovers.Count == 0)
         {
-            return "Kullanıcı klasörlerinde 100 MB'tan büyük bir şey bulamadım.";
+            return (free.Count > 0 ? $"Boş yer: {TurkishGrammar.Join(free)}. " : "") + "Kullanıcı klasörlerinde 100 MB'tan büyük bir şey bulamadım.";
         }
 
         var parts = new List<string>();
+        if (free.Count > 0)
+        {
+            parts.Add($"Boş yer: {TurkishGrammar.Join(free)}.");
+        }
+
+        if (leftovers.Count > 0)
+        {
+            parts.Add($"İndirilenler'de bir aydan eski {leftovers.Count} kurulum ve arşiv dosyası {SpaceReport.Bytes(leftovers.Sum(file => file.Size))} yer kaplıyor; çoğu kurulduktan sonra unutulur.");
+        }
+
         if (topFolders.Count > 0)
         {
             parts.Add("En çok yer kaplayan klasörler: " + string.Join(", ", topFolders.Select(item => $"{Path.GetFileName(item.Path.TrimEnd('\\'))} {Size(item.Bytes)}")) + ".");

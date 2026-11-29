@@ -258,7 +258,7 @@ public sealed partial class AssistantTools(
         Tool("odak_hedefi", "Günlük odak hedefi: dakika verilirse hedefi ayarlar; verilmezse bugünkü ilerlemeyi ve kaç gündür üst üste tutturulduğunu söyler.",
             [("dakika", "string", "Yeni günlük hedef (dakika), ör. 180", false)]),
         Tool("sarki_kaydet", "O an çalan şarkıyı 'beğendiğim şarkılar' listesine ekler.", []),
-        Tool("disk_analizi", "Bilgisayarda en çok yer kaplayan klasörleri ve en büyük dosyaları bulur (hiçbir şey silmez); yer açmak için öneri verir.", []),
+        Tool("disk_analizi", "Diskte yer açmak için: sürücülerdeki boş yer, en çok yer kaplayan klasörler, en büyük dosyalar ve İndirilenler'de unutulmuş eski kurulum/arşiv dosyaları (hiçbir şey silmez). 'Diskte yer aç', 'en büyük dosyalarım neler', 'disk doldu'.", []),
         Tool("gunluk", "Sesli günlük: yazı ekler (yaz) ya da bugün, dün veya bu hafta yazılanları getirir (oku); kullanıcının günlüğünü özetlemek ya da içinde aramak için oku.",
             [("islem", "string", "yaz ya da oku", true), ("metin", "string", "Yazılacak şey", false), ("donem", "string", "bugun, dun ya da hafta", false)]),
         Tool("haftalik_ozet", "Son 7 günün özeti: bilgisayar başında geçen süre ve en çok kullanılan uygulamalar, tamamlanan ve bekleyen işler, sohbetler, yaklaşan hatırlatmalar. 'Bu hafta neler yaptım', 'haftamı özetle'.", []),

@@ -47,6 +47,7 @@ public static partial class QuickIntents
     private static QuickCommand? Downloads(string sentence) => sentence switch
     {
         _ when SortDownloads().IsMatch(sentence) => Command("indirilenler", ("islem", "plan")),
+        _ when SortDesktop().IsMatch(sentence) => Command("indirilenler", ("islem", "plan"), ("klasor", "masaustu")),
         _ when UndoSort().IsMatch(sentence) => Command("indirilenler", ("islem", "geri_al")),
         _ => null
     };
@@ -66,6 +67,9 @@ public static partial class QuickIntents
     // "bugün neler var", "yarın programım ne", "bu hafta takvimimde ne var", "bugün toplantım var mı", "sıradaki toplantım ne"
     [GeneratedRegex(@"^(?<w>bugün|yarın|bu hafta|haftaya) (?:takvimimde |ajandamda )?(?:neler var|ne var|programım (?:ne|nasıl)|toplantım var mı|toplantılarım (?:ne|neler)|etkinliklerim (?:ne|neler)|planım ne)$|^(?:takvimimde|ajandamda) (?:neler|ne) var$|^(?:programım|toplantılarım|etkinliklerim) (?:ne|neler)$|^toplantım var mı$|^(?<next>sıradaki|bir sonraki) (?:toplantım|etkinliğim|randevum) (?:ne|ne zaman)$")]
     private static partial Regex CalendarRequest();
+
+    [GeneratedRegex(@"^(?:masaüstümü|masaüstünü|masaüstündeki dosyaları) (?:düzenle|topla|toparla|sırala|temizle|ayır|düzene sok)$")]
+    private static partial Regex SortDesktop();
 
     [GeneratedRegex(@"^(?:indirilenleri|indirilenler klasörünü|indirmeleri|downloads klasörünü) (?:düzenle|topla|sırala|temizle|ayır)$")]
     private static partial Regex SortDownloads();

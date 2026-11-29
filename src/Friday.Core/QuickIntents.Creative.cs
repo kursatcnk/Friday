@@ -78,7 +78,7 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:bu|çalan) şarkıyı (?:kaydet|beğendim|listeme ekle|favorilere ekle|beğendiklerime ekle)$|^bu şarkı(?:yı)? (?:çok )?(?:güzel|beğendim)(?:, kaydet)?$")]
     private static partial Regex SaveSongRequest();
 
-    [GeneratedRegex(@"^(?:diskimde|diskte|bilgisayarımda|bilgisayarda) (?:ne|neler) (?:çok )?yer kaplıyor$|^(?:diskte |bilgisayarda )?yer açmama yardım et$|^disk(?:imi)? analiz et$|^en büyük dosyalarım(?: neler)?$")]
+    [GeneratedRegex(@"^(?:diskimde|diskte|bilgisayarımda|bilgisayarda) (?:ne|neler) (?:çok )?yer kaplıyor$|^(?:diskte |bilgisayarda )?yer açmama yardım et$|^disk(?:imi)? analiz et$|^en büyük dosyalarım(?: neler| hangileri)?$|^(?:diskte |bilgisayarda |bilgisayarımda )?(?:yer aç|yer açmam lazım|yer açmak istiyorum)$|^(?:diskimi ne dolduruyor|disk(?:im)? doldu|(?:boş )?yer kalmadı)$")]
     private static partial Regex DiskRequest();
 
     [GeneratedRegex(@"^(?:günlüğe|günlüğüme) (?:yaz|not al|ekle)[:,]? (?<t>.+)$|^(?<t>.+?) (?:diye )?günlüğe yaz$")]
