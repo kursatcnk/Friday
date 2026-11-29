@@ -103,6 +103,8 @@ public static partial class QuickIntents
             ?? Front(sentence)
             ?? WindowsSetting(sentence)
             ?? ShowOnScreen(sentence)
+            ?? Steam(sentence)
+            ?? AgendaBatch(sentence)
             ?? AgendaAdd(sentence)
             ?? Reading(sentence)
             ?? Closing(sentence)

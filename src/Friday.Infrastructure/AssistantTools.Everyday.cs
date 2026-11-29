@@ -126,7 +126,7 @@ public sealed partial class AssistantTools
                 var subject = TurkishGrammar.ToYou(text.Trim());
                 if (rule is not null)
                 {
-                    return $"Tamam, {RepeatRule.Describe(added.Due, rule)} {(subject.Length == 0 ? "haber veririm" : $"{subject} hatırlatırım")}.";
+                    return TurkishGrammar.RemindSentence(WithTimeSuffix(RepeatRule.Describe(added.Due, rule), added.Due), subject);
                 }
 
                 // Aynı saate yakın başka bir hatırlatma varsa kurarken söylenir.
@@ -135,11 +135,13 @@ public sealed partial class AssistantTools
                 {
                     clash = $" ({TurkishGrammar.Duration(lead.TotalMinutes)} önce)" + clash;
                 }
-                return (subject.Length == 0
-                    ? $"Tamam, {TurkishTime.Describe(due, now)} haber veririm."
-                    : $"Tamam, {TurkishTime.Describe(due, now)} {subject} hatırlatırım.") + clash;
+                return TurkishGrammar.RemindSentence(WithTimeSuffix(TurkishTime.Describe(due, now), due), subject) + clash;
         }
     }
+
+    /// <summary>"yarın 15:00" → "yarın 15:00'te": saatle biten zaman sözüne bulunma eki.</summary>
+    private static string WithTimeSuffix(string described, DateTime due) =>
+        described.Length > 0 && char.IsDigit(described[^1]) ? $"{described}'{RhythmText.TimeSuffix(due)}" : described;
 
     private string NoteCommand(string action, string text)
     {

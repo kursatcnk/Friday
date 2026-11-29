@@ -104,6 +104,55 @@ public static class TurkishGrammar
         return string.Join(' ', words);
     }
 
+    /// <summary>
+    /// Hatırlatma onayı: "Tamam, yarın 15:00'te süt almaya gitmeni hatırlatırım." Eylem adı ("gitmek") nesne olur
+    /// ("gitmeni"), zaten nesne olan ("aramanı", "ilacını") aynen kalır; düz bir ad ("okul", "dişçi") için iki nokta
+    /// kullanılır ("Tamam, salı 10:25'te hatırlatırım: okul."). Eskiden "yarın 15:00 Süt almaya gitmek hatırlatırım" deniyordu.
+    /// </summary>
+    public static string RemindSentence(string when, string subject)
+    {
+        var text = LowerFirst(subject.Trim().TrimEnd('.'));
+        if (text.Length == 0)
+        {
+            return $"Tamam, {when} haber veririm.";
+        }
+
+        var words = text.Split(' ');
+        var last = words[^1].ToLower(Turkish);
+        if (last.Length > 4 && (last.EndsWith("mek", StringComparison.Ordinal) || last.EndsWith("mak", StringComparison.Ordinal)))
+        {
+            words[^1] = words[^1][..^1] + (last.EndsWith("mek", StringComparison.Ordinal) ? "ni" : "nı");
+            return $"Tamam, {when} {string.Join(' ', words)} hatırlatırım.";
+        }
+
+        return IsObject(last) ? $"Tamam, {when} {text} hatırlatırım." : $"Tamam, {when} hatırlatırım: {text}.";
+    }
+
+    /// <summary>"aramanı", "gitmeni", "ilacını", "faturayı": belirtme durumunda, "hatırlatırım"ın nesnesi olabilir.</summary>
+    private static bool IsObject(string word) =>
+        word.Length > 4 && (word.EndsWith("manı", StringComparison.Ordinal) || word.EndsWith("meni", StringComparison.Ordinal)
+            || word.EndsWith("mayı", StringComparison.Ordinal) || word.EndsWith("meyi", StringComparison.Ordinal)
+            || word.EndsWith("ını", StringComparison.Ordinal) || word.EndsWith("ini", StringComparison.Ordinal)
+            || word.EndsWith("unu", StringComparison.Ordinal) || word.EndsWith("ünü", StringComparison.Ordinal)
+            || word.EndsWith("ayı", StringComparison.Ordinal) || word.EndsWith("eyi", StringComparison.Ordinal));
+
+    /// <summary>Cümle içine alınan metnin ilk harfi küçülür; özel ad ("Ela'yı ara") ve kısaltma ("KDV") korunur.</summary>
+    public static string LowerFirst(string text)
+    {
+        if (text.Length < 2 || !char.IsUpper(text[0]))
+        {
+            return text;
+        }
+
+        var first = text.Split(' ')[0];
+        if (first.Contains('\'') || first.Contains('’') || (first.Length > 1 && first.All(letter => !char.IsLetter(letter) || char.IsUpper(letter))))
+        {
+            return text;
+        }
+
+        return char.ToLower(text[0], Turkish) + text[1..];
+    }
+
     private static string YouWord(string word)
     {
         var lower = word.ToLower(Turkish);

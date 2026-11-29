@@ -43,6 +43,32 @@ public sealed partial class AssistantTools
             : $"\"{TurkishGrammar.Capitalize(task)}\" yapılacaklara eklendi.";
     }
 
+    /// <summary>
+    /// "Salı 10.25'e okul yaz, çarşamba 10.22'ye deneme yaz, cumartesi'ye deneme yaz": her öğe ajandaya tek tek eklenir
+    /// (saatliler hatırlatma, saatsizler o gün son günlü iş) ve tek cümlede özetlenir.
+    /// </summary>
+    public async Task<string> AddManyToAgendaAsync(string spoken, string labels, CancellationToken cancellationToken)
+    {
+        var items = spoken.Split(QuickIntents.AgendaSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var names = labels.Split(QuickIntents.AgendaSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (items.Length == 1)
+        {
+            return await AddToAgendaAsync(items[0], cancellationToken).ConfigureAwait(false);
+        }
+
+        var added = new List<string>();
+        var failed = new List<string>();
+        for (var index = 0; index < items.Length; index++)
+        {
+            var reply = await AddToAgendaAsync(items[index], cancellationToken).ConfigureAwait(false);
+            var name = index < names.Length ? names[index] : items[index];
+            (reply.StartsWith("Tamam", StringComparison.Ordinal) || reply.Contains("eklendi", StringComparison.Ordinal) ? added : failed).Add(name);
+        }
+
+        var summary = added.Count == 0 ? "Hiçbirini ekleyemedim." : $"Ajandana {added.Count} şey ekledim: {string.Join(", ", added)}.";
+        return failed.Count == 0 ? summary : $"{summary} Ekleyemediklerim: {string.Join(", ", failed)}.";
+    }
+
     /// <summary>Saat söylenmiş mi: "9'da", "14:30", "sabah", "akşam 7".</summary>
     [GeneratedRegex(@"\d{1,2}[:.]\d{2}|\d{1,2}['’]?(?:da|de|ta|te)\b|\b(?:sabah|öğlen|öğleden sonra|akşam|gece)\b|\bsaat\b|\bher (?:gün|sabah|akşam|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar)")]
     private static partial Regex ClockTime();
