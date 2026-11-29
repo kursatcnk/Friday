@@ -25,6 +25,18 @@ public static partial class QuickIntents
     [GeneratedRegex(@"kamera(?:ya|dan|m(?:a|dan))\b|\belimde(?:ki)? (?:ne|neler|şey|kağıt|kağıda|kağıdı|soru|soruya|soruyu|kitap|kitaba|yazı)|\belimdekine bak|\belimde ne var|\belimdekini (?:oku|çöz|anlat|açıkla)|\bbeni görüyor musun")]
     private static partial Regex CameraRequest();
 
+    /// <summary>"Dün gece kaçta yattım", "dün en son kaçta bilgisayar başındaydım", "bugün kaçta başladım".</summary>
+    private static QuickCommand? DaySpanQuestion(string sentence) =>
+        LastNight().IsMatch(sentence) ? Command("gun_araligi", ("gun", "dun"))
+        : TodayStart().IsMatch(sentence) ? Command("gun_araligi", ("gun", "bugun"))
+        : null;
+
+    [GeneratedRegex(@"^dün (?:gece )?(?:kaçta (?:yattım|uyudum|bıraktım|kapattım)|en son kaçta (?:bilgisayar başındaydım|bilgisayardaydım|yattım)|kaça kadar (?:oturdum|bilgisayardaydım|bilgisayar başındaydım|oturmuşum))")]
+    private static partial Regex LastNight();
+
+    [GeneratedRegex(@"^bugün (?:bilgisayara )?(?:kaçta|saat kaçta) (?:başladım|oturdum|bilgisayar başına geçtim)")]
+    private static partial Regex TodayStart();
+
     private static QuickCommand? Steam(string sentence)
     {
         if (!GameWord().IsMatch(sentence) || NotGameQuestion().IsMatch(sentence))

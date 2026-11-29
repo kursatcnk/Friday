@@ -66,6 +66,15 @@ public static partial class QuickIntents
             return Command("aliskanlik", ("islem", "ekle"), ("ad", add.Groups["x"].Value.Trim()));
         }
 
+        // "Her sabah vitaminimi içmeyi takip etmek istiyorum", "kitap okumayı takip et": bir eylemi takip etmek alışkanlıktır.
+        // Model bunu "her sabah 09:00" hatırlatmasına çeviriyordu.
+        if (HabitTrack().Match(sentence) is { Success: true } track)
+        {
+            var words = track.Groups["x"].Value.Trim().Split(' ');
+            words[^1] = words[^1].EndsWith("meyi", StringComparison.Ordinal) ? words[^1][..^4] + "mek" : words[^1][..^4] + "mak";
+            return Command("aliskanlik", ("islem", "ekle"), ("ad", string.Join(' ', words)));
+        }
+
         if (SpecialDaysQuestion().IsMatch(sentence))
         {
             return Command("ozel_gunler");
@@ -194,6 +203,9 @@ public static partial class QuickIntents
     // "alışkanlık ekle: kitap okumak", "meditasyonu alışkanlıklarıma ekle", "kitap okuma alışkanlığı ekle"
     [GeneratedRegex(@"^(?:yeni alışkanlık|alışkanlık ekle|alışkanlıklarıma ekle)[:,]?\s+(?<x>.+)$|^(?<x>.+?) (?:alışkanlıklarıma|alışkanlık listeme|alışkanlık olarak) ekle$|^(?<x>.+?) alışkanlığı(?:nı)? (?:ekle|aç|takip et|başlat)$")]
     private static partial Regex HabitAdd();
+
+    [GeneratedRegex(@"^(?:her (?:gün|sabah|akşam|gece) )?(?<x>(?:[\p{L}']+ ){0,3}[\p{L}]+(?:meyi|mayı)) (?:takip etmek istiyorum|takip et|takip edelim|izlemek istiyorum|düzenli takip et)$")]
+    private static partial Regex HabitTrack();
 
     [GeneratedRegex(@"^alışkanlıklarım(?: neler| nasıl(?: gidiyor)?| ne durumda)?$|^alışkanlıklarımı (?:oku|söyle|göster)$|^alışkanlık (?:durumum|serim|serilerim|raporu|raporum)$|^serilerim(?: nasıl)?$|^bugün (?:hangi alışkanlıkları|neleri) yapmadım$")]
     private static partial Regex HabitList();

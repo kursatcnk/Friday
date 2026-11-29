@@ -106,6 +106,7 @@ public static partial class QuickIntents
             ?? Steam(sentence)
             ?? VoiceTest(sentence)
             ?? CameraLook(sentence)
+            ?? DaySpanQuestion(sentence)
             ?? AgendaBatch(sentence)
             ?? AgendaAdd(sentence)
             ?? Reading(sentence)
@@ -406,6 +407,9 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:bugün )?(?:kaç bardak|ne kadar) su içtim$|^(?:bugün )?kaç bardak su (?:oldu|içmişim)$")]
     private static partial Regex WaterQuestion();
 
+    [GeneratedRegex(@"^(?<w>[\p{L} ]{2,30}?) için (?<n>[\p{L}\d,.]+(?: [\p{L}]+)?) (?<u>dakika|saniye|saat)(?:lık)? (?:tut|kur|ayarla|say|zamanlayıcı kur|geri sayım kur|alarm kur)$")]
+    private static partial Regex TimerFor();
+
     private static QuickCommand? Timer(string sentence)
     {
         if (TimerCancel().IsMatch(sentence))
@@ -424,6 +428,13 @@ public static partial class QuickIntents
         {
             var span = timed.Groups["u"].Value switch { "saniye" => count / 60, "saat" => count * 60, _ => count };
             return Command("zamanlayici", ("dakika", span.ToString("0.###", CultureInfo.InvariantCulture)), ("not", ""));
+        }
+
+        // "Makarna için 9 dakika tut", "çay için 5 dakikalık zamanlayıcı kur": ne için kurulduğu not olur.
+        if (TimerFor().Match(sentence) is { Success: true } purpose && ParseNumber(purpose.Groups["n"].Value) is { } length && length > 0)
+        {
+            var forMinutes = purpose.Groups["u"].Value switch { "saniye" => length / 60, "saat" => length * 60, _ => length };
+            return Command("zamanlayici", ("dakika", forMinutes.ToString("0.###", CultureInfo.InvariantCulture)), ("not", purpose.Groups["w"].Value.Trim()));
         }
 
         var match = TimerRequest().Match(sentence);

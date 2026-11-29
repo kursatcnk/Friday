@@ -30,7 +30,8 @@ public static partial class TextToolCall
             return null;
         }
 
-        var close = body.LastIndexOf(')');
+        // "rahatsiz_etme(islem=ac)" ya da JSON gibi "rahatsiz_etme{islem: "ac"}": ikisi de aynı çağrı.
+        var close = body.LastIndexOf(body[head.Length - 1] == '{' ? '}' : ')');
         if (close < head.Length)
         {
             return null;
@@ -103,12 +104,12 @@ public static partial class TextToolCall
         return text.ToString();
     }
 
-    [GeneratedRegex(@"^(?<n>[a-z][a-z_-]{1,40})\(")]
+    [GeneratedRegex(@"^(?<n>[a-z][a-z_-]{1,40}) ?[({]")]
     private static partial Regex Head();
 
     [GeneratedRegex(@"^(?:`*|[a-z_-]*)$")]
     private static partial Regex Partial();
 
-    [GeneratedRegex(@"(?<k>[a-z_]+)\s*[=:]\s*(?:""(?<q>(?:[^""\\]|\\.)*)""|'(?<q>(?:[^'\\]|\\.)*)'|(?<v>[^,)]+))")]
+    [GeneratedRegex(@"(?<k>[a-z_]+)[""']?\s*[=:]\s*(?:""(?<q>(?:[^""\\]|\\.)*)""|'(?<q>(?:[^'\\]|\\.)*)'|(?<v>[^,)}]+))")]
     private static partial Regex Argument();
 }

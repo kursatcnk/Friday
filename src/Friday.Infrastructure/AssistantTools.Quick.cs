@@ -75,6 +75,7 @@ public sealed partial class AssistantTools
                     "iptal" => new QuickReply(CancelTimers(DateTime.Now)),
                     _ => new QuickReply(TimerSpeech(Arg("dakika"), Arg("not")))
                 },
+                "gun_araligi" => new QuickReply(DaySpanAnswer(Arg("gun"))),
                 "kamera" => new QuickReply(await LookThroughCameraAsync(Arg("soru"), cancellationToken).ConfigureAwait(false)),
                 "ses_testi" => new QuickReply(VoiceCheckReport?.Invoke() ?? "Mikrofonun durumunu şu an okuyamıyorum."),
                 "steam" => new QuickReply(await Task.Run(() => SteamAnswer(Arg("islem")), cancellationToken).ConfigureAwait(false)),

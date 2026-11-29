@@ -57,7 +57,7 @@ public static partial class QuickIntents
         string[] tries = cut > 0 && Match(sentence[..cut]) is null ? [sentence, sentence[(cut + 2)..]] : [sentence];
         foreach (var text in tries)
         {
-            foreach (var pattern in new[] { ListAddRequest(), ListAddItemFirst(), ListAddVerbFirst(), ListAddUnnamed() })
+            foreach (var pattern in new[] { ListAddRequest(), ListAddItemFirst(), ListAddVerbFirst(), ListAddUnnamed(), ListAddRanOut(), ListAddShoppingFirst() })
             {
                 // "Panodakini market listesine ekle", "bunu listeye ekle" pano ya da ekran komutudur.
                 if (pattern.Match(text) is { Success: true } add && LeadingAlso().Replace(add.Groups["i"].Value.Trim(), "") is { Length: > 0 } item
@@ -113,8 +113,16 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?<i>.+?) (?:ekle|yaz|koy|at) (?<l>[\p{L}\d]+(?: [\p{L}\d]+)?) (?:listesine|listeme)$")]
     private static partial Regex ListAddVerbFirst();
 
-    [GeneratedRegex(@"^(?:listeye|listeme|markete|alışverişe) (?<i>.+?) (?:ekle|yaz|koy|at)$")]
+    [GeneratedRegex(@"^(?:listeye|listeme|markete|alışverişe|alınacaklara|alınacaklarıma|alınacaklar listesine|alışveriş listesine|alışveriş listeme) (?<i>.+?) (?:ekle|yaz|koy|at)$")]
     private static partial Regex ListAddUnnamed();
+
+    /// <summary>"Evde yumurta kalmamış, alınacaklara koy", "süt bitmiş listeye ekle": biten şey alışveriş listesine.</summary>
+    [GeneratedRegex(@"^(?:evde |dolapta |buzdolabında |mutfakta )?(?<i>[\p{L}\d ]{2,30}?) (?:kalmamış|kalmadı|bitmiş|bitti|tükenmiş|tükendi|azalmış|azaldı)(?: ya)?,? (?:bunu |onu )?(?:alınacaklar\p{L}*|listeye|listeme|alışveriş listesine|alışveriş listeme|market listesine|markete)(?: de)? (?:ekle|yaz|koy|at)$")]
+    private static partial Regex ListAddRanOut();
+
+    /// <summary>"Yumurtayı alınacaklara koy", "deterjan alışveriş listesine ekle".</summary>
+    [GeneratedRegex(@"^(?<i>.+?) (?:alınacaklara|alınacaklarıma|alınacaklar listesine|alışveriş listesine|alışveriş listeme) (?:ekle|yaz|koy|at)$")]
+    private static partial Regex ListAddShoppingFirst();
 
     [GeneratedRegex(@"^(?:(?:önce|sonra|ardından|şimdi|bir de|ayrıca|hemen|en son)(?: |$))+")]
     private static partial Regex Sequence();

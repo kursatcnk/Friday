@@ -5,6 +5,10 @@ namespace Friday.Core;
 public static partial class QuickIntents
 {
     /// <summary>"Bugün ne kadar bilgisayardaydım", "ekran sürem", "dün en çok ne kullandım", "bugün ne kadar YouTube izledim".</summary>
+    /// <summary>"Bugün bilgisayar başında ne kadar vakit geçirmişim", "dün pc'de kaç saat kalmışım".</summary>
+    [GeneratedRegex(@"^(?:bugün|dün) (?:bilgisayar(?:da| başında|ın başında)|pc(?:'de| başında)|ekran(?:da| başında)) (?:ne kadar|kaç saat)(?: vakit| zaman)? (?:geçirdim|geçirmişim|kaldım|kalmışım|oturdum|oturmuşum)$")]
+    private static partial Regex ScreenTimeLoose();
+
     private static QuickCommand? ScreenTime(string sentence)
     {
         if (AppTimeRequest().Match(sentence) is { Success: true } app)
@@ -12,7 +16,7 @@ public static partial class QuickIntents
             return Command("ekran_suresi", ("gun", app.Groups["d"].Value == "dün" ? "dun" : "bugun"), ("uygulama", app.Groups["a"].Value.Trim()));
         }
 
-        if (ScreenTimeRequest().Match(sentence) is { Success: true } match)
+        if ((ScreenTimeRequest().Match(sentence) is { Success: true } match) || (ScreenTimeLoose().Match(sentence) is { Success: true } loose && (match = loose) is not null))
         {
             return Command("ekran_suresi", ("gun", match.Value.Contains("dün", StringComparison.Ordinal) ? "dun" : "bugun"));
         }

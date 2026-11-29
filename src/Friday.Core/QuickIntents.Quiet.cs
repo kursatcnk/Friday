@@ -38,7 +38,7 @@ public static partial class QuickIntents
         return Command("rahatsiz_etme", ("islem", "ac"), ("dakika", Math.Clamp(minutes, 1, 24 * 60).ToString(System.Globalization.CultureInfo.InvariantCulture)));
     }
 
-    [GeneratedRegex(@"^(?:(?<n>\d+|yarım|bir|iki|üç|dört) (?<u>saat|dakika) )?(?:(?:beni )?rahatsız etme(?: modunu aç| moduna geç| modu)?|sessiz moda geç|sessiz modu aç|sessiz ol)$")]
+    [GeneratedRegex(@"^(?:(?<n>\d+|yarım|bir|iki|üç|dört) (?<u>saat|dakika) )?(?:(?:beni )?rahatsız etme(?: modunu aç| moduna geç| modu)?|sessiz moda geç|sessiz modu aç|sessiz ol)$|^(?:[\p{L} ]+ )?bildirimler(?:in)? (?:beni )?(?:rahatsız etmesin|bölmesin|gelmesin)$|^bildirimleri (?:kapat|sustur|sessize al)$")]
     private static partial Regex QuietOnRequest();
 
     [GeneratedRegex(@"^(?:rahatsız etme(?:yi| modunu) (?:kapat|bitir|iptal et)|sessiz mod(?:u kapat|dan çık)|artık rahatsız edebilirsin)$")]

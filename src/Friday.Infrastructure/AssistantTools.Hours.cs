@@ -11,6 +11,30 @@ public sealed partial class AssistantTools
     /// <summary>Kullanıcının günü genelde bitirdiği saat; öğrenilmediyse 23.00.</summary>
     public TimeSpan DayEnd(DateTime now) => Tracker?.DayEnd(now) ?? ActiveHours.DefaultEnd;
 
+    /// <summary>
+    /// "Dün gece kaçta yattım": yatma saati bilinmez, ama bilgisayarın en son kullanıldığı an bilinir (yalnızca saat dilimleri
+    /// tutulur, uygulama ya da başlık yok).
+    /// </summary>
+    private string DaySpanAnswer(string which)
+    {
+        var now = DateTime.Now;
+        var today = ActiveHours.DayOf(now);
+        var day = which == "dun" ? today.AddDays(-1) : today;
+        if (!Settings.ScreenTime && Tracker is null)
+        {
+            return "Ekran süresi kaydı kapalı olduğu için bilgisayar başında olduğun saatleri bilmiyorum.";
+        }
+
+        if (Tracker?.DaySpan(day) is not { } span)
+        {
+            return which == "dun" ? "Dün için bilgisayar kaydım yok." : "Bugün henüz bilgisayar başında geçen bir kaydım yok.";
+        }
+
+        return which == "dun"
+            ? $"Yatma saatini bilemem ama bilgisayarı dün en son {Clock(span.End)} civarı bırakmışsın; güne {Clock(span.Start)} civarı başlamıştın."
+            : $"Bugün bilgisayar başına {Clock(span.Start)} civarı geçtin.";
+    }
+
     private QuickReply ActiveHoursAnswer()
     {
         var now = DateTime.Now;
