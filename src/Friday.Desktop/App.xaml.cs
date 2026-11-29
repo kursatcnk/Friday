@@ -168,6 +168,7 @@ public sealed partial class App : Application, IDisposable
         {
             // Tasarım denetimi: arayüzü örnek verilerle PNG olarak çizer, asistanı başlatmaz. Üçüncü değer tema: acik ya da koyu.
             Theme.Apply(Resources, new FridaySettings { Theme = e.Args.Length > 2 ? e.Args[2] : "sistem" });
+            PageMotion.Enabled = false;
             Snapshot.RenderAll(folder);
             Shutdown();
             return;

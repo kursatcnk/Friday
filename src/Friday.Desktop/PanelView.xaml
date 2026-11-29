@@ -115,7 +115,7 @@
 
             <Grid Grid.Row="1">
                 <!-- ================= Bugün ================= -->
-                <ScrollViewer Visibility="{Binding IsToday, Converter={StaticResource Visible}}" VerticalScrollBarVisibility="Auto" Margin="36,4,24,24">
+                <ScrollViewer Visibility="{Binding IsToday, Converter={StaticResource Visible}}" local:PageMotion.Enter="True" VerticalScrollBarVisibility="Auto" Margin="36,4,24,24">
                     <StackPanel Margin="0,0,12,0" MaxWidth="1180" HorizontalAlignment="Stretch">
                         <DockPanel Margin="0,0,0,6" LastChildFill="False" HorizontalAlignment="Left" Width="{Binding ActualWidth, ElementName=TodayCards}">
                             <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{Binding HomeEditorLabel}" Command="{Binding ToggleHomeEditorCommand}"/>
@@ -882,13 +882,13 @@
                 </ScrollViewer>
 
                 <!-- ================= Sohbet ================= -->
-                <local:ChatPage x:Name="ChatView" Visibility="{Binding IsChat, Converter={StaticResource Visible}}"/>
+                <local:ChatPage x:Name="ChatView" Visibility="{Binding IsChat, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
 
                 <!-- ================= Ritim ================= -->
-                <local:RhythmPage Visibility="{Binding IsRhythm, Converter={StaticResource Visible}}"/>
+                <local:RhythmPage Visibility="{Binding IsRhythm, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
 
                 <!-- ================= Hafıza ================= -->
-                <Grid Visibility="{Binding IsMemory, Converter={StaticResource Visible}}" Margin="36,4,32,24">
+                <Grid Visibility="{Binding IsMemory, Converter={StaticResource Visible}}" local:PageMotion.Enter="True" Margin="36,4,32,24">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -1060,7 +1060,7 @@
                 </Grid>
 
                 <!-- ================= Gizlilik ================= -->
-                <Grid Visibility="{Binding IsPrivacy, Converter={StaticResource Visible}}" Margin="36,4,32,24">
+                <Grid Visibility="{Binding IsPrivacy, Converter={StaticResource Visible}}" local:PageMotion.Enter="True" Margin="36,4,32,24">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -1121,12 +1121,12 @@
                 </Grid>
 
                 <!-- ================= Rutinler ================= -->
-                <local:RoutinesPage Visibility="{Binding IsRoutines, Converter={StaticResource Visible}}"/>
-                <local:AgendaPage Visibility="{Binding IsAgenda, Converter={StaticResource Visible}}"/>
-                <local:LearnedPage Visibility="{Binding IsLearned, Converter={StaticResource Visible}}"/>
+                <local:RoutinesPage Visibility="{Binding IsRoutines, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
+                <local:AgendaPage Visibility="{Binding IsAgenda, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
+                <local:LearnedPage Visibility="{Binding IsLearned, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
 
                 <!-- ================= Ayarlar ================= -->
-                <local:SettingsPage x:Name="SettingsView" Visibility="{Binding IsSettings, Converter={StaticResource Visible}}"/>
+                <local:SettingsPage x:Name="SettingsView" Visibility="{Binding IsSettings, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
             </Grid>
         </Grid>
 
