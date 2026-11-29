@@ -234,6 +234,8 @@
             <StackPanel Grid.Row="2" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="2,28,0,0"
                         Visibility="{Binding HasLines, Converter={StaticResource Hidden}}">
                 <local:AudioRing x:Name="HeroRing" Width="0" Height="0" Visibility="Collapsed"/>
+                <TextBlock Text="Ne yapalım?" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <TextBlock Text="Yaz ya da &quot;Hey Friday&quot; de. Hatırlatma, not, hesap, belge, ekran, Windows ayarları…" Style="{StaticResource Caption}" Margin="0,0,0,22"/>
                 <TextBlock Text="Örneğin" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
                 <ItemsControl ItemsSource="{Binding Suggestions}">
                     <ItemsControl.ItemTemplate>

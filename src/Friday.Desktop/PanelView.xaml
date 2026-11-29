@@ -92,7 +92,7 @@
             <Grid Margin="36,24,32,12">
                 <StackPanel>
                     <TextBlock Text="{Binding PageTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0" Visibility="{Binding PageSubtitle, Converter={StaticResource TextVisible}}">
                         <Ellipse Width="6" Height="6" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="1,0,9,0"
                                  Visibility="{Binding IsChat, Converter={StaticResource Visible}}"/>
                         <TextBlock Text="{Binding PageSubtitle}" Foreground="{DynamicResource MutedBrush}" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxWidth="560"
@@ -1053,11 +1053,26 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Margin="0,0,0,18" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="13">
-                        <Run Text="Mikrofon:"/> <Run Text="{Binding MicrophoneSummary, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
-                        <Run Text="  ·  Bilgisayarda kalan:"/> <Run Text="{Binding LocalCount, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
-                        <Run Text="  ·  Dışarı giden:"/> <Run Text="{Binding OutboundCount, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
-                    </TextBlock>
+                    <StackPanel Margin="0,0,0,20">
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="13">
+                            <Run Text="Mikrofon:"/> <Run Text="{Binding MicrophoneSummary, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
+                            <Run Text="  ·  Bilgisayarda kalan:"/> <Run Text="{Binding LocalCount, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
+                            <Run Text="  ·  Dışarı giden:"/> <Run Text="{Binding OutboundCount, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
+                        </TextBlock>
+                        <!-- Bugünkü kayıtların ne kadarı bilgisayarda kaldı: yeşil yerel, turuncu dışarı giden. -->
+                        <Grid Height="6" Margin="0,12,0,6" MaxWidth="520" HorizontalAlignment="Left" Width="520">
+                            <Border CornerRadius="3" Background="{DynamicResource WarningBrush}" Opacity="0.85"/>
+                            <Border CornerRadius="3" HorizontalAlignment="Left" Background="{DynamicResource CalmBrush}">
+                                <Border.Width>
+                                    <MultiBinding Converter="{StaticResource Fraction}">
+                                        <Binding Path="LocalShare"/>
+                                        <Binding Path="ActualWidth" RelativeSource="{RelativeSource AncestorType=Grid}"/>
+                                    </MultiBinding>
+                                </Border.Width>
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding LocalShareText}" Style="{StaticResource Caption}"/>
+                    </StackPanel>
                     <TextBlock Grid.Row="1" Text="Bugünün defteri" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
                     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding Ledger}">

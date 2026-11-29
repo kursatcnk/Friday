@@ -439,10 +439,23 @@ public sealed partial class PanelViewModel : ObservableObject
     // ---------- Gizlilik ----------
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LocalShare))]
+    [NotifyPropertyChangedFor(nameof(LocalShareText))]
     private int _localCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LocalShare))]
+    [NotifyPropertyChangedFor(nameof(LocalShareText))]
     private int _outboundCount;
+
+    /// <summary>Bugünkü kayıtların bilgisayarda kalan payı (0–1); kayıt yoksa 1.</summary>
+    public double LocalShare => LocalCount + OutboundCount == 0 ? 1 : (double)LocalCount / (LocalCount + OutboundCount);
+
+    public string LocalShareText => LocalCount + OutboundCount == 0
+        ? "Bugün henüz bir kayıt yok."
+        : OutboundCount == 0
+            ? "Bugün hiçbir şey bilgisayarından çıkmadı."
+            : $"Bilgisayarında kalan: %{Math.Round(LocalShare * 100):0} · dışarı giden: %{100 - Math.Round(LocalShare * 100):0}";
 
     [ObservableProperty]
     private string _microphoneSummary = "Bugün açılmadı";
