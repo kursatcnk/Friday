@@ -406,7 +406,7 @@
                     </Grid.ColumnDefinitions>
                     <Rectangle Width="2" VerticalAlignment="Stretch" HorizontalAlignment="Left" Margin="3,4,0,4" Fill="{DynamicResource LineStrongBrush}"/>
                     <StackPanel Grid.Column="1" MaxWidth="620" HorizontalAlignment="Left">
-                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="23" FontSize="14.5" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock local:ChatText.Markup="{Binding Text}" TextWrapping="Wrap" LineHeight="23" FontSize="14.5" Foreground="{DynamicResource TextBrush}"/>
                         <!-- Saat ve üstüne gelince görünen düğmeler: kopyala, aynı soruyu yeniden sor. -->
                         <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
                             <TextBlock Text="{Binding Time}" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
