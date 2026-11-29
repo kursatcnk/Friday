@@ -104,6 +104,8 @@ public static partial class QuickIntents
             ?? WindowsSetting(sentence)
             ?? ShowOnScreen(sentence)
             ?? Steam(sentence)
+            ?? VoiceTest(sentence)
+            ?? CameraLook(sentence)
             ?? AgendaBatch(sentence)
             ?? AgendaAdd(sentence)
             ?? Reading(sentence)

@@ -139,4 +139,83 @@ public class AgendaSteamMarkupTests
     [Fact]
     public void PlainTextStaysAsIs() =>
         Assert.Equal([new ChatSpan("Sıcaklık -5 derece, 3 * 4 = 12.", false)], ChatMarkup.Parse("Sıcaklık -5 derece, 3 * 4 = 12."));
+    [Theory]
+    [InlineData("Yarın saat", true)]
+    [InlineData("Süt, ekmek ve", true)]
+    [InlineData("Salı 10'da okul,", true)]
+    [InlineData("Bunu hatırlat çünkü", true)]
+    [InlineData("Yarın saat 3'te dişçiyi hatırlat.", false)]
+    [InlineData("Dolar ne kadar?", false)]
+    [InlineData("Hava nasıl", false)]
+    [InlineData("", false)]
+    public void SpotsUnfinishedSpeech(string text, bool unfinished) => Assert.Equal(unfinished, SpokenTurn.IsUnfinished(text));
+
+    [Fact]
+    public void HoldKeepsListeningThroughAPause()
+    {
+        var detector = new SpeechEndpointDetector(16_000, TimeSpan.FromMilliseconds(1200), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(30));
+        var loud = Enumerable.Repeat(0.3f, 320).ToArray();
+        var quiet = new float[320];
+        for (var i = 0; i < 25; i++)
+        {
+            detector.Process(loud);
+        }
+
+        // 0,5 sn sessizlik, sonra "yarım cümle" denip bekleme uzatılır: 1,2 sn'de bitmez, 2,8 sn'de biter.
+        for (var i = 0; i < 25; i++)
+        {
+            detector.Process(quiet);
+        }
+
+        detector.Hold(TimeSpan.FromMilliseconds(1600));
+        for (var i = 0; i < 40; i++)
+        {
+            detector.Process(quiet);
+        }
+
+        Assert.Equal(EndpointState.Speaking, detector.State);
+        for (var i = 0; i < 80; i++)
+        {
+            detector.Process(quiet);
+        }
+
+        Assert.Equal(EndpointState.Finished, detector.State);
+    }
+
+    [Theory]
+    [InlineData("beni duyuyor musun", "ses_testi")]
+    [InlineData("mikrofon testi", "ses_testi")]
+    [InlineData("sesim geliyor mu", "ses_testi")]
+    [InlineData("kameraya bak elimde ne var", "kamera")]
+    [InlineData("elimdeki soruyu çöz", "kamera")]
+    [InlineData("kameradan bu kağıdı oku", "kamera")]
+    [InlineData("beni görüyor musun", "kamera")]
+    public void VoiceAndCameraRequests(string sentence, string tool) => Assert.Equal(tool, QuickIntents.Match(sentence)?.Tool);
+
+    [Theory]
+    [InlineData("ekrana bak")]
+    [InlineData("kamera uygulamasını aç")]
+    public void NotCamera(string sentence) => Assert.NotEqual("kamera", QuickIntents.Match(sentence)?.Tool);
+
+    [Fact]
+    public void VoiceCheckSaysWhatToDo()
+    {
+        Assert.Contains("hiç mikrofon bulamadım", VoiceCheck.Report("", 0, 0, true, "Ctrl+Alt+F"), StringComparison.Ordinal);
+        Assert.Contains("Ctrl+Alt+F'ye basıp konuş", VoiceCheck.Report("", 0, 2, true, "Ctrl+Alt+F"), StringComparison.Ordinal);
+        Assert.Contains("çok kısık", VoiceCheck.Report("USB Mikrofon", 0.02f, 1, true, "Ctrl+Alt+F"), StringComparison.Ordinal);
+        Assert.StartsWith("Seni USB Mikrofon mikrofonundan net duyuyorum (ses seviyesi %45). \"Hey Friday\" sözünü dinliyorum.",
+            VoiceCheck.Report("USB Mikrofon", 0.45f, 1, true, "Ctrl+Alt+F"), StringComparison.Ordinal);
+        Assert.Contains("hiç ses vermedi", VoiceCheck.Report("Sonar", 0, 3, false, "Ctrl+Alt+F"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SteamCardListsGames()
+    {
+        var now = new DateTime(2026, 11, 29, 20, 0, 0);
+        var games = new[] { new SteamGame("1", "Alfa", 6, 10_000_000_000, now.AddDays(-1), 2_000_000_000, 0), new SteamGame("2", "Beta", 4, 1_000_000_000, null, 0, 0) };
+        var (title, rows) = SteamLibrary.Card("guncelleme", games, now);
+        Assert.Equal("Güncelleme bekleyenler", title);
+        Assert.Equal([("Alfa", "1,9 GB indirilecek")], rows);
+        Assert.Equal("Steam · 2 oyun", SteamLibrary.Card("yuklu", games, now).Title);
+    }
 }

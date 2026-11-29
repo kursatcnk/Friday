@@ -32,6 +32,9 @@ public sealed class MicrophoneRecorder
     /// <summary>Kullanıcı bu kadar susunca o ana kadarki ses tahminen yazıya dökülür.</summary>
     private static readonly TimeSpan SpeculateAfter = TimeSpan.FromMilliseconds(500);
 
+    /// <summary>Yarım kalan cümlede sessizlik bu kadar daha beklenir.</summary>
+    private static readonly TimeSpan UnfinishedHold = TimeSpan.FromMilliseconds(1600);
+
     /// <summary>Kaydı yapar; konuşma yoksa ses boştur.</summary>
     /// <param name="noSpeechTimeout">Bu sürede konuşma başlamazsa mikrofon kapanır.</param>
     /// <param name="stopRequested">İptal edilirse kayıt o ana kadar duyulanla biter (kısayola ikinci basış).</param>
@@ -43,7 +46,7 @@ public sealed class MicrophoneRecorder
     /// </param>
     public async Task<Recording> RecordAsync(
         FridaySettings settings, TimeSpan noSpeechTimeout, CancellationToken stopRequested, CancellationToken cancellationToken,
-        string? onlyDevice = null, Func<float[], CancellationToken, Task<(string Text, bool Complete)>>? speculate = null)
+        string? onlyDevice = null, Func<float[], CancellationToken, Task<(string Text, bool Complete, bool Unfinished)>>? speculate = null)
     {
         Task<string?>? speculation = null;
         long speculatedAt = -1;
@@ -105,12 +108,17 @@ public sealed class MicrophoneRecorder
                         {
                             try
                             {
-                                var (text, complete) = await speculate(snapshot, cancellationToken).ConfigureAwait(false);
+                                var (text, complete, unfinished) = await speculate(snapshot, cancellationToken).ConfigureAwait(false);
                                 lock (gate)
                                 {
                                     if (complete && channel.Detector.LastSpeechAt == at)
                                     {
                                         completion.TrySetResult();
+                                    }
+                                    else if (unfinished && channel.Detector.LastSpeechAt == at)
+                                    {
+                                        // "Yarın saat …", "süt, ekmek ve …": düşünmek için duraklayan kullanıcının sözü kesilmez.
+                                        channel.Detector.Hold(UnfinishedHold);
                                     }
                                 }
 

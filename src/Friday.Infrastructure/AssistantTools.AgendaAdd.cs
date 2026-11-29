@@ -65,6 +65,7 @@ public sealed partial class AssistantTools
             (reply.StartsWith("Tamam", StringComparison.Ordinal) || reply.Contains("eklendi", StringComparison.Ordinal) ? added : failed).Add(name);
         }
 
+        ShowListCard($"Ajandaya eklendi · {added.Count}", "\uE787", [.. added.Select(name => new CardRow(name, "eklendi")), .. failed.Select(name => new CardRow(name, "eklenemedi"))]);
         var summary = added.Count == 0 ? "Hiçbirini ekleyemedim." : $"Ajandana {added.Count} şey ekledim: {string.Join(", ", added)}.";
         return failed.Count == 0 ? summary : $"{summary} Ekleyemediklerim: {string.Join(", ", failed)}.";
     }

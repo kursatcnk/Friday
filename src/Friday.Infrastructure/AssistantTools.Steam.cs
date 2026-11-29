@@ -15,7 +15,10 @@ public sealed partial class AssistantTools
         }
 
         ledger.Record(DataFlow.Local, "Steam kütüphanesi", $"{games.Count} oyunun kayıt dosyası okundu, hiçbir şey değiştirilmedi");
-        return SteamLibrary.Answer(action, games, DateTime.Now);
+        var now = DateTime.Now;
+        var (title, rows) = SteamLibrary.Card(action, games, now);
+        ShowListCard(title, "\uE7FC", rows.Select(row => new CardRow(row.Label, row.Value)));
+        return SteamLibrary.Answer(action, games, now);
     }
 
     /// <summary>Steam kurulu değilse null; her kütüphane klasöründeki appmanifest dosyalarından oyunlar.</summary>

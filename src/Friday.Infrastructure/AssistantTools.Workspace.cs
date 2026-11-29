@@ -56,6 +56,9 @@ public sealed partial class AssistantTools
     /// <summary>Rahatsız etme modunu açan/kapatan asistan işlevi (null süre kapatır).</summary>
     public Func<TimeSpan?, string>? QuietControl { get; set; }
 
+    /// <summary>Ses döngüsünün durumu ("beni duyuyor musun"); mikrofonu bilen asistan verir.</summary>
+    public Func<string>? VoiceCheckReport { get; set; }
+
     private string QuietCommand(string action, string minutes) =>
         QuietControl is not { } control
             ? "Rahatsız etme modu şu an kullanılamıyor."

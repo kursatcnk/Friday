@@ -8,6 +8,23 @@ namespace Friday.Core;
 /// </summary>
 public static partial class QuickIntents
 {
+    /// <summary>"Beni duyuyor musun", "mikrofon testi", "sesim geliyor mu": hangi mikrofon, ne kadar yüksek.</summary>
+    private static QuickCommand? VoiceTest(string sentence) =>
+        VoiceTestRequest().IsMatch(sentence) ? Command("ses_testi") : null;
+
+    [GeneratedRegex(@"^(?:beni (?:iyi |net )?duyuyor musun|beni duyabiliyor musun|(?:ses|mikrofon) test(?:i|i yap|ini yap)?|mikrofon(?:um)? (?:çalışıyor mu|duyuyor mu)|sesim (?:geliyor mu|duyuluyor mu|iyi mi))$")]
+    private static partial Regex VoiceTestRequest();
+
+    /// <summary>
+    /// Kamera yalnızca açıkça istenince: "kameraya bak", "elimdekine bak", "elimdeki ne", "kameraya tuttuğum soruyu çöz",
+    /// "bu kağıtta ne yazıyor kameradan bak". Ekran soruları ("ekrana bak") buraya girmez.
+    /// </summary>
+    private static QuickCommand? CameraLook(string sentence) =>
+        CameraRequest().IsMatch(sentence) ? Command("kamera", ("soru", sentence)) : null;
+
+    [GeneratedRegex(@"kamera(?:ya|dan|m(?:a|dan))\b|\belimde(?:ki)? (?:ne|neler|şey|kağıt|kağıda|kağıdı|soru|soruya|soruyu|kitap|kitaba|yazı)|\belimdekine bak|\belimde ne var|\belimdekini (?:oku|çöz|anlat|açıkla)|\bbeni görüyor musun")]
+    private static partial Regex CameraRequest();
+
     private static QuickCommand? Steam(string sentence)
     {
         if (!GameWord().IsMatch(sentence) || NotGameQuestion().IsMatch(sentence))

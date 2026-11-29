@@ -28,7 +28,8 @@ public sealed class SpeechEndpointDetector
 
     private readonly int _sampleRate;
     private readonly int _windowSize;
-    private readonly long _silenceToStop;
+    private readonly long _baseSilence;
+    private long _silenceToStop;
     private readonly long _noSpeechTimeout;
     private readonly long _maxDuration;
 
@@ -44,7 +45,7 @@ public sealed class SpeechEndpointDetector
     {
         _sampleRate = sampleRate;
         _windowSize = sampleRate / 50;
-        _silenceToStop = Samples(sampleRate, silenceToStop);
+        _silenceToStop = _baseSilence = Samples(sampleRate, silenceToStop);
         _noSpeechTimeout = Samples(sampleRate, noSpeechTimeout);
         _maxDuration = Samples(sampleRate, maxDuration);
     }
@@ -100,6 +101,7 @@ public sealed class SpeechEndpointDetector
         if (isSpeech)
         {
             _silenceRun = 0;
+            _silenceToStop = _baseSilence;
             LastSpeechAt = _elapsed;
             if (++_speechRun >= SpeechWindowsToStart)
             {
@@ -126,6 +128,12 @@ public sealed class SpeechEndpointDetector
             State = _speechStarted ? EndpointState.Finished : EndpointState.NoSpeech;
         }
     }
+
+    /// <summary>
+    /// Bu duraklamada kayıt daha uzun beklesin: söylenen cümle yarım kaldı ("salı okul, çarşamba ve …"). Kullanıcı yeniden
+    /// konuşunca bekleme normale döner.
+    /// </summary>
+    public void Hold(TimeSpan extra) => _silenceToStop = Math.Max(_silenceToStop, _baseSilence + Samples(_sampleRate, extra));
 
     private static long Samples(int sampleRate, TimeSpan duration) => (long)(duration.TotalSeconds * sampleRate);
 }

@@ -120,6 +120,23 @@ public static partial class SteamLibrary
         }
     }
 
+    /// <summary>Cevabın yanında gösterilen kartın başlığı ve satırları (oyun · boyut ya da tarih).</summary>
+    public static (string Title, IReadOnlyList<(string Label, string Value)> Rows) Card(string action, IReadOnlyList<SteamGame> games, DateTime now)
+    {
+        var byName = StringComparer.Create(Turkish, true);
+        return action switch
+        {
+            "guncelleme" => ("Güncelleme bekleyenler", games.Where(game => game.NeedsUpdate).OrderBy(game => game.Name, byName)
+                .Select(game => (game.Name, game.PendingBytes > 0 ? SpaceReport.Bytes(game.PendingBytes) + " indirilecek" : "sırada")).ToList()),
+            "son" => ("En son oynananlar", games.Where(game => game.LastPlayed is not null).OrderByDescending(game => game.LastPlayed)
+                .Select(game => (game.Name, Ago(game.LastPlayed!.Value, now))).ToList()),
+            "oynanmayan" => ("Üç aydır açılmayanlar", Idle(games, now)
+                .Select(game => (game.Name, $"{SpaceReport.Bytes(game.SizeOnDisk)} · {Ago(game.LastPlayed!.Value, now)}")).ToList()),
+            _ => ($"Steam · {games.Count} oyun", games.OrderByDescending(game => game.SizeOnDisk)
+                .Select(game => (game.Name, SpaceReport.Bytes(game.SizeOnDisk) + (game.NeedsUpdate ? " · güncelleme" : ""))).ToList()),
+        };
+    }
+
     /// <summary>
     /// Üç aydan uzun süredir açılmamış oyunlar, büyükten küçüğe. Hiç açılmamış olanlar sayılmaz: kurulma tarihi bilinmez,
     /// dün kurulmuş bir oyun "unutulmuş" görünmesin.

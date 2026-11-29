@@ -291,6 +291,8 @@ public sealed class FridayAssistant : IDisposable
             }
         };
         _tools.QuietControl = SetQuiet;
+        _tools.VoiceCheckReport = () => VoiceCheck.Report(_microphone.LastDeviceName, _microphone.LastPeak, MicrophoneRecorder.DeviceNames().Count,
+            _settings.WakeWord.Length > 0, _settings.Hotkey);
         _tools.Announcements = Announced;
         _tools.MeetingApp = () => _meeting;
         _tools.PomodoroControl = Pomodoro;
@@ -944,12 +946,14 @@ public sealed class FridayAssistant : IDisposable
     /// Kullanıcı yarım saniye susunca o ana kadarki ses yazıya dökülür. Yazı tamamlanmış bir komut ya da soruysa kayıt
     /// 1,2 sn'lik sessizliği beklemeden biter; değilse yazı hazır bekler ve kullanıcı devam etmezse yeniden dökülmez.
     /// </summary>
-    private async Task<(string Text, bool Complete)> SpeculateAsync(float[] audio, CancellationToken cancellationToken)
+    private async Task<(string Text, bool Complete, bool Unfinished)> SpeculateAsync(float[] audio, CancellationToken cancellationToken)
     {
         var text = await _whisper.TranscribeAsync(audio, cancellationToken).ConfigureAwait(false);
-        var complete = text.Length > 0
+        // Yarım kalmış görünen cümle ("salı 10'da okul, çarşamba", "yarın saat") tamamlanmış sayılmaz; kayıt daha uzun bekler.
+        var unfinished = SpokenTurn.IsUnfinished(text);
+        var complete = text.Length > 0 && !unfinished
             && (Quick(text) is { Tentative: false } || text.TrimEnd().EndsWith('?'));
-        return (text, complete);
+        return (text, complete, unfinished);
     }
 
     /// <summary>
