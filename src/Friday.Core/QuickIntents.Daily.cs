@@ -106,6 +106,13 @@ public static partial class QuickIntents
 
     private static QuickCommand? RecurringReminder(string sentence)
     {
+        // "Her ayın 1'inde kirayı hatırlat", "her ayın 15'inde saat 10'da faturayı hatırlat"
+        if (MonthlyReminder().Match(sentence) is { Success: true } monthly && monthly.Groups["note"].Value.Trim().Length > 1)
+        {
+            return Command("hatirlatici", ("islem", "ekle"), ("zaman", $"her ayın {monthly.Groups["d"].Value}'inde {monthly.Groups["h"].Value}".Trim()),
+                ("metin", monthly.Groups["note"].Value.Trim()));
+        }
+
         // "Her sabah sekizde": saat sözle söylenmişse rakama çevrilip yeniden denenir.
         var match = RecurringRequest().Match(sentence);
         if (!match.Success)
@@ -231,6 +238,9 @@ public static partial class QuickIntents
     private static partial Regex TodoComplete();
 
     // "her gün 9'da ilacımı hatırlat", "her sabah 8'de su içmeyi hatırlat", "hafta içi her gün 18'de spor için hatırlat"
+    [GeneratedRegex(@"^her ayın (?<d>\d{1,2})(?:['’]?\p{L}+)? (?:(?<h>(?:saat )?\d{1,2}(?:[:.]\d{2})?(?:['’]?(?:de|da|te|ta))?) )?(?:bana )?(?<note>.+?) (?:hatırlat|hatırlatır mısın|hatırlatsana)$")]
+    private static partial Regex MonthlyReminder();
+
     [GeneratedRegex(@"^(?:(?<wd>hafta içi|hafta sonu) )?her (?<r>gün|sabah|akşam|gece|öğlen|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|hafta|ay)(?: günü)? (?<when>(?:saat ?)?\d{1,2}(?:[:.]\d{2})?(?:['’]?(?:de|da|te|ta))?) (?:bana )?(?<note>.+?) (?:için )?(?:beni |bana )?(?:hatırlat|hatırlatır mısın|hatırlatsana|uyar|uyarır mısın|haber ver|haber verir misin)$")]
     private static partial Regex RecurringRequest();
 

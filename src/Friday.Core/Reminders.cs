@@ -61,6 +61,12 @@ public static partial class RepeatRule
     /// </summary>
     public static (string Rule, string When)? FromPhrase(string when)
     {
+        // "Her ayın 1'inde (saat 10'da)": ayın o günü, her ay. Eskiden "ın 1'inde" zamanı anlaşılamıyordu.
+        if (MonthlyPhrase().Match(when.Trim().ToLower(CultureInfo.GetCultureInfo("tr-TR"))) is { Success: true } monthly)
+        {
+            return ("aylik", $"ayın {monthly.Groups["d"].Value}'inde {monthly.Groups["rest"].Value.Trim()}".Trim());
+        }
+
         var match = RepeatPhrase().Match(when.Trim().ToLower(CultureInfo.GetCultureInfo("tr-TR")));
         if (!match.Success)
         {
@@ -81,6 +87,9 @@ public static partial class RepeatRule
 
     [GeneratedRegex(@"^(?:(?<wd>hafta içi|hafta sonu) )?her (?<r>gün|sabah|akşam|gece|öğlen|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|hafta|ay)(?: günü)?(?<rest>.*)$")]
     private static partial Regex RepeatPhrase();
+
+    [GeneratedRegex(@"^her ayın (?<d>\d{1,2})(?:['’]?\p{L}+)?(?<rest>.*)$")]
+    private static partial Regex MonthlyPhrase();
 
     /// <summary>"gün" → "gunluk", "hafta içi" → "haftaici", "pazartesi" → "haftalik"; tanınmazsa null.</summary>
     public static string? FromWords(string words) => words.Trim().ToLower(CultureInfo.GetCultureInfo("tr-TR")) switch

@@ -456,4 +456,24 @@ public class EverydayFixesTests
 
     [Fact]
     public void FocusForAFewMinutes() => Assert.Equal("25", QuickIntents.Match("25 dakika odaklan")?.Arguments["dakika"]);
+
+    [Theory]
+    [InlineData("yarından sonra", "2026-12-01 09:00")]
+    [InlineData("pazartesi sabahı", "2026-11-30 09:00")]
+    [InlineData("cuma akşamı 7'de", "2026-12-04 19:00")]
+    [InlineData("haftasonu", "2026-12-05 10:00")]
+    public void ReadsMoreDayPhrases(string phrase, string expected) =>
+        Assert.Equal(DateTime.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), TurkishTime.Parse(phrase, new DateTime(2026, 11, 29, 16, 0, 0)));
+
+    [Fact]
+    public void RemindsMonthlyOnADayOfTheMonth()
+    {
+        Assert.Equal(("aylik", "ayın 1'inde"), RepeatRule.FromPhrase("her ayın 1'inde"));
+        var command = QuickIntents.Match("her ayın 1'inde kirayı hatırlat");
+        Assert.Equal("hatirlatici", command?.Tool);
+        Assert.Equal("kirayı", command!.Arguments["metin"]);
+    }
+
+    [Fact]
+    public void TheDayAfterTomorrowIsATime() => Assert.Equal("ekle", QuickIntents.Match("yarından sonra dişçiyi hatırlat")?.Arguments["islem"]);
 }

@@ -188,7 +188,7 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?<x>.+?) (?:hatırlat|hatırlatır mısın|hatırlatsana|hatırlatırsın|unutma|unutturma)$")]
     private static partial Regex UntimedReminder();
 
-    [GeneratedRegex(@"\d|\b(?:sabah|öğlen|öğle|akşam|gece|yarın|bugün|saat|dakika|gün|hafta|ay|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|sonra|önce|her|bir|iki|üç|beş|on|yarım|dönünce|gelince|açılınca|açınca|olunca|bitince)\b")]
+    [GeneratedRegex(@"\d|\b(?:sabah|öğlen|öğle|akşam|gece|yarın|yarından|bugün|haftasonu|saat|dakika|gün|hafta|ay|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|sonra|önce|her|bir|iki|üç|beş|on|yarım|dönünce|gelince|açılınca|açınca|olunca|bitince)\b")]
     private static partial Regex TimeHint();
 
     private static QuickCommand? DoneSaid(string sentence) =>
@@ -826,7 +826,7 @@ public static partial class QuickIntents
 
     // "<zaman> <not> hatırlat"; zaman: "yarın 9'da", "saat 15:30'da", "akşam 8'de", "pazartesi sabah", "öğleden sonra 3'te",
     // "23 kasım'da", "ayın 15'inde"
-    [GeneratedRegex(@"^(?<when>(?:(?:\d{1,2} (?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)|ayın \d{1,2})(?:['’]?\p{L}+)? ?)?(?:(?:bugün|yarın|öbür gün|ertesi gün|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)(?: günü)? ?)?(?:(?:sabah|öğleden sonra|öğlen|öğle|akşam|gece) ?)?(?:saat ?)?(?:\d{1,2}(?:[:.]\d{2})?(?:['’]?(?:de|da|te|ta))?)?) (?!(?:dakika|saniye|saat|gün|buçuk)\b)(?:bana )?(?<note>.+?) (?:için )?(?:beni |bana )?(?:hatırlat|hatırlatır mısın|uyar|haber ver)$")]
+    [GeneratedRegex(@"^(?<when>(?:(?:\d{1,2} (?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)|ayın \d{1,2})(?:['’]?\p{L}+)? ?)?(?:(?:bugün|yarından sonra|yarın|öbür gün|ertesi gün|hafta sonu|haftasonu|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)(?: günü)? ?)?(?:(?:sabahı|sabah|öğleden sonra|öğlen|öğle|akşamı|akşam|gecesi|gece) ?)?(?:saat ?)?(?:\d{1,2}(?:[:.]\d{2})?(?:['’]?(?:de|da|te|ta))?)?) (?!(?:dakika|saniye|saat|gün|buçuk)\b)(?:bana )?(?<note>.+?) (?:için )?(?:beni |bana )?(?:hatırlat|hatırlatır mısın|uyar|haber ver)$")]
     private static partial Regex ReminderRequest();
 
     // "<not> <zaman> hatırlat": "dişçiyi yarın 9'da hatırlat", "faturayı ödemeyi ayın 15'inde hatırlat"

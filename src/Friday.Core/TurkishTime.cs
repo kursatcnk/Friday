@@ -52,8 +52,9 @@ public static partial class TurkishTime
         }
 
         var match = Absolute().Match(text);
-        var day = match.Success ? match.Groups["day"].Value : "";
-        var part = match.Success ? match.Groups["part"].Value : "";
+        // "Pazartesi sabahı", "cuma akşamı", "yarından sonra", "haftasonu": aynı gün ve bölümün başka söylenişleri.
+        var day = match.Success ? match.Groups["day"].Value switch { "yarından sonra" => "öbür gün", "haftasonu" => "hafta sonu", var said => said } : "";
+        var part = match.Success ? match.Groups["part"].Value switch { "sabahı" => "sabah", "akşamı" => "akşam", "gecesi" => "gece", var said => said } : "";
         var hasHour = int.TryParse(match.Groups["h"].Value, CultureInfo.InvariantCulture, out var hour);
         var minute = int.TryParse(match.Groups["m"].Value, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
         if (!hasHour && part.Length == 0)
@@ -132,8 +133,8 @@ public static partial class TurkishTime
             return null;
         }
 
-        var day = match.Success ? match.Groups["day"].Value : "";
-        var part = match.Success ? match.Groups["part"].Value : "";
+        var day = match.Success ? match.Groups["day"].Value switch { "yarından sonra" => "öbür gün", "haftasonu" => "hafta sonu", var said => said } : "";
+        var part = match.Success ? match.Groups["part"].Value switch { "sabahı" => "sabah", "akşamı" => "akşam", "gecesi" => "gece", var said => said } : "";
         var hasHour = int.TryParse(match.Groups["h"].Value, CultureInfo.InvariantCulture, out var hour);
         var minute = int.TryParse(match.Groups["m"].Value, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
         if (!hasHour && day.Length == 0 && part.Length == 0 && fixedDate is null)
@@ -185,7 +186,8 @@ public static partial class TurkishTime
                 "bugün" => now.Date,
                 "yarın" => now.Date.AddDays(1),
                 "öbür gün" or "ertesi gün" => now.Date.AddDays(2),
-                _ => NextWeekday(now.Date, Days[day])
+                _ when Days.TryGetValue(day, out var weekday) => NextWeekday(now.Date, weekday),
+                _ => now.Date.AddDays(1)
             };
             // "Yarın 3'te" gece 03:00 değil 15:00'tir: gün bölümü söylenmemiş 1–6 arası saat öğleden sonradır.
             return date2.AddHours(hasHour && part.Length == 0 && hour is >= 1 and <= 6 ? hour + 12 : hour).AddMinutes(minute);
@@ -458,7 +460,7 @@ public static partial class TurkishTime
     private static partial Regex Relative();
 
     // "yarın sabah 9'da", "pazartesi 10:30'da", "akşam 8'de", "saat 15.30'da", "öğleden sonra 3'te", "yarın", "hafta sonu"
-    [GeneratedRegex(@"(?:^|\s)(?<day>bugün|yarın|öbür gün|ertesi gün|hafta sonu|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)?(?: ?(?<part>sabah|öğleden sonra|öğlen|öğle|akşamüstü|akşam üstü|akşam|gece))?(?: ?(?:saat )?(?<h>\d{1,2})(?:[:.](?<m>\d{2}))?(?:['’]?(?:de|da|te|ta|ye|ya|e|a))?)?(?=\s|$)")]
+    [GeneratedRegex(@"(?:^|\s)(?<day>bugün|yarından sonra|yarın|öbür gün|ertesi gün|hafta sonu|haftasonu|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)?(?: ?(?<part>sabahı|sabah|öğleden sonra|öğlen|öğle|akşamüstü|akşam üstü|akşamı|akşam|gecesi|gece))?(?: ?(?:saat )?(?<h>\d{1,2})(?:[:.](?<m>\d{2}))?(?:['’]?(?:de|da|te|ta|ye|ya|e|a))?)?(?=\s|$)")]
     private static partial Regex Absolute();
 
     [GeneratedRegex(@"\s+")]
