@@ -218,4 +218,43 @@ public class AgendaSteamMarkupTests
         Assert.Equal([("Alfa", "1,9 GB indirilecek")], rows);
         Assert.Equal("Steam · 2 oyun", SteamLibrary.Card("yuklu", games, now).Title);
     }
+    [Theory]
+    [InlineData("evde yumurta kalmamış, alınacaklara koy", "liste", "oge", "yumurta")]
+    [InlineData("süt bitmiş listeye ekle", "liste", "oge", "süt")]
+    [InlineData("deterjanı alışveriş listesine ekle", "liste", "oge", "deterjanı")]
+    [InlineData("her sabah vitaminimi içmeyi takip etmek istiyorum", "aliskanlik", "ad", "vitaminimi içmek")]
+    [InlineData("kitap okumayı takip et", "aliskanlik", "ad", "kitap okumak")]
+    [InlineData("makarna için 9 dakika tut", "zamanlayici", "not", "makarna")]
+    [InlineData("bugün bilgisayar başında ne kadar vakit geçirmişim", "ekran_suresi", "gun", "bugun")]
+    public void NaturalPhrasingsReachTheRightTool(string sentence, string tool, string key, string value)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.NotNull(command);
+        Assert.Equal(tool, command.Tool);
+        Assert.Equal(value, command.Arguments[key]);
+    }
+
+    [Theory]
+    [InlineData("rahatsiz_etme{islem: \"ac\"}")]
+    [InlineData("rahatsiz_etme{\"islem\": \"ac\"}")]
+    [InlineData("rahatsiz_etme(islem=\"ac\")")]
+    public void ReadsToolCallsWrittenAsText(string text)
+    {
+        var call = TextToolCall.Parse(text, new HashSet<string> { "rahatsiz_etme", "not" });
+        Assert.NotNull(call);
+        Assert.Equal("rahatsiz_etme", call.Name);
+        Assert.Equal("ac", call.Arguments["islem"]);
+    }
+    private static readonly string[] SeedTools = ["hatirlatici", "yapilacaklar", "yapilacak", "liste", "harcama", "aliskanlik", "not"];
+
+    [Fact]
+    public void PresentationExamplesAreAllCommands()
+    {
+        foreach (var sentence in PresentationSeed.Sentences)
+        {
+            var command = QuickIntents.Match(sentence);
+            Assert.True(command is { Tentative: false }, sentence);
+            Assert.Contains(command!.Tool, SeedTools);
+        }
+    }
 }

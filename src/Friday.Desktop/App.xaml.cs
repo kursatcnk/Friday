@@ -161,6 +161,47 @@ public sealed partial class App : Application, IDisposable
     private QuickAskWindow? _quickAsk;
     private bool _startHidden;
 
+    /// <summary>Sunum modunda örneklerin henüz eklenmediği veri klasörü ("" eklenmişse); normal açılışta null.</summary>
+    private string? _presentation;
+
+    /// <summary>Sunum klasörünü hazırlar: FRIDAY_DATA oraya döner, ilk açılışta ayarlar kopyalanır. Örnekler eklenecekse klasör döner.</summary>
+    private static string PreparePresentation()
+    {
+        var real = FridayPaths.Resolve();
+        var folder = real.PresentationData;
+        Directory.CreateDirectory(folder);
+        if (!File.Exists(Path.Combine(folder, "settings.json")) && File.Exists(real.SettingsFile))
+        {
+            File.Copy(real.SettingsFile, Path.Combine(folder, "settings.json"));
+        }
+
+        Environment.SetEnvironmentVariable("FRIDAY_DATA", folder);
+        return File.Exists(Path.Combine(folder, "ornekler-eklendi")) ? "" : folder;
+    }
+
+    /// <summary>Sunum örneklerini Friday'in kendi komutlarıyla ekler (bir kez).</summary>
+    private static void SeedPresentation(AssistantTools tools, string folder)
+    {
+        try
+        {
+            Task.Run(async () =>
+            {
+                foreach (var sentence in PresentationSeed.Sentences)
+                {
+                    if (QuickIntents.Match(sentence) is { } command)
+                    {
+                        await tools.RunQuickAsync(command, CancellationToken.None).ConfigureAwait(false);
+                    }
+                }
+            }).Wait(TimeSpan.FromSeconds(20));
+            File.WriteAllText(Path.Combine(folder, "ornekler-eklendi"), DateTime.Now.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+        }
+        catch (Exception exception) when (exception is AggregateException or IOException or InvalidOperationException)
+        {
+            FridayLog.Error("Sunum örnekleri eklenemedi", exception);
+        }
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -172,6 +213,13 @@ public sealed partial class App : Application, IDisposable
             Snapshot.RenderAll(folder);
             Shutdown();
             return;
+        }
+
+        // Sunum modu: gerçek kayıtlar yerine D:\Friday\sunum klasöründeki örnek kayıtlar (ilk açılışta ayarlar kopyalanır,
+        // örnekler Friday'in kendi komutlarıyla eklenir). Perdede kişisel hatırlatma, sohbet ya da ekran süresi görünmez.
+        if (e.Args.Contains("--sunum", StringComparer.OrdinalIgnoreCase))
+        {
+            _presentation = PreparePresentation();
         }
 
         // Tek Friday: ikinci kopya Ollama portu, mikrofon ve kısayol için ilkiyle yarışırdı. İkinci açılış yalnızca
@@ -193,7 +241,16 @@ public sealed partial class App : Application, IDisposable
 
         if (!first)
         {
-            _showSignal.Set();
+            if (_presentation is not null)
+            {
+                MessageBox.Show("Friday zaten açık. Sunum modu için önce sistem tepsisinden Friday'i kapat, sonra yeniden aç.", "Friday sunum modu",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                _showSignal.Set();
+            }
+
             Shutdown();
             return;
         }
@@ -355,6 +412,10 @@ public sealed partial class App : Application, IDisposable
             chats,
             new WakeWordListener(paths.WakeWordModels),
             rhythm);
+        if (_presentation is { Length: > 0 } presentationFolder)
+        {
+            SeedPresentation(tools, presentationFolder);
+        }
 
         // Paneldeki tıklamalar da geri alma günlüğüne girer: "geri al" ya da Ctrl+Z onları da döndürür.
         void Recorded(string change, Action action)

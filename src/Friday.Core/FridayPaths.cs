@@ -26,7 +26,17 @@ public sealed class FridayPaths
 
     public string Models => Path.Combine(Home, "models");
 
-    public string Data => Path.Combine(Home, "data");
+    /// <summary>
+    /// Veri klasörü. FRIDAY_DATA verilmişse orası (sunum modu: <c>Friday.exe --sunum</c> gerçek kayıtlar yerine örnek
+    /// kayıtlarla ayrı bir klasörde çalışır; araçlar ve modeller aynıdır).
+    /// </summary>
+    public string Data => Environment.GetEnvironmentVariable("FRIDAY_DATA") is { Length: > 0 } data
+                          && !string.Equals(Path.GetPathRoot(Path.GetFullPath(data)), @"C:\", StringComparison.OrdinalIgnoreCase)
+        ? Path.GetFullPath(data)
+        : Path.Combine(Home, "data");
+
+    /// <summary>Sunum modunun veri klasörü.</summary>
+    public string PresentationData => Path.Combine(Home, "sunum");
 
     public string SettingsFile => Path.Combine(Data, "settings.json");
 
