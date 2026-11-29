@@ -602,9 +602,27 @@ public sealed partial class PanelViewModel : ObservableObject
         }
     }
 
+    private List<MemoryItem> _allMemories = [];
+
+    /// <summary>Hafıza sayfasındaki süzme kutusu; boşsa hepsi görünür.</summary>
+    [ObservableProperty]
+    private string _memoryFilter = "";
+
+    /// <summary>Süzme kutusu yalnızca bilgiler çoğalınca görünür.</summary>
+    [ObservableProperty]
+    private bool _hasManyMemories;
+
+    partial void OnMemoryFilterChanged(string value) => ShowMemories(_allMemories);
+
     public void ShowMemories(IEnumerable<MemoryItem> items)
     {
         var today = DateOnly.FromDateTime(DateTime.Now);
+        _allMemories = [.. items];
+        HasManyMemories = _allMemories.Count >= 5;
+        var filter = MemoryFilter.Trim();
+        items = filter.Length == 0 ? _allMemories
+            : _allMemories.Where(item => Turkish.CompareInfo.IndexOf(item.Text, filter, CompareOptions.IgnoreCase) >= 0
+                                         || (item.Source is { } source && Turkish.CompareInfo.IndexOf(source, filter, CompareOptions.IgnoreCase) >= 0)).ToList();
         Memories.Clear();
         // Yaklaşan tarihli bilgiler en üstte, gerisi en yeniden eskiye.
         foreach (var entry in items.Reverse()
@@ -616,9 +634,11 @@ public sealed partial class PanelViewModel : ObservableObject
                 entry.Item.Source, entry.Left));
         }
 
-        HasMemories = Memories.Count > 0;
+        // Süzme sonucu boşsa "henüz bir şey hatırlamıyorum" yazısı çıkmaz; özet kaç bilginin eşleştiğini söyler.
+        HasMemories = _allMemories.Count > 0;
         var upcoming = Memories.Count(memory => memory.HasCountdown);
-        MemorySummary = Memories.Count == 0 ? "Henüz bilgi yok"
+        MemorySummary = _allMemories.Count == 0 ? "Henüz bilgi yok"
+            : filter.Length > 0 ? $"{_allMemories.Count} bilgiden {Memories.Count} tanesi eşleşti"
             : upcoming > 0 ? $"{Memories.Count} bilgi · {upcoming} yaklaşan tarih" : $"{Memories.Count} bilgi";
     }
 

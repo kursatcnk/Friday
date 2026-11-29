@@ -962,6 +962,13 @@
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding HasImport, Converter={StaticResource Hidden}}">
                             <StackPanel>
                                 <TextBlock Text="{Binding MemoryMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="12" Margin="2,2,0,10"/>
+                                <!-- Bilgiler çoğalınca süzme kutusu: yazdıkça liste daralır. -->
+                                <Grid Margin="0,0,0,6" MaxWidth="320" HorizontalAlignment="Left" Visibility="{Binding HasManyMemories, Converter={StaticResource Visible}}">
+                                    <TextBox Text="{Binding MemoryFilter, UpdateSourceTrigger=PropertyChanged}" Padding="30,6,10,6" FontSize="12.5" Width="320" AutomationProperties.Name="Hafızada ara"/>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="11" Foreground="{DynamicResource FaintBrush}" Margin="11,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                    <TextBlock Text="Hafızada ara" Foreground="{DynamicResource FaintBrush}" FontSize="12.5" Margin="31,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                               Visibility="{Binding MemoryFilter, Converter={StaticResource TextHidden}}"/>
+                                </Grid>
                                 <TextBlock Text="Henüz bir şey hatırlamıyorum. &quot;Unutma, …&quot; demen ya da başka bir yapay zekâdan aktarman yeter."
                                            Foreground="{DynamicResource FaintBrush}" Margin="0,24,0,0" HorizontalAlignment="Center"
                                            Visibility="{Binding HasMemories, Converter={StaticResource Hidden}}"/>
