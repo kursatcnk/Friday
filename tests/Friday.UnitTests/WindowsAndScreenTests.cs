@@ -86,4 +86,15 @@ public class WindowsAndScreenTests
     [InlineData("bu resimde ne var", true)]
     [InlineData("bu hata ne demek", false)]
     public void PictureQuestionsNeedTheVisionModel(string question, bool picture) => Assert.Equal(picture, ScreenText.NeedsPicture(question));
+
+    [Theory]
+    [InlineData("bu belgeyi özetle", "ozetle")]
+    [InlineData("bunu türkçeye çevir", "cevir")]
+    [InlineData("bu belge ne anlatıyor", "acikla")]
+    public void ExplorerMenuRequestsUseTheFrontDocument(string spoken, string action)
+    {
+        var command = QuickIntents.Match(spoken);
+        Assert.Equal("onumdeki", command?.Tool);
+        Assert.Equal(action, command!.Arguments["islem"]);
+    }
 }

@@ -185,6 +185,12 @@ public sealed partial class App : Application, IDisposable
             _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Friday.Assistant.Show", out first);
         }
 
+        // Sağ tıkla "Friday ile özetle": istek bir dosyaya yazılır; çalışan Friday sinyali alınca onu işler.
+        if (ExplorerMenu.Request(e.Args) is var (shellAction, shellPath))
+        {
+            WriteShellRequest(shellAction, shellPath);
+        }
+
         if (!first)
         {
             _showSignal.Set();
@@ -219,7 +225,15 @@ public sealed partial class App : Application, IDisposable
             _startHidden = e.Args.Contains("--tray", StringComparer.OrdinalIgnoreCase);
             Start(paths);
             _showWait = ThreadPool.RegisterWaitForSingleObject(_showSignal, (_, _) =>
-                Dispatcher.BeginInvoke(() => _window?.ShowFromTray()), null, Timeout.Infinite, executeOnlyOnce: false);
+                Dispatcher.BeginInvoke(() =>
+                {
+                    if (!HandleShellRequest())
+                    {
+                        _window?.ShowFromTray();
+                    }
+                }), null, Timeout.Infinite, executeOnlyOnce: false);
+            // Friday sağ tıkla açıldıysa istek, açılış bitince işlenir.
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () => HandleShellRequest());
         }
         catch (Exception exception)
         {
@@ -227,6 +241,56 @@ public sealed partial class App : Application, IDisposable
             MessageBox.Show(exception.Message, "Friday başlatılamadı", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(-1);
         }
+    }
+
+    private static string ShellRequestFile() => Path.Combine(FridayPaths.Resolve().Data, "shell-request.txt");
+
+    private static void WriteShellRequest(string action, string path)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ShellRequestFile())!);
+            File.WriteAllLines(ShellRequestFile(), [action, path]);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            FridayLog.Warn("Sağ tık isteği yazılamadı: " + exception.Message);
+        }
+    }
+
+    /// <summary>Bekleyen sağ tık isteği varsa belgeyi sabitler ve özet/çeviri/açıklama turunu başlatır.</summary>
+    private bool HandleShellRequest()
+    {
+        if (_tools is not { } tools || _assistant is not { } assistant || !File.Exists(ShellRequestFile()))
+        {
+            return false;
+        }
+
+        string[] lines;
+        try
+        {
+            lines = File.ReadAllLines(ShellRequestFile());
+            File.Delete(ShellRequestFile());
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            FridayLog.Warn("Sağ tık isteği okunamadı: " + exception.Message);
+            return false;
+        }
+
+        if (lines.Length < 2 || !File.Exists(lines[1]))
+        {
+            return false;
+        }
+
+        var (action, path) = (lines[0], lines[1]);
+        FridayLog.Info($"Sağ tık isteği: {action} · {Path.GetFileName(path)}");
+        _ = Task.Run(async () =>
+        {
+            await tools.PinFrontAsync(path, CancellationToken.None).ConfigureAwait(false);
+            await Dispatcher.InvokeAsync(() => assistant.SubmitText(ExplorerMenu.Spoken(action)));
+        });
+        return true;
     }
 
     private void Start(FridayPaths paths)
@@ -402,6 +466,7 @@ public sealed partial class App : Application, IDisposable
             ApplyHotkey = text => ApplyHotkey(text, quickAsk: false),
             ApplyQuickAskHotkey = text => ApplyHotkey(text, quickAsk: true),
             SetStartWithWindows = StartupRegistration.Set,
+            SetExplorerMenu = ExplorerMenu.Set,
             ClearData = kind => RecordedValue(kind == "memory" ? "hafızayı temizleme" : kind == "reminders" ? "hatırlatıcıları temizleme" : "verileri temizleme",
                 () => ClearData(kind, chats, memory, reminders, ledger)),
             Undo = redo => tools.UndoFromPanel(redo),

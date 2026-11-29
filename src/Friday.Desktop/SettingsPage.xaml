@@ -147,6 +147,12 @@
                                 <TextBlock Style="{StaticResource Hint}" Text="Tepside sessizce açılır. Yalnızca kullanıcı kayıt defterine tek bir başlangıç satırı yazılır; hiçbir şey kurulmaz."/>
                             </StackPanel>
                         </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ExplorerMenu}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Dosya Gezgini'nde sağ tık menüsü" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Text="PDF, Word, PowerPoint, Excel ve metin dosyalarına sağ tıklayınca &quot;Friday ile özetle&quot;, &quot;Türkçeye çevir&quot; ve &quot;bu belge ne anlatıyor&quot;. Arkasından belgeye dair soru sorabilirsin. Windows 11'de &quot;Diğer seçenekleri göster&quot; altında. Yalnızca kullanıcı kayıt defterine yazılır."/>
+                            </StackPanel>
+                        </CheckBox>
                     </StackPanel>
                 </Border>
 

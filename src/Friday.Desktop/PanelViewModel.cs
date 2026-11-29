@@ -151,6 +151,8 @@ public sealed class PanelActions
 
     public Func<bool, bool> SetStartWithWindows { get; init; } = _ => true;
 
+    public Func<bool, bool> SetExplorerMenu { get; init; } = _ => true;
+
     /// <summary>"chats", "memory" ya da "reminders" verisini siler; silinen sayıyı döndürür.</summary>
     public Func<string, int> ClearData { get; init; } = _ => 0;
 

@@ -14,11 +14,46 @@ public sealed partial class AssistantTools
     /// <summary>Son okunan belge: aynı pencerede "devamını çevir" kaldığı yerden sürer.</summary>
     private (string Key, string Name, string Text, int Offset)? _front;
 
+    private const string PinPrefix = "pin:";
+
+    private DateTime _frontPinnedAt = DateTime.MinValue;
+
+    /// <summary>
+    /// Dosya Gezgini'nde sağ tık → "Friday ile özetle": dosya okunur ve önündeki belge olarak sabitlenir. Okunamazsa da
+    /// sabitlenir (boş yazıyla); ardından gelen istek neden okunamadığını söyler, ekrandaki başka bir pencereye bakmaz.
+    /// </summary>
+    public async Task PinFrontAsync(string path, CancellationToken cancellationToken)
+    {
+        var text = "";
+        try
+        {
+            text = (await Task.Run(() => DocumentText.Extract(path, FrontTextLimit), cancellationToken).ConfigureAwait(false)).Trim();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException or System.Xml.XmlException or NotSupportedException)
+        {
+            FridayLog.Warn($"Sağ tıkla gönderilen belge okunamadı: {exception.Message}");
+        }
+
+        if (text.Length > 40)
+        {
+            ledger.Record(DataFlow.Local, "Önündeki belge", $"{Path.GetFileName(path)} sağ tıkla gönderildi, okundu");
+            RememberFront(path, text);
+        }
+
+        _front = (PinPrefix + path, Path.GetFileName(path), text.Length > 40 ? text : "", 0);
+        _frontPinnedAt = DateTime.Now;
+    }
+
     private async Task<string> FrontAsync(string action, string question, CancellationToken cancellationToken)
     {
         if (await FrontTextAsync(Simplify(action) == "devam", cancellationToken).ConfigureAwait(false) is not var (name, text))
         {
             return "Önünde okuyabileceğim bir belge ya da sayfa bulamadım. Belgeyi öne getirip yeniden söyle.";
+        }
+
+        if (text.Length == 0)
+        {
+            return $"\"{name}\" dosyasının yazısını okuyamadım; taranmış, şifreli ya da Friday'in okuyamadığı bir türde olabilir.";
         }
 
         var subject = name.Length > 0 ? $"\"{name}\"" : "Ekrandaki sayfa";
@@ -77,7 +112,9 @@ public sealed partial class AssistantTools
     {
         var window = ActiveWindow;
         var key = window is null ? "" : $"{window.Process}|{window.Title}";
-        if (_front is { } known && (reuse || known.Key == key))
+        // Sağ tıkla gönderilen dosya 15 dakika boyunca "önündeki belge" sayılır; arkasından sorulan sorular da ona dairdir.
+        var pinned = _front is { Key: var pinKey } && pinKey.StartsWith(PinPrefix, StringComparison.Ordinal) && DateTime.Now - _frontPinnedAt < TimeSpan.FromMinutes(15);
+        if (_front is { } known && (reuse || pinned || known.Key == key))
         {
             return (known.Name, known.Text);
         }
@@ -101,7 +138,15 @@ public sealed partial class AssistantTools
             }
         }
 
-        // Dosya yoksa (web sayfası, taranmış PDF, uygulama penceresi) pencerenin görüntüsündeki yazı okunur.
+        // Dosya yoksa önce pencerenin yazısı (UI Automation, ~1 sn): web sayfaları ve çoğu uygulama böyle okunur. Yetmezse
+        // (taranmış PDF, resim) görüntüdeki yazı görme modeliyle okunur (~1 dakika).
+        if (await WindowTextAsync(cancellationToken).ConfigureAwait(false) is var (_, windowText) && ScreenText.IsUseful(windowText))
+        {
+            ledger.Record(DataFlow.Local, "Pencere metni", "Önündeki sayfanın yazısı okundu, ekran görüntüsü alınmadı");
+            _front = (key, "", windowText.Trim(), 0);
+            return ("", windowText.Trim());
+        }
+
         var screen = ScreenCapture.Capture(false);
         ledger.Record(DataFlow.Local, "Ekran görüntüsü", $"{screen.Title} · yazısı okundu, görüntü kaydedilmedi");
         var read = (await chat.CompleteAsync(

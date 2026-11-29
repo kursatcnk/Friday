@@ -236,6 +236,9 @@ public sealed partial class PanelViewModel
     private bool _startWithWindows;
 
     [ObservableProperty]
+    private bool _explorerMenu;
+
+    [ObservableProperty]
     private bool _keepHistory = true;
 
     [ObservableProperty]
@@ -476,6 +479,19 @@ public sealed partial class PanelViewModel
         _settings.AmbientVolume = AmbientLow ? 0.12 : AmbientHigh ? 0.45 : 0.25;
 
         var notes = new List<string>();
+        if (ExplorerMenu != _settings.ExplorerMenu)
+        {
+            if (_actions.SetExplorerMenu(ExplorerMenu))
+            {
+                _settings.ExplorerMenu = ExplorerMenu;
+            }
+            else
+            {
+                ExplorerMenu = _settings.ExplorerMenu;
+                notes.Add("Sağ tık menüsü değiştirilemedi");
+            }
+        }
+
         if (StartWithWindows != _settings.StartWithWindows)
         {
             if (_actions.SetStartWithWindows(StartWithWindows))
@@ -485,6 +501,7 @@ public sealed partial class PanelViewModel
             else
             {
                 StartWithWindows = _settings.StartWithWindows;
+        ExplorerMenu = _settings.ExplorerMenu;
                 notes.Add("Başlangıç ayarı değiştirilemedi");
             }
         }

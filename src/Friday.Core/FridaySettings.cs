@@ -64,6 +64,9 @@ public sealed class FridaySettings
     /// <summary>Windows açılınca Friday tepside sessizce başlar (yalnızca kullanıcının kayıt defterindeki Run girdisi).</summary>
     public bool StartWithWindows { get; set; }
 
+    /// <summary>Dosya Gezgini'nde belgelere sağ tık: "Friday ile özetle / Türkçeye çevir / ne anlatıyor".</summary>
+    public bool ExplorerMenu { get; set; }
+
     /// <summary>
     /// Uyandırma kelimesi: "hey_friday" ("Hey Friday") deyince kısayola basılmış gibi dinlemeye başlar. Boş bırakılırsa kapalıdır ve
     /// mikrofon yalnızca kısayolla açılır. Açıkken mikrofon sürekli açıktır ama ses 80 ms'lik parçalar halinde yalnızca
