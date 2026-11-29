@@ -1076,10 +1076,26 @@ public sealed class FridayAssistant : IDisposable
     }
 
     /// <summary>Hızlı yol; kullanıcının "yanlış anladın" dediği sözler bir kalıba uysa da komut sayılmaz.</summary>
-    private QuickCommand? Quick(string text) =>
-        _tools.Corrections?.Contains(text) == true
-            ? null
-            : QuickIntents.Match(text, _settings.Routines.Keys, _settings.Triggers.Keys) ?? _tools.Shortcuts?.Find(text);
+    private QuickCommand? Quick(string text)
+    {
+        if (_tools.Corrections?.Contains(text) == true)
+        {
+            return null;
+        }
+
+        try
+        {
+            return QuickIntents.Match(text, _settings.Routines.Keys, _settings.Triggers.Keys) ?? _tools.Shortcuts?.Find(text);
+        }
+        catch (Exception exception) when (exception is KeyNotFoundException or ArgumentException or FormatException
+                                              or InvalidOperationException or IndexOutOfRangeException or OverflowException)
+        {
+            // Hızlı yoldaki bir ayrıştırma hatası turu düşürmez: söz dil modeline gider, hata günlüğe yazılır.
+            // ("Yarından sonra …" bir kez zaman ayrıştırıcısını çökertmişti.)
+            FridayLog.Error($"Hızlı yol ayrıştırılamadı: \"{text}\"", exception);
+            return null;
+        }
+    }
 
     /// <summary>
     /// "Yanlış anladın": son isteğin kayıt değişiklikleri geri alınır; hızlı yol yanlış anladıysa o söz bir daha komut
