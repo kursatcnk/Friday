@@ -31,6 +31,7 @@ public static class ToolRouter
           "kaldığım yerden", "emek", "vakit ayır", "zaman ayır"], ["ritim", "pomodoro", "odak_hedefi", "isle_odak"]),
         (["müzik", "şarkı", "parça", "çalan", "spotify", "ses", "video", "youtube", "klip", "izle", "dinle"], ["medya", "uygulama_sesi", "video_ac", "sarki_kaydet"]),
         (["dosya", "klasör", "belge", "pdf", "word", "excel", "sunum", "sözleşme", "kontrat", "poliçe", "dekont", "makbuz", "rapor", "indir"], ["dosya_bul", "dosya_ac", "belgelerde_ara", "belge_oku", "dosya_kaydet"]),
+        (["yapıyordum", "uğraşıyordum", "çalışıyordum", "bakıyordum", "öğleden sonra", "sabahı", "akşamı", "civarında"], ["zaman_tuneli"]),
         (["nerede", "göster", "hangisi", "düğme", "buton", "menüsü", "sekmesi"], ["goster"]),
         (["bluetooth", "wifi", "wi-fi", "kablosuz", "güç planı", "performans modu", "tasarruf", "çoğalt", "genişlet", "projeksiyon", "ayarlarını aç", "gece ışığı", "windows ayar"], ["windows_ayar"]),
         (["pencere", "sekme", "masaüstü", "masam", "masa düzen", "ekran", "tıkla", "yaz"], ["masaustu", "masaustu_kontrol", "pencere", "masa_duzeni", "ekran_suresi", "ekran_metni"]),

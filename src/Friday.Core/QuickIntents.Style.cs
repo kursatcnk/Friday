@@ -37,6 +37,18 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:öğrendiğin kısayollar(?:ı)? (?:neler|ne|say|söyle)|hangi kısayolları öğrendin|neleri düşünmeden yapıyorsun)$")]
     private static partial Regex ShortcutsList();
 
+    /// <summary>
+    /// "Dün öğleden sonra ne yapıyordum", "salı sabahı neye bakıyordum", "bugün saat 3 civarında hangi programdaydım": günün
+    /// bir bölümü ya da saat söylenmişse saatlik kayıt; yalnızca gün söylenmişse aşağıdaki gün hikâyesi.
+    /// </summary>
+    private static QuickCommand? TimelineQuestion(string sentence) =>
+        TimelineAsk().Match(sentence) is { Success: true } asked && TimeWindow.Parse(asked.Groups["w"].Value, DateTime.Now) is not null
+            ? Command("zaman_tuneli", ("zaman", asked.Groups["w"].Value.Trim()))
+            : null;
+
+    [GeneratedRegex(@"^(?<w>.+?) (?:ne(?:ler)? yapıyordum|ne(?:ler)? yaptım|ne(?:yle| ile)? uğraşıyordum|ne üzerinde çalışıyordum|neye bakıyordum|nelere baktım|hangi (?:uygulamada|programda|dosyada|belgede|sitede)ydım|hangi (?:dosya|belge|uygulama|program) açıktı)$")]
+    private static partial Regex TimelineAsk();
+
     /// <summary>"Dün ne yaptım", "geçen salı nasıl geçti": gün anlaşılırsa o günün hikâyesi.</summary>
     private static QuickCommand? PastDayQuestion(string sentence) =>
         PastDay().Match(sentence) is { Success: true } match && DayStory.Parse(match.Groups["d"].Value, DateOnly.FromDateTime(DateTime.Now)) is not null

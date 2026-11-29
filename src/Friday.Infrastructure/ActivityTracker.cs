@@ -17,6 +17,8 @@ public sealed class ActivityTracker : IDisposable
     private readonly string _file;
     private readonly string _hoursFile;
     private readonly ScreenTimeLog _log;
+    private readonly string _hourlyFile;
+    private readonly HourlyActivity _hourly;
     private readonly ActiveHours _hours;
     private readonly Dictionary<string, string?> _descriptions = new(StringComparer.OrdinalIgnoreCase);
     private Timer? _timer;
@@ -34,6 +36,8 @@ public sealed class ActivityTracker : IDisposable
         _file = file;
         _log = Load(file);
         _hoursFile = Path.Combine(Path.GetDirectoryName(file)!, "active-hours.json");
+        _hourlyFile = Path.Combine(Path.GetDirectoryName(file)!, "screen-time-by-hour.json");
+        _hourly = LoadHourly(_hourlyFile);
         _hours = LoadHours(_hoursFile);
     }
 
@@ -150,6 +154,7 @@ public sealed class ActivityTracker : IDisposable
                 lock (_log)
                 {
                     _log.Add(DateTime.Now, label, TickSeconds);
+                    _hourly.Add(DateTime.Now, label, TickSeconds);
                     _hours.Add(DateTime.Now, TickSeconds);
                     _recent.Enqueue((DateTime.Now, label));
                     while (_recent.Count > 0 && _recent.Peek().At < DateTime.Now.AddHours(-4))
@@ -217,20 +222,45 @@ public sealed class ActivityTracker : IDisposable
         {
             string json;
             string hours;
+            string hourly;
             lock (_log)
             {
                 json = _log.ToJson();
                 hours = _hours.ToJson();
+                hourly = _hourly.ToJson();
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
             File.WriteAllText(_file, json);
             File.WriteAllText(_hoursFile, hours);
+            File.WriteAllText(_hourlyFile, hourly);
             _saved = DateTime.Now;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             FridayLog.Warn($"Ekran süresi kaydedilemedi: {exception.Message}");
+        }
+    }
+
+    private static HourlyActivity LoadHourly(string file)
+    {
+        try
+        {
+            return File.Exists(file) ? HourlyActivity.FromJson(File.ReadAllText(file)) : new HourlyActivity();
+        }
+        catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
+        {
+            FridayLog.Warn($"Saatlik ekran süresi okunamadı: {exception.Message}");
+            return new HourlyActivity();
+        }
+    }
+
+    /// <summary>"Dün öğleden sonra": o aralıkta hangi uygulamada ne kadar kalındı (en çok önce).</summary>
+    public IReadOnlyList<(string App, int Seconds)> Between(DateTime from, DateTime to)
+    {
+        lock (_log)
+        {
+            return _hourly.Between(from, to);
         }
     }
 

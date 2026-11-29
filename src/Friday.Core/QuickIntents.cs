@@ -129,6 +129,7 @@ public static partial class QuickIntents
             ?? Hearing(sentence)
             ?? Pronounce(sentence)
             ?? Style(sentence)
+            ?? TimelineQuestion(sentence)
             ?? PastDayQuestion(sentence)
             ?? Recall(sentence)
             ?? Undo(sentence)
