@@ -18,7 +18,11 @@ public sealed partial class HomeCardOption(string key, string label, bool visibl
 }
 
 /// <summary>Sistem kartındaki bir satır: ad, değer ve çubuğun doluluğu (0–1).</summary>
-public sealed record SystemRow(string Label, string Value, double Fraction);
+public sealed record SystemRow(string Label, string Value, double Fraction)
+{
+    /// <summary>%85 ve üstü: Bugün ekranındaki sistem kartında uyarı renginde gösterilir.</summary>
+    public bool IsHigh => Fraction >= 0.85;
+}
 
 public sealed partial class PanelViewModel
 {

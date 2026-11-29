@@ -854,7 +854,7 @@
                                                 <TextBlock Text="{Binding Label}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
                                                 <Grid Grid.Column="1" Height="6" VerticalAlignment="Center" Margin="0,0,10,0">
                                                     <Border CornerRadius="3" Background="{DynamicResource LineBrush}"/>
-                                                    <Border CornerRadius="3" HorizontalAlignment="Left" Background="{DynamicResource AccentBrush}" Opacity="0.85">
+                                                    <Border x:Name="Bar" CornerRadius="3" HorizontalAlignment="Left" Background="{DynamicResource AccentBrush}" Opacity="0.85">
                                                         <Border.Width>
                                                             <MultiBinding Converter="{StaticResource Fraction}">
                                                                 <Binding Path="Fraction"/>
@@ -863,8 +863,14 @@
                                                         </Border.Width>
                                                     </Border>
                                                 </Grid>
-                                                <TextBlock Grid.Column="2" Text="{Binding Value}" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="Amount" Grid.Column="2" Text="{Binding Value}" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
                                             </Grid>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsHigh}" Value="True">
+                                                    <Setter TargetName="Bar" Property="Background" Value="{DynamicResource WarningBrush}"/>
+                                                    <Setter TargetName="Amount" Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>

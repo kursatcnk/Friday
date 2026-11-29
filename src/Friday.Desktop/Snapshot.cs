@@ -66,7 +66,7 @@ internal static class Snapshot
                              Gauges =
                              [
                                  new CardGauge("İşlemci", 0.13, "%13"), new CardGauge("Bellek", 0.49, "%49"), new CardGauge("Ekran kartı", 0.54, "54°"),
-                                 new CardGauge("C: diski", 0.26, "693 GB boş"), new CardGauge("D: diski", 0.54, "853 GB boş")
+                                 new CardGauge("C: diski", 0.91, "42 GB boş"), new CardGauge("D: diski", 0.54, "853 GB boş")
                              ]
                          }),
                  })

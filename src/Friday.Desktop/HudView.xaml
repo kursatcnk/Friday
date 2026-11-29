@@ -54,15 +54,22 @@
                                 <TextBlock Text="{Binding Label}" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
                                 <Grid Grid.Column="1" Height="6" VerticalAlignment="Center">
                                     <Border CornerRadius="3" Background="#24FFFFFF"/>
-                                    <Border CornerRadius="3" RenderTransformOrigin="0,0.5" Background="{DynamicResource SpeakingBrush}">
+                                    <Border x:Name="Bar" CornerRadius="3" RenderTransformOrigin="0,0.5" Background="{DynamicResource SpeakingBrush}">
                                         <Border.RenderTransform>
                                             <ScaleTransform ScaleX="{Binding Value}"/>
                                         </Border.RenderTransform>
                                     </Border>
                                 </Grid>
-                                <TextBlock Grid.Column="2" Text="{Binding Text}" FontSize="12.5" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Right"
+                                <TextBlock x:Name="Amount" Grid.Column="2" Text="{Binding Text}" FontSize="12.5" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Right"
                                            VerticalAlignment="Center" Typography.NumeralAlignment="Tabular"/>
                             </Grid>
+                            <!-- Dolmak üzere olan disk, çok yüklü işlemci ya da sıcak ekran kartı uyarı renginde. -->
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsHigh}" Value="True">
+                                    <Setter TargetName="Bar" Property="Background" Value="{DynamicResource WarningBrush}"/>
+                                    <Setter TargetName="Amount" Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

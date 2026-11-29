@@ -4,7 +4,11 @@ using Friday.Core;
 namespace Friday.Infrastructure;
 
 /// <summary>Kartta bir gösterge: etiket, 0–1 arası doluluk ve yanında yazı ("İşlemci", 0,13, "%13").</summary>
-public sealed record CardGauge(string Label, double Value, string Text);
+public sealed record CardGauge(string Label, double Value, string Text)
+{
+    /// <summary>%85 ve üstü (dolu disk, yüksek işlemci, 85 derece ve üstü): kartta uyarı renginde gösterilir.</summary>
+    public bool IsHigh => Value >= 0.85;
+}
 
 /// <summary>Kartta bir satır: solda etiket, sağda değer.</summary>
 public sealed record CardRow(string Label, string Value);
