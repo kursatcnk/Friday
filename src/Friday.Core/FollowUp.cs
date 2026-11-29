@@ -57,6 +57,16 @@ public static partial class FollowUp
         };
     }
 
+    /// <summary>"Kitap okuma alışkanlığı ekle" → "bugün yaptım": az önce konuşulan alışkanlık bugün için işaretlenir.</summary>
+    public static QuickCommand? DoneJustNow(string text, QuickCommand last) =>
+        last.Tool == "aliskanlik" && last.Arguments.GetValueOrDefault("ad") is { Length: > 1 } habit
+        && DoneNow().IsMatch(text.Trim().TrimEnd('.', '!').ToLower(Turkish))
+            ? Make("aliskanlik", ("islem", "yaptim"), ("ad", habit))
+            : null;
+
+    [GeneratedRegex(@"^(?:bugün(?:kü)? )?(?:yaptım|yaptım bile|tamamladım|bitirdim|hallettim|onu (?:yaptım|bitirdim))(?: bugün)?$|^(?:bugün için )?(?:işaretle|yapıldı olarak işaretle)$")]
+    private static partial Regex DoneNow();
+
     /// <summary>"Onu sil", "bunu kaldır": neyin silineceği yalnızca bağlamdan anlaşılır.</summary>
     public static bool IsPronounDelete(string text) => DeletePronoun().IsMatch(text.Trim().TrimEnd('.', '!').ToLower(Turkish));
 

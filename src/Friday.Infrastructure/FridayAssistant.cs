@@ -1201,9 +1201,9 @@ public sealed class FridayAssistant : IDisposable
         // "Son notumu oku" → "onu sil": zamir son konuşulan nota, hatırlatmaya, işe, harcamaya ya da liste öğesine gider.
         if (command is null or { Tentative: true } or { Tool: "belirsiz_sil" } && compound is null && !answering && !checklist && correction.Length == 0
             && _lastQuick is { } spokenOf && DateTime.Now - spokenOf.At < FollowUp.Window
-            && FollowUp.PronounDelete(text, spokenOf.Command) is { } removal)
+            && (FollowUp.PronounDelete(text, spokenOf.Command) ?? FollowUp.DoneJustNow(text, spokenOf.Command)) is { } removal)
         {
-            FridayLog.Info($"Zamirli silme: \"{text}\" → {removal.Tool}");
+            FridayLog.Info($"Bağlamlı komut: \"{text}\" → {removal.Tool}");
             command = removal;
         }
 

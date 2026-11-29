@@ -440,4 +440,20 @@ public class EverydayFixesTests
 
     [Fact]
     public void ABarePronounDeleteAsksWhat() => Assert.Equal("belirsiz_sil", QuickIntents.Match("onu sil")?.Tool);
+
+    [Fact]
+    public void MarksTheHabitJustAdded()
+    {
+        var done = FollowUp.DoneJustNow("bugün yaptım", QuickIntents.Match("kitap okuma alışkanlığı ekle")!);
+        Assert.Equal(("aliskanlik", "yaptim", "kitap okuma"), (done?.Tool, done?.Arguments["islem"], done?.Arguments["ad"]));
+        Assert.Null(FollowUp.DoneJustNow("bugün yaptım", QuickIntents.Match("dolar kaç lira")!));
+    }
+
+    [Theory]
+    [InlineData("hayır onu değil")]
+    [InlineData("yanlış oldu")]
+    public void NotThatOneUndoesTheLastChange(string sentence) => Assert.Equal("geri_al", QuickIntents.Match(sentence)?.Tool);
+
+    [Fact]
+    public void FocusForAFewMinutes() => Assert.Equal("25", QuickIntents.Match("25 dakika odaklan")?.Arguments["dakika"]);
 }

@@ -24,7 +24,7 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:ben )?genelde (?:saat )?(?:kaçta|ne zaman) (?:başlıyorum|bırakıyorum|bilgisayar başındayım|bilgisayarı bırakıyorum|çalışmayı bırakıyorum|günü bitiriyorum|yatıyorum)$|^günüm genelde (?:ne zaman|kaçta) (?:bitiyor|başlıyor)$|^(?:günlük ritmim|aktif saatlerim|bilgisayar başında olduğum saatler|çalışma saatlerim) (?:ne|neler|nasıl|ne öğrendin)$|^hangi saatlerde bilgisayar başındayım$")]
     private static partial Regex DayShapeQuestion();
 
-    [GeneratedRegex(@"^(?:(?:onu|bunu|şunu) (?:iptal et|geri al)|iptal et|vazgeçtim|boş ver(?: onu)?|boşver(?: onu)?|onu istemiyorum)$")]
+    [GeneratedRegex(@"^(?:(?:onu|bunu|şunu) (?:iptal et|geri al)|iptal et|vazgeçtim|boş ver(?: onu)?|boşver(?: onu)?|onu istemiyorum|(?:hayır )?(?:onu|o) değil|yanlış (?:oldu|iş|olan)|yanlışını (?:yaptın|kapattın|sildin))$")]
     private static partial Regex JustNowCancel();
 
     [GeneratedRegex(@"^(?:hayır|yok|pardon|yanlış(?: oldu)?|düzeltiyorum)[,]? (?:saat )?(?<when>(?:(?:yarın|bugün|akşam|sabah|öğlen|gece) )?(?:\d{1,2}(?::\d{2})?|bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|on bir|on iki)(?:\.\d{2})?['’]?(?:da|de|ta|te|ya|ye|a|e))(?: olsun| olacak| olmalı| kur)?$")]
