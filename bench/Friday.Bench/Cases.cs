@@ -250,6 +250,8 @@ internal static class Cases
             new("zeka", ["bu hafta 3 gün spora gittim, her seferinde 45 dakika koştum, toplam kaç saat koşmuşum"], "(?i)2 saat 15|135", ForbidTools: "aliskanlik"),
             new("zeka", ["ben hep yanlış söylüyorum, dişçi yarın değil perşembe"], "(?i)perşembe", Tools: "hatirlatici"),
             new("uzunmesaj", [LongReport + "\n\nBu rapora göre 2030 ara hedefi kaç gigavat?"], @"\b75\b", Forbid: "###|\\*\\*"),
+            new("uzunmesaj", ["şunu özetle: Şirketimiz önümüzdeki ay uzaktan çalışma politikasını güncelliyor. Yeni düzende çalışanlar haftada iki gün ofise gelecek, salı ve perşembe günleri ofis günü olarak belirlendi. Uzaktan çalışma günlerinde 10:00 ile 16:00 arasında ulaşılabilir olmak zorunlu. Politika 1 Ocak'ta yürürlüğe girecek.", "bunu not al"],
+                "", Tools: "not", Forbid: "(?i)^.{0,40}bunu"),
             new("uzunmesaj", ["Annem yarın öğlen 12'de geliyor, ondan önce evi toplamam lazım, 11'de hatırlat. Bir de market listesine çay ve şeker ekle."], "11:00", Tools: "hatirlatici"),
             new("saat", ["Salı günü 10.25'e okul yaz, Çarşamba 10.22'ye deneme yaz, Cumartesi'ye deneme yaz."], "(?i)3 şey ekledim"),
             new("saat", ["yarın 3'te süt almaya gitmeyi hatırlat"], "15:00'te süt almaya gitmeyi"),

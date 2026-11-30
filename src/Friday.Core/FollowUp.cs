@@ -90,6 +90,14 @@ public static partial class FollowUp
     [GeneratedRegex(@"^(?:bugün(?:kü)? )?(?:yaptım|yaptım bile|tamamladım|bitirdim|hallettim|onu (?:yaptım|bitirdim))(?: bugün)?$|^(?:bugün için )?(?:işaretle|yapıldı olarak işaretle)$")]
     private static partial Regex DoneNow();
 
+    /// <summary>
+    /// "Şunu özetle: …" → "bunu not al": not edilecek olan az önceki cevaptır. Ölçümde not "bunu" metniyle kaydedildi.
+    /// </summary>
+    public static bool IsPronounNote(string text) => PronounNote().IsMatch(text.Trim().TrimEnd('.', '!').ToLower(Turkish));
+
+    [GeneratedRegex(@"^(?:bunu|şunu|onu|bunları|söylediğini|bu özeti|özeti)(?: da)? (?:not al|not et|notlarıma (?:ekle|kaydet|yaz)|not olarak kaydet|kaydet|bir kenara yaz)(?:ır mısın|sana)?$")]
+    private static partial Regex PronounNote();
+
     /// <summary>"Onu sil", "bunu kaldır": neyin silineceği yalnızca bağlamdan anlaşılır.</summary>
     public static bool IsPronounDelete(string text) => DeletePronoun().IsMatch(text.Trim().TrimEnd('.', '!').ToLower(Turkish));
 

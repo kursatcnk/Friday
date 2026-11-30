@@ -445,3 +445,14 @@ public class NotThenButThisTests
     [Fact]
     public void PlainNegationIsNot() => Assert.NotEqual("hatirlatici", QuickIntents.Match("bu kitap güzel değil")?.Tool);
 }
+
+/// <summary>"Bunu not al" az önceki cevabı not eder.</summary>
+public class PronounNoteTests
+{
+    [Theory]
+    [InlineData("bunu not al", true)]
+    [InlineData("şunu notlarıma ekle", true)]
+    [InlineData("bunu kaydet", true)]
+    [InlineData("süt almayı not al", false)]
+    public void Recognises(string text, bool expected) => Assert.Equal(expected, FollowUp.IsPronounNote(text));
+}

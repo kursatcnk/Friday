@@ -1305,6 +1305,14 @@ public sealed class FridayAssistant : IDisposable
             command = removal;
         }
 
+        // "Şunu özetle: …" → "bunu not al": not, az önceki cevabın kendisidir ("bunu" diye bir not kaydediliyordu).
+        if (compound is null && !answering && !checklist && correction.Length == 0 && FollowUp.IsPronounNote(text)
+            && _lastTurn is { Reply.Length: > 10 } said && DateTime.Now - said.At < FollowUp.Window)
+        {
+            FridayLog.Info("Zamirli not az önceki cevaba bağlandı");
+            command = new QuickCommand("not", new Dictionary<string, string> { ["islem"] = "ekle", ["metin"] = said.Reply.Trim() });
+        }
+
         // "Yarın 10'da toplantı var" → "bir saat önce hatırlat": öncelik süresi bir önceki cümledeki etkinliğe göredir. Ölçümde
         // şimdiden bir saat sonraya "önce" notlu bir zamanlayıcı kuruluyordu.
         if (command is null or { Tentative: true } && compound is null && !answering && !checklist && correction.Length == 0
