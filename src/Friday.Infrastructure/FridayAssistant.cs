@@ -120,18 +120,37 @@ public sealed class FridayAssistant : IDisposable
 
     private DateTime _quietUntil;
 
+    /// <summary>Zamanlanmış rahatsız etmenin başlangıcı ("bu akşam 9'dan sonra"); hemen başlayanlarda MinValue.</summary>
+    private DateTime _quietFrom = DateTime.MinValue;
+
     /// <summary>Rahatsız etme modu açıksa bitiş zamanı.</summary>
-    public DateTime? QuietUntil => _quietUntil > DateTime.Now ? _quietUntil : null;
+    public DateTime? QuietUntil => Muted ? _quietUntil : null;
 
     /// <summary>Rahatsız etme modu açıldı ya da kapandı.</summary>
     public event EventHandler? QuietChanged;
 
     /// <summary>Kendiliğinden konuşmalar (ritim, alışkanlık, odak bekçisi, sabah selamı) susar; hatırlatmalar susmaz.</summary>
-    private bool Muted => _quietUntil > DateTime.Now;
+    private bool Muted => _quietUntil > DateTime.Now && DateTime.Now >= _quietFrom;
+
+    /// <summary>
+    /// Rahatsız etmeyi ileri bir zamana kurar: "bu akşam 9'dan sonra bildirim gelmesin". Ölçümde model bunun yerine
+    /// "bildirim gelmesin" diye bir hatırlatma kuruyordu.
+    /// </summary>
+    public string SetQuietFrom(DateTime from, DateTime until)
+    {
+        (_quietFrom, _quietUntil) = (from, until);
+        _meetingQuiet = false;
+        QuietChanged?.Invoke(this, EventArgs.Empty);
+        FridayLog.Info($"Rahatsız etme zamanlandı: {from:dd.MM HH:mm} - {until:dd.MM HH:mm}");
+        var now = DateTime.Now;
+        return $"Tamam, {TurkishTime.Describe(from, now)} ile {TurkishTime.Describe(until, now)} arasında kendiliğinden konuşmayacağım. "
+               + "Windows bildirimlerini kapatamıyorum; kurduğun hatırlatmalar da yine gelir.";
+    }
 
     /// <summary>Rahatsız etmeyi açar (süreyle) ya da kapatır (null).</summary>
     public string SetQuiet(TimeSpan? duration)
     {
+        _quietFrom = DateTime.MinValue;
         _quietUntil = duration is { } span ? DateTime.Now + span : DateTime.MinValue;
         _meetingQuiet = false;
         QuietChanged?.Invoke(this, EventArgs.Empty);
@@ -297,6 +316,7 @@ public sealed class FridayAssistant : IDisposable
             }
         };
         _tools.QuietControl = SetQuiet;
+        _tools.QuietSchedule = SetQuietFrom;
         _tools.VoiceCheckReport = () => VoiceCheck.Report(_microphone.LastDeviceName, _microphone.LastPeak, MicrophoneRecorder.DeviceNames().Count,
             _settings.WakeWord.Length > 0, _settings.Hotkey);
         _tools.Announcements = Announced;
@@ -1580,6 +1600,7 @@ public sealed class FridayAssistant : IDisposable
 
         var reply = new StringBuilder();
         var retried = false;
+        var resampled = false;
         var filled = false;
         // Düşünme adımı yalnızca hangi aracın çağrılacağına karar verirken gerekir. Selamlaşma ve sohbette, ya da araç
         // sonucu geldikten sonra cevabı cümleye dökerken kapalıdır: bu ikisi cevap başına 0,5–2 sn kazandırıyor.
@@ -1674,7 +1695,9 @@ public sealed class FridayAssistant : IDisposable
                 .Append(_memory.Summary ?? "");
             var think = thinkOnRetry
                         || (round == 0 && !smallTalk && documents is null && pasted is not { TextOnly: true }
-                            && (multiStep || _settings.OllamaModel != FridaySettings.SmartTextModel || AgentPlan.NeedsThinking(asked, answered)))
+                            // "Yarın dişçim var mı" → "saat kaçtaydı": cevap son mesajdadır, onu tekrarlamak için düşünmek
+                            // gerekmez (ölçümde 6,5 sn ekliyordu).
+                            && (multiStep || _settings.OllamaModel != FridaySettings.SmartTextModel || (!backReference && AgentPlan.NeedsThinking(asked, answered))))
                         // Yapıştırılan metinden bir değer hesaplatılıyorsa ("bir ay önceden çıkarsam ne kadar öderim") düşünülür:
                         // düşünmeden model "iki aylık kira tutarında tazminat"ı ara sıra bir aylık sanıyordu.
                         // Karşılaştırma ("hangisini seçmeliyim") düşünmeden de doğruydu ve 1,6 sn yerine 9 sn sürüyordu; yalnızca miktar.
@@ -1717,6 +1740,7 @@ public sealed class FridayAssistant : IDisposable
             var warm = DateTime.Now - _brainUsedAt < WarmWindow;
             _brainUsedAt = DateTime.Now;
             using var silence = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            var silent = false;
             if (!think && warm)
             {
                 silence.CancelAfter(SilenceLimit);
@@ -1737,6 +1761,7 @@ public sealed class FridayAssistant : IDisposable
                     catch (OperationCanceledException) when (silence.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
                     {
                         FridayLog.Info($"Model {SilenceLimit.TotalSeconds:0} sn hiçbir şey söylemedi (gizli düşünme); akış kesildi");
+                        silent = true;
                         break;
                     }
 
@@ -1929,6 +1954,16 @@ public sealed class FridayAssistant : IDisposable
             // Model ara sıra yalnızca "düşünüp" ne metin ne araç çağrısı üretiyor; bir kez daha denenir.
             if (content.Length == 0 && calls.Count == 0)
             {
+                // Bekçinin kestiği sessiz tur önce bir kez daha düşünmeden denenir: gizli düşünme rastgeledir, yeni bir
+                // örnekleme çoğu kez hemen cevap verir; düşünme açık yineleme ise 5-8 sn sürüyordu.
+                if (silent && !resampled)
+                {
+                    _turnNotes.Add("sessiz kaldı, yeniden örneklendi");
+                    resampled = true;
+                    round--;
+                    continue;
+                }
+
                 if (!retried)
                 {
                     FridayLog.Info(think ? "Model boş döndü; tur bir kez daha deneniyor" : "Model boş döndü (gizli düşünme); tur düşünme açık yineleniyor");
@@ -2299,6 +2334,7 @@ public sealed class FridayAssistant : IDisposable
         _meetingStart = DateTime.Now;
         if (!Muted)
         {
+            _quietFrom = DateTime.MinValue;
             _quietUntil = DateTime.Now.AddHours(8);
             _meetingQuiet = true;
             QuietChanged?.Invoke(this, EventArgs.Empty);

@@ -110,7 +110,7 @@ public sealed partial class AssistantTools
                 "pencere" => WindowCommand(Arg("islem")),
                 "masa_duzeni" => await WorkspaceCommandAsync(Arg("islem"), Arg("ad"), cancellationToken).ConfigureAwait(false),
                 "ekran_suresi" => ScreenTimeCommand(Arg("gun"), Arg("uygulama")),
-                "rahatsiz_etme" => new QuickReply(QuietCommand(Arg("islem"), Arg("dakika"))),
+                "rahatsiz_etme" => new QuickReply(QuietCommand(Arg("islem"), Arg("dakika"), Arg("baslangic"))),
                 "kosullu_hatirlatici" => new QuickReply(TriggeredReminder(Arg("kosul"), Arg("metin"))),
                 "liste" => new QuickReply(ListCommand(Arg("islem"), Arg("ad"), Arg("oge"))),
                 "haftalik_ozet" => new QuickReply(WeeklyReview()),

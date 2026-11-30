@@ -124,7 +124,8 @@ public static partial class ToolRetarget
     [GeneratedRegex(@"\b(?:sabah|öğleden sonra|öğlen|öğle|akşamüstü|akşam|gece)")]
     private static partial Regex PartWord();
 
-    [GeneratedRegex(@"\b\d{1,2}(?:[:.]\d{2})?(?:['’]?(?:de|da|te|ta))?\b")]
+    // "11 aralık 20:00" içindeki 11 bir gündür, saat değil; 12 ve sonrası zaten gün bölümü gerektirmez.
+    [GeneratedRegex(@"\b(?:0?\d|1[01])(?:[:.]\d{2})?(?:['’]?(?:de|da|te|ta))?\b(?! ?(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık))(?![:.]?\d)")]
     private static partial Regex HourOnly();
 
     [GeneratedRegex(@"uyandır|uyanmam|kaldır beni|beni kaldır|kalkmam|kalkacağım")]

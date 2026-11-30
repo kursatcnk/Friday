@@ -59,12 +59,30 @@ public sealed partial class AssistantTools
     /// <summary>Ses döngüsünün durumu ("beni duyuyor musun"); mikrofonu bilen asistan verir.</summary>
     public Func<string>? VoiceCheckReport { get; set; }
 
-    private string QuietCommand(string action, string minutes) =>
-        QuietControl is not { } control
+    /// <summary>Rahatsız etmeyi ileri bir zamana kuran asistan işlevi (başlangıç, bitiş).</summary>
+    public Func<DateTime, DateTime, string>? QuietSchedule { get; set; }
+
+    private string QuietCommand(string action, string minutes, string start = "")
+    {
+        var off = Simplify(action) is "kapat" or "bitir" or "iptal";
+        var length = int.TryParse(minutes, out var value) && value > 0 ? TimeSpan.FromMinutes(Math.Min(value, 24 * 60)) : (TimeSpan?)null;
+        var now = DateTime.Now;
+        // "Bu akşam 9'dan sonra": başlangıç ileri bir zamansa sessizlik o zaman başlar; süre söylenmediyse sabah 08:00'e kadar.
+        if (!off && QuietSchedule is { } schedule && start.Trim().Length > 0
+            && TurkishTime.Parse(Ablative().Replace(start, "$1"), now) is { } from && from > now.AddMinutes(1))
+        {
+            var morning = from.Date.AddHours(from.Hour < 8 ? 8 : 32);
+            return schedule(from, length is { } span ? from + span : morning);
+        }
+
+        return QuietControl is not { } control
             ? "Rahatsız etme modu şu an kullanılamıyor."
-            : control(Simplify(action) is "kapat" or "bitir" or "iptal"
-                ? null
-                : TimeSpan.FromMinutes(int.TryParse(minutes, out var value) && value > 0 ? Math.Min(value, 24 * 60) : 60));
+            : control(off ? null : length ?? TimeSpan.FromMinutes(60));
+    }
+
+    /// <summary>"9'dan sonra", "21:00'den itibaren" → "9", "21:00": ayrılma eki saat ayrıştırıcısına girmez.</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"(\d)['’]?(?:dan|den|tan|ten)(?: sonra| itibaren)?\b")]
+    private static partial System.Text.RegularExpressions.Regex Ablative();
 
     /// <summary>Olay geldi (bilgisayara dönüş ya da bir uygulamanın öne gelmesi): bağlı hatırlatmalar söylenir.</summary>
     public void FireTriggers(string trigger, string? app = null)

@@ -138,10 +138,22 @@ public static partial class QuickIntents
         var arguments = new Dictionary<string, string>(command.Arguments);
         foreach (var key in TextArguments)
         {
-            if (arguments.TryGetValue(key, out var value) && value.Length >= 2
-                && Turkish.CompareInfo.IndexOf(original, value, CompareOptions.IgnoreCase) is var at and >= 0)
+            if (!arguments.TryGetValue(key, out var value) || value.Length < 2)
+            {
+                continue;
+            }
+
+            if (Turkish.CompareInfo.IndexOf(original, value, CompareOptions.IgnoreCase) is var at and >= 0)
             {
                 arguments[key] = original.Substring(at, value.Length);
+            }
+            else
+            {
+                // Metin cümleden dönüştürülerek çıkarıldıysa ("…gününün 5 Ağustos olduğunu" → "…günü 5 Ağustos") her sözcüğün
+                // cümledeki yazılışı alınır: "mert'in" değil "Mert'in".
+                var words = original.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(word => word.Trim(',', '.', '!', '?', ':', ';')).ToList();
+                arguments[key] = string.Join(' ', value.Split(' ').Select(word =>
+                    words.FirstOrDefault(said => Turkish.CompareInfo.Compare(said, word, CompareOptions.IgnoreCase) == 0) ?? word));
             }
         }
 

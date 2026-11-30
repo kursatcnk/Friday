@@ -344,3 +344,50 @@ public class VolumePhrasingTests
     [InlineData("ses az geldi, aç şunu", "ses_ac")]
     public void Volume(string sentence, string command) => Assert.Equal(command, QuickIntents.Match(sentence)?.Arguments.GetValueOrDefault("komut"));
 }
+
+/// <summary>Kimin hangi özelliği olduğu belli bilgiler hızlı yoldan hafızaya yazılır.</summary>
+public class KeepFactTests
+{
+    [Theory]
+    [InlineData("annemin doğum günü 12 mart, aklında olsun", "annemin doğum günü 12 mart")]
+    [InlineData("Mert'in doğum gününün 5 Ağustos olduğunu unutma", "Mert'in doğum günü 5 Ağustos")]
+    [InlineData("Ela'nın yeni öğretmeninin adı Selin Hanım, bunu aklında tut", "Ela'nın yeni öğretmeninin adı Selin Hanım")]
+    public void Keeps(string sentence, string fact)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("hatirla", command?.Tool);
+        Assert.Equal(fact, command!.Arguments["bilgi"], ignoreCase: true);
+    }
+
+    [Theory]
+    [InlineData("yarın annemi aramayı unutma")]
+    [InlineData("yarın toplantı var, aklında olsun")]
+    public void TasksAreNotFacts(string sentence) => Assert.NotEqual("hatirla", QuickIntents.Match(sentence)?.Tool);
+}
+
+/// <summary>"Bu akşam 9'dan sonra bildirim gelmesin": ileri bir saatten başlayan rahatsız etme.</summary>
+public class ScheduledQuietTests
+{
+    [Theory]
+    [InlineData("bu akşam 9'dan sonra bildirim gelmesin", "bu akşam 9")]
+    [InlineData("gece 11'den sonra beni rahatsız etme", "gece 11")]
+    public void QuickPathTakesTheStart(string sentence, string start)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("rahatsiz_etme", command?.Tool);
+        Assert.Equal(start, command!.Arguments["baslangic"]);
+    }
+
+    [Fact]
+    public void ClaimingToMuteIsHeld() => Assert.True(AgentPlan.ClaimsAction("Sessize alma özelliğini aktif ediyorum."));
+}
+
+/// <summary>Zamanlanmış sessizliğin başlangıç sözleri saate çevrilebilmeli.</summary>
+public class QuietStartParseTests
+{
+    [Theory]
+    [InlineData("bu akşam 9", 21)]
+    [InlineData("gece 11", 23)]
+    public void ParsesTheStart(string start, int hour) =>
+        Assert.Equal(hour, TurkishTime.Parse(start, new DateTime(2026, 11, 30, 10, 0, 0))?.Hour);
+}

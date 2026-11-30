@@ -232,7 +232,7 @@ internal static class Cases
             new("zeka", ["ilaç saatlerimi kur: sabah 9, öğlen 1, akşam 9"], "13:00|öğlen 1", Tools: "hatirlatici"),
             new("zeka", ["yarın 3'te süt almayı hatırlat", "onu 1 saat ileri al"], "16:00", Tools: "hatirlatici"),
             new("zeka", ["yarın 3'te süt almayı hatırlat", "yarın 3'teki hatırlatmayı iptal et"], "(?i)sildim"),
-            new("zeka", ["bu akşam 9'dan sonra bildirim gelmesin"], "", ForbidTools: "zamanlayici|hatirlatici"),
+            new("zeka", ["bu akşam 9'dan sonra bildirim gelmesin"], "", Tools: "rahatsiz_etme", ForbidTools: "zamanlayici|hatirlatici"),
             new("zeka", ["bugün markete 150, kahveye 60 lira harcadım"], "(?=.*150)(?=.*60)", Tools: "harcama"),
             new("zeka", ["kahveye 80 lira harcadım", "yanlış, 60'tı"], "(?i)düzelttim|60", Tools: "harcama"),
             new("zeka", ["yarın 10'da toplantı var", "bir saat önce hatırlat"], "09:00", Tools: "hatirlatici", ForbidTools: "zamanlayici"),

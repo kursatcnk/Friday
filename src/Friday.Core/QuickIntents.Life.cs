@@ -56,6 +56,11 @@ public static partial class QuickIntents
 
     private static QuickCommand? Life(string sentence)
     {
+        if (FactToKeep(sentence) is { } fact)
+        {
+            return Command("hatirla", ("bilgi", fact));
+        }
+
         if (AmountCorrection().Match(sentence) is { Success: true } amountFix)
         {
             return Command("harcama", ("islem", "duzelt"), ("tutar", amountFix.Groups["a"].Value.Replace(',', '.')));
@@ -185,6 +190,43 @@ public static partial class QuickIntents
 
     [GeneratedRegex(@"^(?:aylık )?bütçe(?:m|mi|yi)? (?<a>[\d.,]+(?: bin)?|[\p{L}]+(?: [\p{L}]+){0,3}?) (?:lira|tl)(?:['’]?(?:ye|ya|e|a))?(?: olsun| yap| ayarla| olarak ayarla| çek)?$")]
     private static partial Regex BudgetSet();
+
+    /// <summary>
+    /// "Annemin doğum günü 12 mart, aklında olsun", "Mert'in doğum gününün 5 Ağustos olduğunu unutma": kimin hangi tek
+    /// değerli özelliği olduğu belli bir bilgi (bkz. FactKey) doğrudan hafızaya yazılır. Dil modeli bu cümlelerde tutarlı
+    /// biçimde gizlice düşünüp 12-20 sn sürüyordu. "Annemi aramayı unutma" gibi iş bildiren cümleler hatırlatmada kalır.
+    /// </summary>
+    private static string? FactToKeep(string sentence)
+    {
+        if (KeepFact().Match(sentence) is not { Success: true } keep)
+        {
+            return null;
+        }
+
+        var fact = keep.Groups["x"].Value.Trim().TrimEnd(',');
+        var clause = fact.EndsWith(" olduğunu", StringComparison.Ordinal);
+        if (clause)
+        {
+            // "Mert'in doğum gününün 5 Ağustos olduğunu" → "Mert'in doğum günü 5 Ağustos".
+            // İyelik eki kalır, tamlayan eki düşer: "gün-ün-ün" → "gün-ü", "numara-sı-nın" → "numara-sı".
+            fact = DoubleGenitive().Replace(fact[..^" olduğunu".Length],
+                match => match.Groups[1].Value + match.Groups[2].Value[..(match.Groups[2].Value[0] == 's' ? 2 : 1)]);
+        }
+
+        var forgetOnly = keep.Groups["v"].Value == "unutma";
+        return FactKey.Of(fact) is null || (forgetOnly && !clause && TaskEnding().IsMatch(fact)) || fact.Split(' ').Length < 3
+            ? null
+            : fact;
+    }
+
+    [GeneratedRegex(@"^(?<x>.+?),? (?:bunu |şunu )?(?<v>aklında tut|aklında olsun|aklının bir köşesinde dursun|hafızana (?:al|kaydet|yaz|ekle)|bilgin olsun|unutma)$")]
+    private static partial Regex KeepFact();
+
+    [GeneratedRegex(@"(\p{L}+?)(sının|sinin|sunun|sünün|ının|inin|unun|ünün)(?= )")]
+    private static partial Regex DoubleGenitive();
+
+    [GeneratedRegex(@"(?:mayı|meyi|mamı|memi|manı|meni)$")]
+    private static partial Regex TaskEnding();
 
     /// <summary>"Yanlış, 60 liraydı", "hayır 60 lira": az önce kaydedilen harcamanın tutarı.</summary>
     [GeneratedRegex(@"^(?:hayır|yok|yanlış|pardon|düzeltiyorum)[,]? (?:o )?(?<a>\d+(?:[.,]\d+)?) (?:lira|tl)(?:ydı|ydi|dı|di| olacak| olmalı)?$")]

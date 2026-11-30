@@ -15,6 +15,13 @@ public static partial class QuickIntents
             return Command("rahatsiz_etme", ("islem", "kapat"));
         }
 
+        // "Bu akşam 9'dan sonra bildirim gelmesin", "gece 11'den itibaren beni rahatsız etme": ileri bir saatten sabaha kadar.
+        // Dil modeli ya araç çağırmadan "kapatıyorum" diyor ya da sessizliği hemen 60 dakikalığına açıyordu.
+        if (QuietFromRequest().Match(sentence) is { Success: true } scheduled)
+        {
+            return Command("rahatsiz_etme", ("islem", "ac"), ("baslangic", scheduled.Groups["t"].Value.Trim()));
+        }
+
         if (QuietOnRequest().Match(sentence) is not { Success: true } match)
         {
             return null;
@@ -43,4 +50,7 @@ public static partial class QuickIntents
 
     [GeneratedRegex(@"^(?:rahatsız etme(?:yi| modunu) (?:kapat|bitir|iptal et)|sessiz mod(?:u kapat|dan çık)|artık rahatsız edebilirsin)$")]
     private static partial Regex QuietOffRequest();
+
+    [GeneratedRegex(@"^(?<t>(?:bu |yarın )?(?:akşam |gece |sabah |öğlen )?(?:saat )?\d{1,2}(?:[:.]\d{2})?)['’]?(?:dan|den|tan|ten) (?:sonra|itibaren) (?:hiç )?(?:bildirim(?:ler)? gelmesin|bildirimler(?:in)? (?:beni )?(?:rahatsız etmesin|bölmesin)|(?:beni )?rahatsız etme|sessiz ol|sessiz moda geç|konuşma)$")]
+    private static partial Regex QuietFromRequest();
 }
