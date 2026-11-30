@@ -98,7 +98,10 @@ public static partial class CompoundCommand
                 if (part is null && verb is not null && from == to && to < atoms.Count - 1 && spoken.Split(' ').Length <= 3
                     && !FiniteVerb().IsMatch(spoken) && !verb.StartsWith("hatırlat", StringComparison.Ordinal))
                 {
-                    var completed = spoken + " " + verb;
+                    // "Markete 150, kahveye 60 lira harcadım": tutarın birimi de paylaşılır ("markete 150 lira harcadım").
+                    var completed = char.IsDigit(spoken[^1]) && Unit().Match(atoms[^1].Alone.ToLower(Turkish)) is { Success: true } unit
+                        ? $"{spoken} {unit.Groups[1].Value} {verb}"
+                        : spoken + " " + verb;
                     part = Accept(completed, match(completed), whole is null);
                 }
 
@@ -158,14 +161,14 @@ public static partial class CompoundCommand
             }
         }
 
-        if (best is not null && bestScore.Unknown > 0 && whole is { Tentative: false } && !Swallowed(whole) && !FreeText.Contains(whole.Tool))
+        if (best is not null && bestScore.Unknown > 0 && whole is { Tentative: false } && !Swallowed(whole) && !SwallowedAmount(whole) && !FreeText.Contains(whole.Tool))
         {
             // Bütün cümle zaten tek bir komut olarak tanındıysa ("dolar kaç ve neden yükseliyor" değil) yarım bölünüş seçilmez.
             return null;
         }
 
         // "Dolar ve euro kaç" tek komut olarak zaten ikisini de veriyor: parçaların hepsi aynı araçsa bütün kalır.
-        return best is not null && whole is { Tentative: false } && !Swallowed(whole) && best.All(part => part.Command.Tool == whole.Tool) ? null : best;
+        return best is not null && whole is { Tentative: false } && !Swallowed(whole) && !SwallowedAmount(whole) && best.All(part => part.Command.Tool == whole.Tool) ? null : best;
     }
 
     /// <summary>
@@ -260,6 +263,8 @@ public static partial class CompoundCommand
         }
 
         atoms.Add(new Atom(flat[position..].Trim(), flat[position..].Trim(), ""));
+        // "…ekle, sonra da 1 saat sonra hatırlat": parçanın başındaki "da" bağlaçtır.
+        atoms = [.. atoms.Select(atom => atom with { Alone = LeadingParticle().Replace(atom.Alone, "") })];
         return atoms.Any(atom => atom.Alone.Length == 0) ? [] : atoms;
     }
 
@@ -295,6 +300,19 @@ public static partial class CompoundCommand
     [GeneratedRegex(@"(?<=[\p{L}'’)])[.!?]+\s+|\s*[,;]\s*(?:(?:ve|sonra|ardından|ayrıca|bir de)\s+)?|\s+(?:ve(?:\s+(?:sonra|ardından))?|sonra|ardından|ayrıca|bir de)\s+|(?<=\s|^)(?<v>\p{L}{2,}(?:ıp|ip|up|üp))\s+", RegexOptions.IgnoreCase)]
     private static partial Regex Boundary();
 
-    [GeneratedRegex(@"\b((?:dakika|saat|saniye|gün) (?:sonra|önce)) (?:da|de)\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\b((?:dakika|saat|saniye|gün) (?:sonra|önce)|sabah|akşam|öğlen|öğle|gece|bugün|yarın) (?:da|de)\b", RegexOptions.IgnoreCase)]
     private static partial Regex TimeParticle();
+
+    [GeneratedRegex(@"^(?:da|de)\s+", RegexOptions.IgnoreCase)]
+    private static partial Regex LeadingParticle();
+
+    [GeneratedRegex(@"\d\s*(lira|tl|₺)")]
+    private static partial Regex Unit();
+
+    /// <summary>
+    /// Tek harcamanın açıklaması başka bir tutarı yutmuş mu ("markete 150, kahveye 60 lira harcadım" → açıklama "markete
+    /// 150, kahveye")? O zaman parçalara bölünüş, hepsi aynı araç olsa da seçilir.
+    /// </summary>
+    private static bool SwallowedAmount(QuickCommand whole) =>
+        whole.Tool == "harcama" && (whole.Arguments.GetValueOrDefault("aciklama") ?? "").Any(char.IsDigit);
 }

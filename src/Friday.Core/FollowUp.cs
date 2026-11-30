@@ -93,6 +93,25 @@ public static partial class FollowUp
     /// <summary>"Onu sil", "bunu kaldır": neyin silineceği yalnızca bağlamdan anlaşılır.</summary>
     public static bool IsPronounDelete(string text) => DeletePronoun().IsMatch(text.Trim().TrimEnd('.', '!').ToLower(Turkish));
 
+    /// <summary>
+    /// "Kahveye 80 lira harcadım" → "yanlış, 60'tı": birimsiz düzeltme yalnızca son komut bir harcamaysa tutar düzeltmesidir
+    /// ("hayır 10'du" bir hatırlatmanın saati de olabilir). Ölçümde model eskisini silmeden 60 liralık yeni kayıt ekledi.
+    /// </summary>
+    public static QuickCommand? AmountFix(string text, QuickCommand last) =>
+        last is { Tool: "harcama" } && last.Arguments.GetValueOrDefault("islem") is "ekle" or "duzelt"
+        && BareAmountFix().Match(text.Trim().TrimEnd('.', '!').ToLower(Turkish)) is { Success: true } fix
+            ? Make("harcama", ("islem", "duzelt"), ("tutar", fix.Groups["a"].Value.Replace(',', '.')))
+            : null;
+
+    [GeneratedRegex(@"^(?:hayır|yok|yanlış|pardon|yanlış söyledim)[,]? (?:o )?(?<a>\d+(?:[.,]\d+)?)['’]?(?:tı|ti|tu|tü|dı|di|du|dü|ydı|ydi|ydu|ydü| olacak| olmalı)$")]
+    private static partial Regex BareAmountFix();
+
+    /// <summary>"Bir saat önce hatırlat", "yarım saat önceden haber ver": etkinliği söylenmemiş bir öncelik süresi.</summary>
+    public static bool IsLeadOnly(string text) => LeadOnly().IsMatch(text.Trim().TrimEnd('.', '!', '?').ToLower(Turkish));
+
+    [GeneratedRegex(@"^(?:bunu |onu |ondan |toplantıdan )?(?:bana )?(?:bir|yarım|iki|üç|on|on beş|yirmi|otuz|kırk beş|\d+)(?: buçuk)? (?:saat|dakika|gün) önce(?:den)? (?:bana )?(?:hatırlat|haber ver|uyar|söyle)(?:ır mısın|sana|ırsın)?$")]
+    private static partial Regex LeadOnly();
+
     private static QuickCommand Make(string tool, params (string Key, string Value)[] arguments) =>
         new(tool, arguments.Where(pair => pair.Value.Length > 0).ToDictionary(pair => pair.Key, pair => pair.Value));
 

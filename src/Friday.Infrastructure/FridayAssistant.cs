@@ -1264,10 +1264,20 @@ public sealed class FridayAssistant : IDisposable
         if (command is null or { Tentative: true } or { Tool: "belirsiz_sil" } && compound is null && !answering && !checklist && correction.Length == 0
             && _lastQuick is { } spokenOf && DateTime.Now - spokenOf.At < FollowUp.Window
             && (FollowUp.PronounDelete(text, spokenOf.Command) ?? FollowUp.DoneJustNow(text, spokenOf.Command)
-                ?? FollowUp.PronounMove(text, spokenOf.Command)) is { } removal)
+                ?? FollowUp.PronounMove(text, spokenOf.Command) ?? FollowUp.AmountFix(text, spokenOf.Command)) is { } removal)
         {
             FridayLog.Info($"Bağlamlı komut: \"{text}\" → {removal.Tool}");
             command = removal;
+        }
+
+        // "Yarın 10'da toplantı var" → "bir saat önce hatırlat": öncelik süresi bir önceki cümledeki etkinliğe göredir. Ölçümde
+        // şimdiden bir saat sonraya "önce" notlu bir zamanlayıcı kuruluyordu.
+        if (command is null or { Tentative: true } && compound is null && !answering && !checklist && correction.Length == 0
+            && FollowUp.IsLeadOnly(text) && _lastTurn is { } before && DateTime.Now - before.At < FollowUp.Window
+            && Quick($"{before.Text.Trim().TrimEnd('.', '!', '?')}, {text.Trim()}") is { Tool: "hatirlatici", Tentative: false } lead)
+        {
+            FridayLog.Info($"Öncelik süresi önceki cümleye bağlandı: \"{before.Text}\" + \"{text}\"");
+            command = lead;
         }
 
         // "Dolar kaç"tan sonra "peki euro?", "market listeme süt ekle"den sonra "yumurta da" (bkz. FollowUp).

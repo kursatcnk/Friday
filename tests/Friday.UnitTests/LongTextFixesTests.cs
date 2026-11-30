@@ -271,3 +271,65 @@ public class SeveralTimesTests
         Assert.Null(ToolRetarget.RepairTime(new ToolCall("hatirlatici", new Dictionary<string, string> { ["islem"] = "ekle", ["metin"] = "x", ["zaman"] = "her pazartesiden itibaren 07:00" }),
             "pazartesiden itibaren her gün 7'de uyandır")?.Arguments["zaman"]?.Contains("günden", StringComparison.Ordinal) is true ? "bad" : null);
 }
+
+/// <summary>Birden çok tutar, öncelik süresi ve "da" bağlacı.</summary>
+public class FifthBatchTests
+{
+    [Fact]
+    public void TwoExpensesInOneSentence()
+    {
+        var whole = QuickIntents.Match("bugün markete 150, kahveye 60 lira harcadım");
+        var parts = CompoundCommand.Split("bugün markete 150, kahveye 60 lira harcadım", whole, text => QuickIntents.Match(text));
+        Assert.NotNull(parts);
+        Assert.Equal(["150", "60"], parts.Select(part => part.Command.Arguments["tutar"]));
+    }
+
+    [Fact]
+    public void LeadTimeIsNotATimer() => Assert.NotEqual("zamanlayici", QuickIntents.Match("bir saat önce hatırlat")?.Tool);
+
+    [Fact]
+    public void LeadTimeJoinsTheEventBefore()
+    {
+        Assert.True(FollowUp.IsLeadOnly("bir saat önce hatırlat"));
+        var joined = QuickIntents.Match("yarın 10'da toplantı var, bir saat önce hatırlat");
+        Assert.Equal("hatirlatici", joined?.Tool);
+    }
+
+    [Fact]
+    public void CommandBeforeTheTimerIsSplit()
+    {
+        const string Sentence = "matematik ödevimi yapılacaklara ekle, sonra da 1 saat sonra hatırlat";
+        var parts = CompoundCommand.Split(Sentence, QuickIntents.Match(Sentence), text => QuickIntents.Match(text));
+        Assert.NotNull(parts);
+        Assert.Contains(parts, part => part.Command.Tool is "yapilacak" or "yapilacaklar");
+        Assert.Contains(parts, part => part.Command.Tool is "zamanlayici" or "hatirlatici");
+    }
+
+    [Fact]
+    public void EveningTooKeepsTheHour()
+    {
+        const string Sentence = "yarın sabah 8'de koşuya çıkacağım, akşam da 7'de yüzmeye, ikisini de hatırlat";
+        var parts = CompoundCommand.Split(Sentence, QuickIntents.Match(Sentence), text => QuickIntents.Match(text));
+        Assert.NotNull(parts);
+        Assert.Contains(parts, part => part.Command.Arguments.GetValueOrDefault("zaman") is { } when && when.Contains('7', StringComparison.Ordinal));
+        Assert.DoesNotContain(parts, part => (part.Command.Arguments.GetValueOrDefault("metin") ?? "").StartsWith("da ", StringComparison.Ordinal));
+    }
+}
+
+/// <summary>Birimsiz tutar düzeltmesi yalnızca harcamadan sonra.</summary>
+public class AmountFixTests
+{
+    [Fact]
+    public void FixesTheLastExpense()
+    {
+        var last = new QuickCommand("harcama", new Dictionary<string, string> { ["islem"] = "ekle", ["tutar"] = "80", ["aciklama"] = "kahveye" });
+        Assert.Equal("60", FollowUp.AmountFix("yanlış, 60'tı", last)?.Arguments["tutar"]);
+    }
+
+    [Fact]
+    public void NotAfterAReminder()
+    {
+        var last = new QuickCommand("hatirlatici", new Dictionary<string, string> { ["islem"] = "ekle", ["zaman"] = "yarın 9'da", ["metin"] = "x" });
+        Assert.Null(FollowUp.AmountFix("hayır, 10'du", last));
+    }
+}

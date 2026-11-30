@@ -13,7 +13,9 @@ public sealed partial class AssistantTools
     /// </summary>
     public async Task<string> AddToAgendaAsync(string text, CancellationToken cancellationToken)
     {
-        var said = text.Trim();
+        // "Ela'nın veli toplantısı perşembe 17:30'da, ajandama yaz": sondaki virgül kalınca saatli kayıt hatırlatma
+        // kalıbına uymuyor, tarihsiz bir iş olarak ekleniyordu.
+        var said = text.Trim().TrimEnd(',', ';', '.', ':', ' ');
         if (said.Length == 0)
         {
             return "";

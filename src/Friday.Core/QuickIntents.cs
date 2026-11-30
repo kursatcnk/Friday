@@ -76,6 +76,9 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?<x>.+?),? (?:hatırlat|hatırlatsana|hatırlatır mısın|hatırlatırsın|unutturma)[,]? (?<t>[^,.!?]+?)[.!?]?$", RegexOptions.IgnoreCase)]
     private static partial Regex TrailingTime();
 
+    [GeneratedRegex(@"\b(?:ekle|yaz|kaydet|sil|kapat|gönder|başlat|kur|listeye|yapılacaklara|notlarıma)\b")]
+    private static partial Regex CommandVerb();
+
     [GeneratedRegex(@"^ayın \d{1,2}")]
     private static partial Regex MonthDay();
 
@@ -510,7 +513,20 @@ public static partial class QuickIntents
         {
             var pre = match.Groups["pre"].Value.Trim();
             var after = match.Groups["after"].Value.Trim();
+            // "Matematik ödevimi yapılacaklara ekle, sonra da 1 saat sonra hatırlat": baştaki söz bir açıklama değil başka bir
+            // komuttur; bütün cümle zamanlayıcı sayılırsa ödev eklenmiyordu. Birleşik komut olarak bölünsün.
+            if (pre.Contains(',', StringComparison.Ordinal) && CommandVerb().IsMatch(pre))
+            {
+                return null;
+            }
+
             note = pre.Contains(',', StringComparison.Ordinal) ? after : (pre + " " + after).Trim();
+        }
+
+        // "Bir saat önce hatırlat": bir etkinliğe göre öncelik süresidir, şimdiden bir saat sonrası değil.
+        if (note.StartsWith("önce", StringComparison.Ordinal))
+        {
+            return null;
         }
 
         return Command("zamanlayici",
