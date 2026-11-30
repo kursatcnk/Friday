@@ -1270,8 +1270,10 @@ public sealed class FridayAssistant : IDisposable
 
         // "Market listeme süt ekle, yarın 9'da dişçiyi hatırlat ve dolar kaç": her parçası tek başına bir hızlı komutsa
         // parçalar sırayla, dil modeli beklenmeden yapılır (bkz. CompoundCommand).
+        // "Toplantı notu: … bunu kaydet ve 1 hafta sonra hatırlat": içerik not olur, hatırlatma da aynı içerikle kurulur.
         var compound = !pasted && !answering && !checklist && correction.Length == 0 && command is not { Tool: "onay" or "kontrol_cevap" }
-            ? CompoundCommand.Split(text, command, Quick)
+            ? (FollowUp.InlineSave(text, DateTime.Now) is { } saves ? saves.Select(save => new CompoundPart(text, save)).ToList() : null)
+              ?? CompoundCommand.Split(text, command, Quick)
             : null;
 
         // Bir paragrafın tamamı tek bir hatırlatmanın metni sanıldıysa ("bugün çok yoruldum, sabah 8'de kalktım, … sınavı

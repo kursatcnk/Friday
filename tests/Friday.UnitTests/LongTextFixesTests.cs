@@ -497,3 +497,36 @@ public class WeekReminderAndClaimTests
     [Fact]
     public void IncludedIsAClaim() => Assert.True(AgentPlan.ClaimsAction("Market listesine ekmek ve deterjanı dahil ettim."));
 }
+
+/// <summary>Aynı mesajda içerik + "bunu kaydet (ve … hatırlat)"; geçen haftanın harcaması.</summary>
+public class InlineSaveTests
+{
+    private static readonly DateTime Now = new(2026, 11, 30, 11, 0, 0);
+
+    [Fact]
+    public void SavesTheTextAndRemindsWithIt()
+    {
+        var commands = FollowUp.InlineSave("toplantı notu: müşteri yeni logo istiyor, bütçe 15 bin, teslim 2 hafta. bunu kaydet ve 1 hafta sonra hatırlat", Now);
+        Assert.NotNull(commands);
+        Assert.Equal("not", commands[0].Tool);
+        Assert.Equal("toplantı notu: müşteri yeni logo istiyor, bütçe 15 bin, teslim 2 hafta", commands[0].Arguments["metin"]);
+        Assert.Equal("1 hafta sonra", commands[1].Arguments["zaman"]);
+    }
+
+    [Fact]
+    public void JustSaving() =>
+        Assert.Single(FollowUp.InlineSave("Ayşe'nin yeni adresi Moda caddesi 12 numara. Bunu not al", Now)!);
+
+    [Fact]
+    public void UnknownRestGoesTheUsualWay() =>
+        Assert.Null(FollowUp.InlineSave("Ayşe'nin yeni adresi Moda caddesi 12 numara. Bunu kaydet ve Ayşe'ye mesaj at", Now));
+
+    [Fact]
+    public void LastWeek()
+    {
+        var (from, to, label) = ExpenseBook.Period("gecen_hafta", Now);
+        Assert.Equal(new DateTime(2026, 11, 23), from);
+        Assert.Equal(new DateTime(2026, 11, 30), to);
+        Assert.Equal("Geçen hafta", label);
+    }
+}

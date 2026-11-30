@@ -91,6 +91,43 @@ public static partial class FollowUp
     private static partial Regex DoneNow();
 
     /// <summary>
+    /// "Toplantı notu: müşteri yeni logo istiyor, bütçe 15 bin. Bunu kaydet ve 1 hafta sonra hatırlat": zamirin gösterdiği,
+    /// aynı mesajdaki öndeki metindir. O metin not olur; ardından bir zaman söylendiyse aynı metinle hatırlatma kurulur.
+    /// Ölçümde model ya panoyu kaydetti ya notu atladı, hatırlatmayı da "1" saatine "hafta sonra" diye kurdu. Kalanı bir
+    /// zamanlı hatırlatma değilse null (bütün mesaj olağan yoldan gider).
+    /// </summary>
+    public static IReadOnlyList<QuickCommand>? InlineSave(string text, DateTime now)
+    {
+        if (InlineSaveRequest().Match(text.Trim().TrimEnd('.', '!')) is not { Success: true } save)
+        {
+            return null;
+        }
+
+        var body = save.Groups["body"].Value.Trim().TrimEnd('.', '!', ',');
+        var commands = new List<QuickCommand> { Make("not", ("islem", "ekle"), ("metin", body)) };
+        var rest = save.Groups["rest"].Value.Trim();
+        if (rest.Length == 0)
+        {
+            return commands;
+        }
+
+        if (InlineReminder().Match(rest.ToLower(Turkish)) is { Success: true } remind
+            && TurkishTime.Parse(remind.Groups["t"].Value, now) is { } at && at > now)
+        {
+            commands.Add(Make("hatirlatici", ("islem", "ekle"), ("metin", body), ("zaman", remind.Groups["t"].Value)));
+            return commands;
+        }
+
+        return null;
+    }
+
+    [GeneratedRegex(@"^(?<body>.{15,}?)[.!]\s+(?:bunu|şunu|bunları)(?: da)? (?:kaydet|not al|not et|notlarıma (?:ekle|kaydet|yaz))(?:,? ve |, )?(?<rest>.*)$", RegexOptions.IgnoreCase)]
+    private static partial Regex InlineSaveRequest();
+
+    [GeneratedRegex(@"^(?:bana )?(?<t>.+?) (?:hatırlat|haber ver|uyar)(?:ır mısın|sana)?$")]
+    private static partial Regex InlineReminder();
+
+    /// <summary>
     /// "Şunu özetle: …" → "bunu not al": not edilecek olan az önceki cevaptır. Ölçümde not "bunu" metniyle kaydedildi.
     /// </summary>
     public static bool IsPronounNote(string text) => PronounNote().IsMatch(text.Trim().TrimEnd('.', '!').ToLower(Turkish));

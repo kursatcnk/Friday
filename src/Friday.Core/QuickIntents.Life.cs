@@ -157,6 +157,7 @@ public static partial class QuickIntents
         "dün" or "dünkü" => "dun",
         "bu hafta" or "bu haftaki" or "haftalık" => "hafta",
         "geçen ay" or "geçen ayki" => "gecen_ay",
+        "geçen hafta" or "geçen haftaki" => "gecen_hafta",
         _ => "ay"
     };
 
@@ -185,7 +186,7 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:(?<p>bugün|dün|bu hafta|bu ay|geçen ay) )?(?:(?<c>[\p{L}]+?)['’]?(?:ya|ye|na|ne|a|e) )?(?:toplam )?(?:ne kadar|kaç lira|kaç para|kaç tl) (?:para )?(?:harcadım|harcamışım|harcadık|gitti|verdim|verdik|ödedim|ödedik)$")]
     private static partial Regex ExpenseQuestion();
 
-    [GeneratedRegex(@"^(?:(?<p>bugünkü|dünkü|bu haftaki|bu ayki|geçen ayki|aylık|haftalık) )?harcamalar(?:ım)?(?:ı|ımı)?(?: neler| ne kadar| ne durumda| özeti| göster| oku| söyle)?$|^harcama özeti$|^bütçem(?: ne durumda| nasıl gidiyor| nasıl| ne kadar kaldı)$|^(?:bu ay )?ne kadar bütçem kaldı$")]
+    [GeneratedRegex(@"^(?:(?<p>bugünkü|dünkü|bu haftaki|bu ayki|geçen ayki|geçen haftaki|aylık|haftalık) )?harcamalar(?:ım)?(?:ı|ımı)?(?: neler| ne kadar| ne durumda| özeti| göster| oku| söyle)?$|^harcama özeti$|^bütçem(?: ne durumda| nasıl gidiyor| nasıl| ne kadar kaldı)$|^(?:bu ay )?ne kadar bütçem kaldı$")]
     private static partial Regex ExpenseReport();
 
     [GeneratedRegex(@"^(?:aylık )?bütçe(?:m|mi|yi)? (?<a>[\d.,]+(?: bin)?|[\p{L}]+(?: [\p{L}]+){0,3}?) (?:lira|tl)(?:['’]?(?:ye|ya|e|a))?(?: olsun| yap| ayarla| olarak ayarla| çek)?$")]

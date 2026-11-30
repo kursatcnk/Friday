@@ -300,6 +300,7 @@ public sealed class ExpenseBook : IRestorableStore
             "dun" => (today.AddDays(-1), today, "Dün"),
             "hafta" => (monday, today.AddDays(1), "Bu hafta"),
             "gecen_ay" => (month.AddMonths(-1), month, "Geçen ay"),
+            "gecen_hafta" => (monday.AddDays(-7), monday, "Geçen hafta"),
             _ => (month, month.AddMonths(1), "Bu ay")
         };
     }
