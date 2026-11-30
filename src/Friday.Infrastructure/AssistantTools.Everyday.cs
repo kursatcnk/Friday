@@ -99,6 +99,13 @@ public sealed partial class AssistantTools
                 var movedSubject = TurkishGrammar.ToYou(move.New.Text.Trim());
                 return $"Tamam, {TurkishTime.Describe(move.New.Due, now)} {(movedSubject.Length == 0 ? "haber veririm" : $"{movedSubject} hatırlatırım")} (önce {TurkishTime.Describe(move.Old.Due, now)} idi).";
             default:
+                // "İlaç saatlerimi kur: sabah 9, öğlen 1, akşam 9": model saatleri tek çağrıda virgülle yazdı ve yalnızca biri
+                // kuruluyordu; her saat ayrı bir hatırlatma olur.
+                if (repeat.Length == 0 && ToolRetarget.SeveralTimes(when, now) is { } times)
+                {
+                    return string.Join(" ", times.Select(one => ReminderCommand(action, one, text)));
+                }
+
                 if (repeat.Length == 0 && RepeatRule.FromPhrase(when) is var (phraseRule, phraseWhen))
                 {
                     (repeat, when) = (phraseRule, phraseWhen);

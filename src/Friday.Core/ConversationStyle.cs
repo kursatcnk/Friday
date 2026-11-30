@@ -35,11 +35,15 @@ public static partial class ConversationStyle
     public static bool AsksAlso(string request)
     {
         var text = request.ToLower(Turkish);
-        return Question().IsMatch(text) || Several().IsMatch(text);
+        // "İlaç saatlerimi kur: sabah 9, öğlen 1, akşam 9": birden çok saat birden çok kayıttır.
+        return Question().IsMatch(text) || Several().IsMatch(text) || Clock().Count(text) >= 2;
     }
 
     [GeneratedRegex(@"\b(?:ne kadar|kaç|kaçta|ne zaman|nerede|neden|niye|nasıl|hangi|kim|kimin)\b")]
     private static partial Regex Question();
+
+    [GeneratedRegex(@"\b(?:(?:sabah|öğlen|öğle|akşam|gece|saat) \d{1,2}\b|\d{1,2}[:.]\d{2}\b)")]
+    private static partial Regex Clock();
 
     [GeneratedRegex(@"\b(?:her (?:biri|birini|birine|ders|gün|madde|iş|toplantı)|hepsi|hepsini|hepsine|tümünü|tamamını|ikisini|üçünü|dördünü)")]
     private static partial Regex Several();

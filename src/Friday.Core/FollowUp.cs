@@ -57,6 +57,29 @@ public static partial class FollowUp
         };
     }
 
+    /// <summary>
+    /// "Yarın 3'te süt almayı hatırlat" → "onu 1 saat ileri al" / "bunu cumaya ertele": az önce kurulan hatırlatma taşınır.
+    /// Ölçümde model bu sözle başka bir hatırlatmayı taşıdı.
+    /// </summary>
+    public static QuickCommand? PronounMove(string text, QuickCommand last)
+    {
+        if (last.Tool != "hatirlatici" || last.Arguments.GetValueOrDefault("islem") is not ("ekle" or "kur" or "tasi")
+            || last.Arguments.GetValueOrDefault("metin") is not { Length: > 0 } what
+            || MovePronoun().Match(text.Trim().TrimEnd('.', '!', '?').ToLower(Turkish)) is not { Success: true } move
+            || !TimeLike().IsMatch(move.Groups["t"].Value))
+        {
+            return null;
+        }
+
+        return Make("hatirlatici", ("islem", "tasi"), ("metin", what), ("zaman", move.Groups["t"].Value));
+    }
+
+    [GeneratedRegex(@"^(?:onu|bunu|şunu|hatırlatmayı) (?<t>.+?) (?:al|ertele|kaydır|taşı|çek|yap)(?:ır mısın|abilir misin|sana)?$")]
+    private static partial Regex MovePronoun();
+
+    [GeneratedRegex(@"\d|yarın|bugün|akşam|sabah|öğle|gece|pazartesi|salı|çarşamba|perşembe|cuma|pazar|saat|dakika|ileri|geri|öne")]
+    private static partial Regex TimeLike();
+
     /// <summary>"Kitap okuma alışkanlığı ekle" → "bugün yaptım": az önce konuşulan alışkanlık bugün için işaretlenir.</summary>
     public static QuickCommand? DoneJustNow(string text, QuickCommand last) =>
         last.Tool == "aliskanlik" && last.Arguments.GetValueOrDefault("ad") is { Length: > 1 } habit

@@ -232,6 +232,8 @@ public static partial class CompoundCommand
     {
         var atoms = new List<Atom>();
         var flat = string.Join(' ', text.Trim().TrimEnd('.', '!', '?').Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        // "40 dakika sonra da ocağı kapatmayı": "da" bağlaçtır, zamanlayıcının notuna girmez.
+        flat = TimeParticle().Replace(flat, "$1");
         var position = 0;
         foreach (Match boundary in Boundary().Matches(flat))
         {
@@ -292,4 +294,7 @@ public static partial class CompoundCommand
 
     [GeneratedRegex(@"(?<=[\p{L}'’)])[.!?]+\s+|\s*[,;]\s*(?:(?:ve|sonra|ardından|ayrıca|bir de)\s+)?|\s+(?:ve(?:\s+(?:sonra|ardından))?|sonra|ardından|ayrıca|bir de)\s+|(?<=\s|^)(?<v>\p{L}{2,}(?:ıp|ip|up|üp))\s+", RegexOptions.IgnoreCase)]
     private static partial Regex Boundary();
+
+    [GeneratedRegex(@"\b((?:dakika|saat|saniye|gün) (?:sonra|önce)) (?:da|de)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex TimeParticle();
 }

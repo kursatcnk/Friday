@@ -41,4 +41,126 @@ public static partial class ToolRetarget
 
     [GeneratedRegex(@"hatırlat|unutturma|haber ver")]
     private static partial Regex Reminder();
+
+    /// <summary>
+    /// Tek zaman alanına yazılmış birden çok zaman ("her sabah 9, her öğlen 1, her akşam 9", "salı 10'da ve perşembe 14'te"):
+    /// her biri tek başına anlaşılıyorsa liste; değilse null. Model ilaç saatlerini böyle yazdı ve yalnızca biri kuruldu.
+    /// </summary>
+    public static IReadOnlyList<string>? SeveralTimes(string when, DateTime now)
+    {
+        var pieces = TimeSeparator().Split(when.Trim()).Select(piece => piece.Trim()).Where(piece => piece.Length > 0).ToList();
+        return pieces.Count is >= 2 and <= 6
+               && pieces.All(piece => piece.Any(char.IsDigit) && (RepeatRule.FromPhrase(piece) is not null || TurkishTime.Parse(piece, now) is not null))
+            ? pieces
+            : null;
+    }
+
+    [GeneratedRegex(@"\s*,\s*|\s+ve\s+")]
+    private static partial Regex TimeSeparator();
+
+    /// <summary>
+    /// Hatırlatmanın zamanına kullanıcının söyleyip modelin yazmadığı günü, gün bölümünü ve tekrarı ekler: "yarın erken
+    /// kalkacağım, 6'da uyandır" isteğinde model zamanı "6'da" yazdı ve hatırlatma bugün 18:00'e kuruldu; "pazartesiden
+    /// itibaren her gün 7'de uyandır" her pazartesiye dönüştü. Değişiklik yoksa null.
+    /// </summary>
+    public static ToolCall? RepairTime(ToolCall call, string request)
+    {
+        if (call.Name != "hatirlatici" || call.Arguments.GetValueOrDefault("islem") is not ("ekle" or "kur")
+            || call.Arguments.GetValueOrDefault("zaman") is not { Length: > 0 } said)
+        {
+            return null;
+        }
+
+        var text = request.ToLower(Turkish);
+        var when = said.ToLower(Turkish);
+        if (Relative().IsMatch(when))
+        {
+            // "30 dakika sonra", "2 saat sonra": şimdiye göredir, gün ya da gün bölümü eklenmez.
+            return null;
+        }
+
+        var repaired = when;
+        if (EveryDay().Match(text) is { Success: true } every && EveryWeekday().IsMatch(repaired) && !EveryWeekday().IsMatch(text))
+        {
+            repaired = EveryWeekday().Replace(repaired, every.Value);
+        }
+
+        // "Her salı ve perşembe 18:00'de": model ikinci günü tek seferlik yazıyordu ("perşembe 18:00'de").
+        if (!repaired.Contains("her ", StringComparison.Ordinal) && EveryDays().Match(text) is { Success: true } days
+            && DayWord().Match(repaired) is { Success: true } named && days.Value.Contains(named.Value, StringComparison.Ordinal))
+        {
+            repaired = "her " + repaired;
+        }
+
+        if (!repaired.Contains("her ", StringComparison.Ordinal) && !DayWord().IsMatch(repaired)
+            && DayWord().Matches(text).Select(match => match.Value).Distinct().ToList() is [var day])
+        {
+            repaired = $"{day} {repaired}";
+        }
+
+        if (HourOnly().IsMatch(repaired) && !PartWord().IsMatch(repaired))
+        {
+            var part = PartWord().Matches(text).Select(match => match.Value).Distinct().ToList() is [var one] ? one
+                : WakeUp().IsMatch(text) ? "sabah" : null;
+            if (part is not null)
+            {
+                var hour = HourOnly().Match(repaired);
+                repaired = repaired.Insert(hour.Index, part + " ");
+            }
+        }
+
+        if (repaired == when)
+        {
+            return null;
+        }
+
+        var arguments = new Dictionary<string, string>(call.Arguments, StringComparer.Ordinal) { ["zaman"] = repaired };
+        return call with { Arguments = arguments };
+    }
+
+    [GeneratedRegex(@"\b(?:bugün|yarından sonra|yarın|öbür gün|hafta sonu|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar|\d{1,2} (?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık))(?=\b|['’ ]|$)")]
+    private static partial Regex DayWord();
+
+    [GeneratedRegex(@"\b(?:sabah|öğleden sonra|öğlen|öğle|akşamüstü|akşam|gece)")]
+    private static partial Regex PartWord();
+
+    [GeneratedRegex(@"\b\d{1,2}(?:[:.]\d{2})?(?:['’]?(?:de|da|te|ta))?\b")]
+    private static partial Regex HourOnly();
+
+    [GeneratedRegex(@"uyandır|uyanmam|kaldır beni|beni kaldır|kalkmam|kalkacağım")]
+    private static partial Regex WakeUp();
+
+    [GeneratedRegex(@"\b(?:dakika|saniye|saat|gün|hafta) (?:sonra|önce|içinde)|\bsonra\b")]
+    private static partial Regex Relative();
+
+    [GeneratedRegex(@"\bher (?:(?:pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)(?:,| ve| ile)? ?)+")]
+    private static partial Regex EveryDays();
+
+    [GeneratedRegex(@"her (?:gün|sabah|akşam)")]
+    private static partial Regex EveryDay();
+
+    [GeneratedRegex(@"her (?:pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)\b")]
+    private static partial Regex EveryWeekday();
+
+    /// <summary>
+    /// Kayıt silen ya da iptal eden bir çağrı, kullanıcının sözünde silme, iptal ya da bitirme yokken mi yapılıyor? Ölçümde
+    /// "bu akşam 9'dan sonra bildirim gelmesin" isteğine model çalışan iki zamanlayıcıyı iptal etti.
+    /// </summary>
+    public static bool UnaskedRemoval(ToolCall call, string request)
+    {
+        var action = call.Arguments.GetValueOrDefault("islem")?.Trim('<', '|', '"', '>', ' ').ToLower(Turkish) ?? "";
+        var removing = (call.Name, action) switch
+        {
+            ("zamanlayici", var a) when a.Contains("iptal", StringComparison.Ordinal) => true,
+            ("hatirlatici" or "yapilacaklar" or "not" or "kosullu_hatirlatici", "sil") => true,
+            ("harcama", "silson" or "sil") => true,
+            ("liste", "temizle") => true,
+            ("kronometre", "sifirla") => true,
+            _ => false
+        };
+        return removing && !Removal().IsMatch(request.ToLower(Turkish));
+    }
+
+    [GeneratedRegex(@"\bsil|iptal|kaldır|temizle|vazgeç|unut|boşalt|sıfırla|gerek (?:yok|kalmadı)|lazım değil|istemiyorum|durdur|kapat|bitir|\bbitti|hallettim|yaptım|aldım|ödedim|ettim|yanlış|geri al|çıkar|at\b")]
+    private static partial Regex Removal();
 }

@@ -159,3 +159,115 @@ public class TrailingTimeAndTextCallTests
         Assert.Equal("Matematik hocası cuma kağıt istedi", call.Arguments["metin"]);
     }
 }
+
+/// <summary>İstenmeyen silme engellenir; hatırlatma zamanı kullanıcının söylediği gün, gün bölümü ve tekrarla tamamlanır.</summary>
+public class CallRepairTests
+{
+    private static ToolCall Call(string name, params (string Key, string Value)[] arguments) =>
+        new(name, arguments.ToDictionary(pair => pair.Key, pair => pair.Value));
+
+    [Fact]
+    public void NoTimerCancelForANotificationWish() =>
+        Assert.True(ToolRetarget.UnaskedRemoval(Call("zamanlayici", ("islem", "<|\"|>iptal<|\"|>"), ("dakika", "210")), "bu akşam 9'dan sonra bildirim gelmesin"));
+
+    [Theory]
+    [InlineData("zamanlayıcıyı iptal et")]
+    [InlineData("çayı demledim, sayacı durdur")]
+    public void AskedCancelsPass(string request) =>
+        Assert.False(ToolRetarget.UnaskedRemoval(Call("zamanlayici", ("islem", "iptal")), request));
+
+    [Fact]
+    public void DoneTodoMayBeRemoved() =>
+        Assert.False(ToolRetarget.UnaskedRemoval(Call("yapilacaklar", ("islem", "sil"), ("metin", "fizik ödevi")), "fizik ödevini yaptım listeden kaldır"));
+
+    [Theory]
+    [InlineData("yarın erken kalkacağım, 6'da uyandır", "6'da", "yarın sabah 6'da")]
+    [InlineData("pazartesiden itibaren her gün 7'de uyandır", "her pazartesi 7:00", "her gün sabah 7:00")]
+    [InlineData("akşam 8'de annemi aramayı hatırlat", "8'de", "akşam 8'de")]
+    public void AddsWhatTheUserSaid(string request, string model, string expected) =>
+        Assert.Equal(expected, ToolRetarget.RepairTime(Call("hatirlatici", ("islem", "ekle"), ("metin", "x"), ("zaman", model)), request)?.Arguments["zaman"]);
+
+    [Theory]
+    [InlineData("30 dakika sonra çayı hatırlat, akşam olmadan", "30 dakika sonra")]
+    [InlineData("yarın 9'da dişçiyi hatırlat", "yarın 9'da")]
+    [InlineData("pazartesi 9'da matematik, salı 1'de fizik hatırlat", "pazartesi 09:00")]
+    public void LeavesCompleteTimes(string request, string model) =>
+        Assert.Null(ToolRetarget.RepairTime(Call("hatirlatici", ("islem", "ekle"), ("metin", "x"), ("zaman", model)), request));
+}
+
+/// <summary>"Yarın 3'teki hatırlatmayı iptal et": hatırlatma metniyle değil saatiyle bulunur.</summary>
+public class ReminderCancelByTimeTests
+{
+    [Fact]
+    public void CancelsTheReminderAtThatTime()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "friday-cancel-at-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var now = DateTime.Now;
+            var store = new ReminderStore(Path.Combine(folder, "reminders.json"));
+            store.Add(DateTime.Today.AddDays(1).AddHours(15), "süt almayı", now);
+            store.Add(DateTime.Today.AddDays(1).AddHours(18), "spora gitmeyi", now);
+            Assert.Equal(1, store.Cancel("yarın 3'teki"));
+            Assert.Equal("spora gitmeyi", Assert.Single(store.Upcoming).Text);
+            Assert.Equal(0, store.Cancel("yarın 5'teki"));
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+        }
+    }
+}
+
+/// <summary>Tekrarlı günler ve az önceki hatırlatmanın zamirle taşınması.</summary>
+public class RepeatAndMoveTests
+{
+    [Fact]
+    public void SecondDayKeepsTheRepeat() =>
+        Assert.Equal("her perşembe 18:00'de", ToolRetarget.RepairTime(
+            new ToolCall("hatirlatici", new Dictionary<string, string> { ["islem"] = "ekle", ["metin"] = "spor", ["zaman"] = "perşembe 18:00'de" }),
+            "her salı ve perşembe 18:00'de spora gitmeyi hatırlat")?.Arguments["zaman"]);
+
+    [Theory]
+    [InlineData("onu 1 saat ileri al", "1 saat ileri")]
+    [InlineData("bunu cumaya ertele", "cumaya")]
+    public void MovesTheLastReminder(string text, string when)
+    {
+        var last = new QuickCommand("hatirlatici", new Dictionary<string, string> { ["islem"] = "ekle", ["metin"] = "süt almayı", ["zaman"] = "yarın 3'te" });
+        var move = FollowUp.PronounMove(text, last);
+        Assert.Equal("tasi", move?.Arguments["islem"]);
+        Assert.Equal("süt almayı", move!.Arguments["metin"]);
+        Assert.Equal(when, move.Arguments["zaman"]);
+    }
+
+    [Fact]
+    public void OneHourForwardShifts()
+    {
+        var old = new DateTime(2026, 12, 1, 15, 0, 0);
+        Assert.Equal(old.AddHours(1), TurkishTime.Shift(old, "1 saat ileri", new DateTime(2026, 11, 30, 9, 0, 0)));
+    }
+}
+
+/// <summary>Tek zaman alanına yazılmış birden çok zaman ayrı hatırlatmalardır.</summary>
+public class SeveralTimesTests
+{
+    private static readonly DateTime Now = new(2026, 11, 30, 9, 30, 0);
+
+    [Fact]
+    public void SplitsMedicineTimes() =>
+        Assert.Equal(["her sabah 9", "her öğlen 1", "her akşam 9"], ToolRetarget.SeveralTimes("her sabah 9, her öğlen 1, her akşam 9", Now));
+
+    [Theory]
+    [InlineData("yarın 9'da")]
+    [InlineData("her pazartesi 10:30'da")]
+    [InlineData("sabah ve akşam")]
+    public void SingleTimesStay(string when) => Assert.Null(ToolRetarget.SeveralTimes(when, Now));
+
+    [Fact]
+    public void WeekdayInsideALongerWordIsNotARepeat() =>
+        Assert.Null(ToolRetarget.RepairTime(new ToolCall("hatirlatici", new Dictionary<string, string> { ["islem"] = "ekle", ["metin"] = "x", ["zaman"] = "her pazartesiden itibaren 07:00" }),
+            "pazartesiden itibaren her gün 7'de uyandır")?.Arguments["zaman"]?.Contains("günden", StringComparison.Ordinal) is true ? "bad" : null);
+}

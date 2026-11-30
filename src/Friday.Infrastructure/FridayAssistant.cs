@@ -1022,6 +1022,21 @@ public sealed class FridayAssistant : IDisposable
     /// yapılamayan bir parça (ör. eksik bilgi) dil modeline yalnızca o parça olarak sorulur; hiçbiri yapılamadıysa null
     /// (bütün cümle dil modeline gider).
     /// </summary>
+    /// <summary>
+    /// Hızlı komutun hatırlatma zamanı bütün mesaja göre tamamlanır (bkz. ToolRetarget.RepairTime): "yarın erken
+    /// kalkacağım, 6'da uyandır" bölünüp "6'da uyandır" parçası bugün 18:00'e kuruluyordu.
+    /// </summary>
+    private static QuickCommand Repaired(QuickCommand command, string message)
+    {
+        if (ToolRetarget.RepairTime(new ToolCall(command.Tool, command.Arguments), message) is not { } repaired)
+        {
+            return command;
+        }
+
+        FridayLog.Info($"Hatırlatma zamanı mesajla tamamlandı: \"{command.Arguments.GetValueOrDefault("zaman")}\" → \"{repaired.Arguments["zaman"]}\"");
+        return command with { Arguments = repaired.Arguments };
+    }
+
     private async Task<string?> RunCompoundAsync(IReadOnlyList<CompoundPart> parts, string message, CancellationToken cancellationToken)
     {
         FridayLog.Info("Birleşik komut: " + string.Join(" + ", parts.Select(part => part.Command.Tool)));
@@ -1030,7 +1045,7 @@ public sealed class FridayAssistant : IDisposable
         var forModel = parts.Where(part => part.Command.Tool == CompoundCommand.ForModel.Tool).Select(part => part.Text).ToList();
         foreach (var part in parts.Where(part => part.Command.Tool != CompoundCommand.ForModel.Tool))
         {
-            if (await RunQuickAsync(part.Command, cancellationToken).ConfigureAwait(false) is { Length: > 0 } said)
+            if (await RunQuickAsync(Repaired(part.Command, message), cancellationToken).ConfigureAwait(false) is { Length: > 0 } said)
             {
                 replies.Add(said);
             }
@@ -1248,7 +1263,8 @@ public sealed class FridayAssistant : IDisposable
         // "Son notumu oku" → "onu sil": zamir son konuşulan nota, hatırlatmaya, işe, harcamaya ya da liste öğesine gider.
         if (command is null or { Tentative: true } or { Tool: "belirsiz_sil" } && compound is null && !answering && !checklist && correction.Length == 0
             && _lastQuick is { } spokenOf && DateTime.Now - spokenOf.At < FollowUp.Window
-            && (FollowUp.PronounDelete(text, spokenOf.Command) ?? FollowUp.DoneJustNow(text, spokenOf.Command)) is { } removal)
+            && (FollowUp.PronounDelete(text, spokenOf.Command) ?? FollowUp.DoneJustNow(text, spokenOf.Command)
+                ?? FollowUp.PronounMove(text, spokenOf.Command)) is { } removal)
         {
             FridayLog.Info($"Bağlamlı komut: \"{text}\" → {removal.Tool}");
             command = removal;
@@ -1338,7 +1354,7 @@ public sealed class FridayAssistant : IDisposable
             reply = compound is { } parts
                 ? await RunCompoundAsync(parts, text, cancellationToken).ConfigureAwait(false)
                 : command is { } quick
-                ? await RunQuickAsync(quick, cancellationToken).ConfigureAwait(false)
+                ? await RunQuickAsync(Repaired(quick, text), cancellationToken).ConfigureAwait(false)
                 : null;
             quickTool = reply is null ? null : compound is [var first, ..] ? first.Command.Tool : command?.Tool;
             if (reply is null)
@@ -1885,6 +1901,12 @@ public sealed class FridayAssistant : IDisposable
                     FridayLog.Info("İstenen hatırlatmaydı; yapılacak işi yerine hatırlatma kuruluyor");
                     calls[index] = reminder;
                 }
+
+                if (ToolRetarget.RepairTime(calls[index], asked) is { } repaired)
+                {
+                    FridayLog.Info($"Hatırlatma zamanı kullanıcının sözüyle tamamlandı: \"{calls[index].Arguments["zaman"]}\" → \"{repaired.Arguments["zaman"]}\"");
+                    calls[index] = repaired;
+                }
             }
 
             _memory.Add(new ChatMessage(ChatRole.Assistant, content.ToString()) { ToolCalls = calls });
@@ -1914,8 +1936,21 @@ public sealed class FridayAssistant : IDisposable
                 }
 
                 RememberTool(call.Name);
-                _turnCalls.Add(call);
-                var result = await _tools.ExecuteAsync(call, cancellationToken).ConfigureAwait(false);
+                // Kullanıcı silme ya da iptal istemediyse kayıt silen çağrı yapılmaz: "bu akşam 9'dan sonra bildirim
+                // gelmesin" isteğine model çalışan iki zamanlayıcıyı iptal etmişti.
+                var unasked = ToolRetarget.UnaskedRemoval(call, asked);
+                if (unasked)
+                {
+                    FridayLog.Info($"İstenmeyen silme engellendi: {call.Name}");
+                }
+                else
+                {
+                    _turnCalls.Add(call);
+                }
+
+                var result = unasked
+                    ? "[Yapılmadı: kullanıcı bir şeyi silmek ya da iptal etmek istemedi. İsteğe uyan aracı kullan; uygun araç yoksa yapamadığını söyle.]"
+                    : await _tools.ExecuteAsync(call, cancellationToken).ConfigureAwait(false);
                 if (result.Length > 7500)
                 {
                     // Bağlam penceresi (8192 belirteç) sabit: uzun araç sonuçları sistem talimatını dışarı itmesin.

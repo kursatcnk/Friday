@@ -488,6 +488,27 @@ public sealed partial class ReminderStore : IRestorableStore
     /// <summary>Metninde aranan ifade (ya da sözcük kökleri: "dişçi" → "dişçiyi aramamı") geçen hatırlatmaları siler.</summary>
     public int Cancel(string query)
     {
+        // "Yarın 3'teki hatırlatmayı iptal et": metin değil saat söylenmiş; o saatte kurulu hatırlatma silinir. Ölçümde
+        // "'yarın 3'teki' diye bir hatırlatma bulamadım" deniyordu.
+        if (AtTime(query) is { } at)
+        {
+            int removedAt;
+            lock (_gate)
+            {
+                removedAt = _items.RemoveAll(item => Math.Abs((item.Due - at).TotalMinutes) < 1);
+                if (removedAt > 0)
+                {
+                    Save();
+                }
+            }
+
+            if (removedAt > 0)
+            {
+                Changed?.Invoke(this, EventArgs.Empty);
+                return removedAt;
+            }
+        }
+
         var needle = Subject(query);
         // "Bu akşamki Mert hatırlatması": zaman sözleri metinde geçmez, aranmaz; o zaman yalnızca en yakın eşleşen silinir.
         var tokens = needle.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -525,6 +546,23 @@ public sealed partial class ReminderStore : IRestorableStore
         }
 
         return removed;
+    }
+
+    /// <summary>
+    /// Sorgu yalnızca bir zamansa ("yarın 3'teki", "cuma 10'daki") o an; içinde başka bir söz varsa ya da zaman değilse null.
+    /// </summary>
+    private static DateTime? AtTime(string query)
+    {
+        var words = Subject(query).ToLower(CultureInfo.GetCultureInfo("tr-TR"))
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(word => word.EndsWith("ki", StringComparison.Ordinal) && word.Length > 3 ? word[..^2] : word)
+            .ToList();
+        if (words.Count == 0 || !words.Any(word => word.Any(char.IsDigit)))
+        {
+            return null;
+        }
+
+        return TurkishTime.Parse(string.Join(' ', words), DateTime.Now);
     }
 
     /// <summary>Söylenecek cümle: "Toplantıyı unutma, zamanı geldi." ya da "Hatırlatma: ilaç."</summary>
