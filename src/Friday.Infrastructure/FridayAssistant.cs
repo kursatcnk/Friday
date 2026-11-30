@@ -1176,7 +1176,15 @@ public sealed class FridayAssistant : IDisposable
         // Kontrol listesinde cevap komuttan önce gelir ("masa", "tamam"); ama iki sözcükten uzun açık
         // bir komut ("yeni sohbet", "100 dolar kaç lira") ya da araya giren bir soru ("100 dolar ne kadar", "yarın hava nasıl
         // olacak") cevap sanılmaz (bkz. QuickIntents.IsAside). 
-        var matched = Quick(text);
+        // Yapıştırılan bir metnin içindeki cümleler ("herkes not alsın", "markete süt ekle") komut sayılmaz; mesaj bütün
+        // olarak dil modeline gider (bkz. PastedText).
+        var pasted = PastedText.Split(text) is not null;
+        var matched = pasted ? null : Quick(text);
+        if (pasted)
+        {
+            FridayLog.Info("Mesajda yapıştırılmış bir metin var; hızlı yol kullanılmadı");
+        }
+
         // "Kısalt", "daha kibar yap" ancak düzeltilecek bir taslak varken yazma köprüsüne gider.
         if (matched is { Tool: "yazi" } && matched.Arguments.GetValueOrDefault("islem") == "duzelt" && !_tools.HasDraft)
         {
@@ -1212,7 +1220,7 @@ public sealed class FridayAssistant : IDisposable
 
         // "Market listeme süt ekle, yarın 9'da dişçiyi hatırlat ve dolar kaç": her parçası tek başına bir hızlı komutsa
         // parçalar sırayla, dil modeli beklenmeden yapılır (bkz. CompoundCommand).
-        var compound = !answering && !checklist && correction.Length == 0 && command is not { Tool: "onay" or "kontrol_cevap" }
+        var compound = !pasted && !answering && !checklist && correction.Length == 0 && command is not { Tool: "onay" or "kontrol_cevap" }
             ? CompoundCommand.Split(text, command, Quick)
             : null;
 
@@ -1543,12 +1551,17 @@ public sealed class FridayAssistant : IDisposable
         var filled = false;
         // Düşünme adımı yalnızca hangi aracın çağrılacağına karar verirken gerekir. Selamlaşma ve sohbette, ya da araç
         // sonucu geldikten sonra cevabı cümleye dökerken kapalıdır: bu ikisi cevap başına 0,5–2 sn kazandırıyor.
-        var smallTalk = ConversationStyle.IsSmallTalk(question);
+        // Yapıştırılmış bir metin varsa sezgiler (sohbet mi, çok adımlı mı, belge mi, hangi araçlar) yalnızca kullanıcının
+        // kendi sözüne bakar; gövdedeki fiiller ajan moduna, "sözleşme" sözü belge aramasına götürüyordu. Yalnızca metin
+        // üzerinde iş (özet, çeviri, soru) istendiyse araç verilmez: gövdedeki talimat bir şey yaptıramaz, cevap da hızlanır.
+        var pasted = PastedText.Split(question);
+        var asked = pasted?.Instruction ?? question;
+        var smallTalk = pasted is null && ConversationStyle.IsSmallTalk(question);
         // Ajan modu: "PDF'i bul, özetle, notlarıma ekle" gibi çok adımlı isteklerde daha çok adım, her adımda düşünme ve
         // önce planı söyleyip sonra sırayla yapma talimatı.
-        var multiStep = !smallTalk && AgentPlan.IsMultiStep(question);
+        var multiStep = !smallTalk && pasted is not { TextOnly: true } && AgentPlan.IsMultiStep(asked);
         var maxRounds = multiStep ? 8 : MaxToolRounds;
-        var documents = !smallTalk && !multiStep && AgentPlan.MentionsDocuments(question)
+        var documents = !smallTalk && !multiStep && pasted is null && AgentPlan.MentionsDocuments(question)
             ? await Task.Run(() => _tools.DocumentContext(question), cancellationToken).ConfigureAwait(false)
             : null;
         var step = 0;
@@ -1575,22 +1588,25 @@ public sealed class FridayAssistant : IDisposable
         // Talimatta olmayan ama soruyla ilgili hafıza bilgileri bütün hafızada aranır ve yalnızca bu soruya eklenir.
         var memories = _longTermMemory.Items;
         // Okunmuş bir belgeye değinen soru: belge hatırlatılır ve okuduklarim aracı da gönderilir.
-        var reading = smallTalk ? "" : _tools.ReadingContext(question);
+        var reading = smallTalk || pasted is not null ? "" : _tools.ReadingContext(question);
         IReadOnlyList<string> readingTool = reading.Length > 0 ? ["okuduklarim"] : [];
         // "İlki nerede" gibi son cevaba dönük kısa sorulara günün durumu ve kişisel kayıtlar eklenmez (bkz. ConversationStyle.RefersToLastAnswer).
-        var backReference = ConversationStyle.RefersToLastAnswer(question) && _memory.Messages.Any(message => message.Role == ChatRole.Assistant);
-        var recalled = MemoryRecall.Context(MemoryRecall.Relevant(memories, question, MemoryRecall.PinnedItems(memories, DateOnly.FromDateTime(DateTime.Now))))
-            + (backReference ? "" : _tools.PersonalContext(question))
-            + _tools.ConversationContext(question, _memory.Messages.Where(message => message.Role == ChatRole.User).Select(message => message.Content).ToHashSet(StringComparer.Ordinal))
+        // Yalnızca metin üzerinde iş isteyen bir yapıştırmada da eklenmez: özetin içine kira ve dişçi karışıyordu.
+        var backReference = (ConversationStyle.RefersToLastAnswer(asked) && _memory.Messages.Any(message => message.Role == ChatRole.Assistant))
+                            || pasted is { TextOnly: true };
+        var recalled = (pasted is { TextOnly: true } ? "" : MemoryRecall.Context(MemoryRecall.Relevant(memories, asked, MemoryRecall.PinnedItems(memories, DateOnly.FromDateTime(DateTime.Now)))))
+            + (backReference ? "" : _tools.PersonalContext(asked))
+            + (pasted is null ? _tools.ConversationContext(question, _memory.Messages.Where(message => message.Role == ChatRole.User).Select(message => message.Content).ToHashSet(StringComparer.Ordinal)) : "")
             + (backReference ? "" : _tools.Situation(DateTime.Now))
-            + (smallTalk || backReference ? "" : _tools.AgendaContext(question, DateTime.Now) + _tools.WeeklyContext(question, DateTime.Now))
+            + (smallTalk || backReference ? "" : _tools.AgendaContext(asked, DateTime.Now) + _tools.WeeklyContext(asked, DateTime.Now))
             + reading
-            + (_tools.Style?.Hint is { } style ? "\n" + style : "");
+            + (_tools.Style?.Hint is { } style ? "\n" + style : "")
+            + (pasted?.Note ?? "");
 
         // "haberler.com.tr'deki haberi oku ve özetle": sayfa modelden önce okunur ve modelin kendi araç çağrısıymış gibi
         // sohbete konur. Model bu isteklerde aracı görmezden gelip "web sitelerine erişemiyorum" diyordu. Okunan metin dış
         // içerik olarak işaretlenir (bkz. ContentTrust).
-        if (!smallTalk && AgentPlan.PageToRead(question) is { } address)
+        if (!smallTalk && pasted is null && AgentPlan.PageToRead(question) is { } address)
         {
             var read = new ToolCall("sayfayi_oku", new Dictionary<string, string> { ["adres"] = address });
             Report(AssistantState.Thinking, AssistantTools.DescribeActivity(read.Name) + "…");
@@ -1623,8 +1639,8 @@ public sealed class FridayAssistant : IDisposable
             var answered = _memory.Messages.Where(message => message.Role == ChatRole.Assistant).Select(message => message.Content)
                 .Append(_memory.Summary ?? "");
             var think = thinkOnRetry
-                        || (round == 0 && !smallTalk && documents is null
-                            && (multiStep || _settings.OllamaModel != FridaySettings.SmartTextModel || AgentPlan.NeedsThinking(question, answered)));
+                        || (round == 0 && !smallTalk && documents is null && pasted is not { TextOnly: true }
+                            && (multiStep || _settings.OllamaModel != FridaySettings.SmartTextModel || AgentPlan.NeedsThinking(asked, answered)));
             thinkOnRetry = false;
             // Düşünme kapalıyken model yine de gizlice düşünüp dakikalarca susabiliyor (bkz. OllamaChatClient.MaxTokens);
             // ölçümde bu kısa yönerge onu tamamen önledi.
@@ -1634,10 +1650,12 @@ public sealed class FridayAssistant : IDisposable
                 // Sıra: bağlam satırları, düşünmeme yönergesi, sonra soru. Bağlam sorudan sonra gelince model onları
                 // birbirine bağlamak için gizlice düşünmeye dalıyordu (ölçüm: aynı istekte 10/10 takılma); yönerge soruya
                 // bitişik olunca da bilmecelere aceleyle yanlış cevap veriyordu. Bu sırayla 24 denemede 0 takılma, 8/8 doğru.
-                var background = (recalled + noThinking).Trim('\n');
+                // Yineleme uyarısı da sorudan önce gelir: uzun bir toplantı notunun ardına eklenince model 512 belirteç
+                // gizlice düşünüp boş dönüyor, düşünme açık yineleme 20 sn daha sürüyordu.
+                var background = (recalled + nudge + noThinking).Trim('\n');
                 messages[lastUser] = messages[lastUser] with
                 {
-                    Content = (background.Length > 0 ? background + "\n\n" : "") + messages[lastUser].Content + nudge
+                    Content = (background.Length > 0 ? background + "\n\n" : "") + messages[lastUser].Content
                 };
             }
 
@@ -1646,7 +1664,7 @@ public sealed class FridayAssistant : IDisposable
             var calls = new List<ToolCall>();
             // Son turda araç verilmez; model mutlaka sözlü bir cevap verir.
             // Araç tanımları her soruda baştan işlenir (~4.100 belirteç, ~1,1 sn); soruya göre gereken alt küme gönderilir.
-            var tools = round < maxRounds ? (widened ? _tools.Definitions : _tools.DefinitionsFor(question, multiStep, RecentTools().Concat(claimed).Concat(readingTool))) : [];
+            var tools = round < maxRounds && !(pasted is { TextOnly: true } && !widened) ? (widened ? _tools.Definitions : _tools.DefinitionsFor(asked, multiStep, RecentTools().Concat(claimed).Concat(readingTool))) : [];
             var replyStart = reply.Length;
             var unable = false;
             var held = false;
@@ -1820,7 +1838,9 @@ public sealed class FridayAssistant : IDisposable
                 Show(reply.ToString());
                 if (calls.Count == 0)
                 {
-                    FridayLog.Info("Model araç çağırmadan işi yaptım dedi; cümle okunmadı, tur işi araçla yapması istenerek yineleniyor");
+                    var said = content.ToString().ReplaceLineEndings(" ");
+                    FridayLog.Info("Model araç çağırmadan işi yaptım dedi; cümle okunmadı, tur işi araçla yapması istenerek yineleniyor: "
+                        + (said.Length > 300 ? said[..300] + "…" : said));
                     _turnNotes.Add("araçsız iddia, yinelendi");
                     // Bütün araçlar verilince model çoğu kez yanlış aracı seçiyordu; iddianın kendi aracı adıyla eklenir.
                     claimRetried = true;

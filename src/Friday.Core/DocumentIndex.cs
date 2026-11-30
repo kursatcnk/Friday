@@ -436,7 +436,7 @@ public static partial class AgentPlan
     }
 
     public const string IntroNudge =
-        "\n[Kendini tanıtma, yapabildiklerini sayma ve selamlaşma. Kullanıcının bu mesajına doğrudan cevap ver: istediği işleri " +
+        "\n[Kendini tanıtma, yapabildiklerini sayma ve selamlaşma. Kullanıcının aşağıdaki mesajına doğrudan cevap ver: istediği işleri " +
         "araçlarla yap, araç sonuçları varsa onları kısaca söyle.]";
 
     [GeneratedRegex(@"\bben friday\b|senin (?:kişisel )?asistanın|neler yapabilirim|size nasıl yardımcı|sana nasıl yardımcı|senin için buradayım|yardımcı olmak için buradayım|ne yapmamı istersin")]
@@ -449,10 +449,10 @@ public static partial class AgentPlan
     private static partial Regex Greeting();
 
     public static string UnableNudge(IReadOnlyList<string> tools) =>
-        $"\n[Bu işi yapabilirsin: {string.Join(", ", tools)} araçların var. \"Yapamam\" deme; uygun aracı çağırıp sonucunu kullanarak cevap ver.]";
+        $"\n[Aşağıdaki işi yapabilirsin: {string.Join(", ", tools)} araçların var. \"Yapamam\" deme; uygun aracı çağırıp sonucunu kullanarak cevap ver.]";
 
     public static string ClaimNudge(IReadOnlyList<string> tools) =>
-        "\n[Az önce bu isteğe hiçbir araç çağırmadan işi yapmış gibi cevap verdin; iş yapılmadı. "
+        "\n[Az önce aşağıdaki isteğe hiçbir araç çağırmadan işi yapmış gibi cevap verdin; iş yapılmadı. "
         + (tools.Count > 0 ? $"Şimdi {tools[0]} aracını çağırarak işi gerçekten yap." : "Şimdi uygun aracı çağırarak işi gerçekten yap.")
         + " Uygun bir araç yoksa yapamadığını açıkça söyle.]";
 

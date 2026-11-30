@@ -16,6 +16,7 @@ if (options is null)
           --model friday-smart|friday-text   Ölçülecek model (varsayılan friday-smart)
           --groups hafiza,akil,...           Yalnızca bu gruplar
           --ask "soru"                       Tek soru: araçlar, düşünme, gecikme adım adım yazılır
+          --ask-file yol.txt                 Dosyadaki her soru ("---" satırıyla ayrılır) yeni sohbette, --ask gibi
           --no-history                       Sonucu bench/history.csv'ye ekleme
         """);
     return 1;
@@ -46,22 +47,47 @@ world.Assistant.TurnFinished += (_, result) => lastReply = result.Reply;
 
 if (options.Ask is { } question)
 {
+    var questions = options.AskFile
+        ? Regex.Split(File.ReadAllText(question).ReplaceLineEndings("\n"), @"^---\s*$", RegexOptions.Multiline)
+            .Select(text => text.Trim()).Where(text => text.Length > 0).ToList()
+        : [question];
     var start = Stopwatch.GetTimestamp();
     string At() => $"{Stopwatch.GetElapsedTime(start).TotalSeconds,6:0.00}";
     world.Assistant.Diagnostics += (_, line) => Console.WriteLine($"{At()} model  {line}");
     world.Assistant.ToolStarted += (_, tool) => Console.WriteLine($"{At()} araç   {tool}");
     world.Assistant.AssistantSaid += (_, text) => Console.WriteLine($"{At()} ekran  {text.ReplaceLineEndings(" ")}");
-    // "önce → sonra": aynı sohbette art arda sorulur (düzeltme ve bağlam cümleleri için).
-    foreach (var turn in question.Split(" → ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    foreach (var probe in questions)
     {
-        var quick = QuickIntents.Match(turn);
-        Console.WriteLine($"» {turn}");
-        Console.WriteLine("Hızlı komut: " + (quick is null ? "yok" : $"{quick.Tool} {string.Join(";", quick.Arguments.Select(pair => $"{pair.Key}={pair.Value}"))}{(quick.Tentative ? " (belirsiz)" : "")}"));
-        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(90));
-        await world.Assistant.AskAsync(turn, limit.Token);
-        Console.WriteLine($"{At()} cevap  {lastReply}");
+        if (questions.Count > 1)
+        {
+            world.Chats.NewChat();
+            world.Tools.EndConversation();
+            Console.WriteLine("==========");
+            start = Stopwatch.GetTimestamp();
+        }
+
+        // "önce → sonra": aynı sohbette art arda sorulur (düzeltme ve bağlam cümleleri için).
+        foreach (var turn in probe.Split(" → ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var quick = QuickIntents.Match(turn);
+            Console.WriteLine($"» {(turn.Length > 160 ? turn[..160].ReplaceLineEndings(" ") + $"… ({turn.Length} harf)" : turn)}");
+            Console.WriteLine("Hızlı komut: " + (quick is null ? "yok" : $"{quick.Tool} {string.Join(";", quick.Arguments.Select(pair => $"{pair.Key}={(pair.Value.Length > 80 ? pair.Value[..80] + "…" : pair.Value)}"))}{(quick.Tentative ? " (belirsiz)" : "")}"));
+            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+            try
+            {
+                await world.Assistant.AskAsync(turn, limit.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                lastReply = "HATA: 90 sn doldu";
+            }
+
+            Console.WriteLine($"{At()} cevap  {lastReply.ReplaceLineEndings(" ")}");
+        }
+
+        Console.WriteLine($"Araçlar: {string.Join(", ", world.TakeUsedTools())}");
     }
-    Console.WriteLine($"Araçlar: {string.Join(", ", world.TakeUsedTools())}");
+
     return 0;
 }
 
@@ -199,13 +225,14 @@ static string Commit(string root)
 internal sealed record Result(Case Case, bool Pass, double First, double Total);
 
 /// <summary>Komut satırı seçenekleri.</summary>
-internal sealed record Options(string Model, IReadOnlySet<string> Groups, string? Ask, bool History)
+internal sealed record Options(string Model, IReadOnlySet<string> Groups, string? Ask, bool History, bool AskFile = false)
 {
     public static Options? Parse(string[] args)
     {
         var model = FridaySettings.SmartTextModel;
         var groups = new HashSet<string>(StringComparer.Ordinal);
         string? ask = null;
+        var askFile = false;
         var history = true;
         for (var index = 0; index < args.Length; index++)
         {
@@ -221,6 +248,10 @@ internal sealed record Options(string Model, IReadOnlySet<string> Groups, string
                 case "--ask":
                     ask = Next();
                     break;
+                case "--ask-file":
+                    ask = Next();
+                    askFile = true;
+                    break;
                 case "--no-history":
                     history = false;
                     break;
@@ -229,6 +260,6 @@ internal sealed record Options(string Model, IReadOnlySet<string> Groups, string
             }
         }
 
-        return model.Length == 0 ? null : new Options(model, groups, ask, history);
+        return model.Length == 0 ? null : new Options(model, groups, ask, history, askFile);
     }
 }

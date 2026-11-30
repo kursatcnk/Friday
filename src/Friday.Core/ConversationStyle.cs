@@ -33,7 +33,7 @@ public static partial class ConversationStyle
     public static bool RefersToLastAnswer(string text)
     {
         var sentence = Spaces().Replace(Punctuation().Replace(text.ToLower(Turkish), " "), " ").Trim();
-        return sentence.Length > 0 && sentence.Split(' ').Length <= 6 && (BackReference().IsMatch(sentence) || SubjectlessPast().IsMatch(sentence));
+        return sentence.Length > 0 && sentence.Split(' ').Length <= 6 && (BackReference().IsMatch(sentence) || SubjectlessPast().IsMatch(sentence) || TextWork().IsMatch(sentence));
     }
 
     /// <summary>
@@ -77,6 +77,13 @@ public static partial class ConversationStyle
 
     [GeneratedRegex(@"(?:^| )(?:ilki|ilkini|ilkinin|ilkine|birincisi|birincisini|ikincisi|ikincisini|ikincisinin|üçüncüsü|üçüncüsünü|üçüncüsünün|sonuncusu|sonuncusunu|sonuncusunun|ortadaki|orası|oranın|oraya|orada|oradan|bunlardan|onlardan|hangisi|hangisini)(?: |$)")]
     private static partial Regex BackReference();
+
+    /// <summary>
+    /// Az önceki metne dönük metin işi ("bunu türkçe özetle", "şunu kısalt"): gündem ve kişisel kayıtlar eklenince model
+    /// İngilizce bir toplantı notunu özetlemek yerine kirayı ve Mert'i aramayı sayıyordu.
+    /// </summary>
+    [GeneratedRegex(@"(?:^| )(?:bunu|şunu|onu|bunları|onları|yukarıdakini|metni|yazıyı)(?: [a-zçğıöşü]+)? (?:özetle|özetler|özetlesene|çevir|çevirir|çevirsene|kısalt|açıkla|tercüme)")]
+    private static partial Regex TextWork();
 
     // Öznesiz geçmiş zaman sorusu son cevaptaki şeyi sorar: "saat kaçtaydı", "peki ne zamandı". Durum satırındaki şu anki
     // saat eklenince model "Saat 21:42'ydi" diyordu.
