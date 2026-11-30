@@ -124,6 +124,7 @@ public static partial class TurkishTime
                 "saniye" => now.AddSeconds(amount),
                 "saat" => now.AddHours(amount),
                 "gün" => now.AddDays(amount),
+                "hafta" => now.AddDays(7 * amount),
                 _ => now.AddMinutes(amount)
             };
         }
@@ -465,7 +466,7 @@ public static partial class TurkishTime
         return today.AddDays(ahead == 0 ? 7 : ahead);
     }
 
-    [GeneratedRegex(@"(?<n>[\p{L}\d,.]+(?: buçuk| [\p{L}]+)?) (?<u>saniye|dakika|saat|gün) (?:sonra|içinde)")]
+    [GeneratedRegex(@"(?<n>[\p{L}\d,.]+(?: buçuk| [\p{L}]+)?) (?<u>saniye|dakika|saat|gün|hafta) (?:sonra|içinde)")]
     private static partial Regex Relative();
 
     [GeneratedRegex(@"(?:'?(?:dan|den|tan|ten))? (?<n>\d+|bir|iki|üç|dört|beş|altı|yedi) gün (?<d>önce|sonra)\b")]

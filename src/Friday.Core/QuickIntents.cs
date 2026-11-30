@@ -940,7 +940,7 @@ public static partial class QuickIntents
 
     // "<zaman> <not> hatırlat"; zaman: "yarın 9'da", "saat 15:30'da", "akşam 8'de", "pazartesi sabah", "öğleden sonra 3'te",
     // "23 kasım'da", "ayın 15'inde"
-    [GeneratedRegex(@"^(?<when>(?:(?:\d{1,2} (?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)|ayın \d{1,2})(?:['’]?\p{L}+)? ?)?(?:(?:bugün|yarından sonra|yarın|öbür gün|ertesi gün|hafta sonu|haftasonu|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)(?: günü)? ?)?(?:(?:sabahı|sabah|öğleden sonra|öğlen|öğle|akşamı|akşam|gecesi|gece) ?)?(?:saat ?)?(?:\d{1,2}(?:[:.]\d{2})?(?:['’]?(?:de|da|te|ta))?)?) (?!(?:dakika|saniye|saat|gün|buçuk)\b)(?:bana )?(?<note>.+?) (?:için )?(?:beni |bana )?(?:hatırlat|hatırlatır mısın|uyar|haber ver)$")]
+    [GeneratedRegex(@"^(?<when>(?:(?:\d{1,2} (?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)|ayın \d{1,2})(?:['’]?\p{L}+)? ?)?(?:(?:bugün|yarından sonra|yarın|öbür gün|ertesi gün|hafta sonu|haftasonu|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)(?: günü)? ?)?(?:(?:sabahı|sabah|öğleden sonra|öğlen|öğle|akşamı|akşam|gecesi|gece) ?)?(?:saat ?)?(?:\d{1,2}(?:[:.]\d{2})?(?:['’]?(?:de|da|te|ta))?)?) (?!(?:dakika|saniye|saat|gün|hafta|ay|yıl|buçuk)\b)(?:bana)?(?<note>.+?) (?:için )?(?:beni |bana )?(?:hatırlat|hatırlatır mısın|uyar|haber ver)$")]
     private static partial Regex ReminderRequest();
 
     [GeneratedRegex(@"^(?<x>.+? (?:var|olacak|lazım|gerek|gideceğim|gitmem lazım|yapacağım))[,]? (?:unutmayayım|unutturma|unutmamalıyım|unutmamam lazım|unutmamam gerek|aklında olsun)$")]

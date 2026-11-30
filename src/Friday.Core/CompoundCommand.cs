@@ -297,7 +297,7 @@ public static partial class CompoundCommand
     [GeneratedRegex(@"(?:dım|dim|dum|düm|tım|tim|tum|tüm|yorum|eceğim|acağım|ecek|acak|mış|miş|muş|müş|lazım|gerek)$")]
     private static partial Regex FiniteVerb();
 
-    [GeneratedRegex(@"(?<=[\p{L}'’)])[.!?]+\s+|\s*[,;]\s*(?:(?:ve|sonra|ardından|ayrıca|bir de)\s+)?|\s+(?:ve(?:\s+(?:sonra|ardından))?|sonra|ardından|ayrıca|bir de)\s+|(?<=\s|^)(?<v>\p{L}{2,}(?:ıp|ip|up|üp))\s+", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(?<=[\p{L}'’)])[.!?]+\s+|\s*[,;]\s*(?:(?:ve|sonra|ardından|ayrıca|bir de)\s+)?|\s+(?:ve(?:\s+(?:sonra|ardından))?|ayrıca|bir de)\s+|(?<!\b(?:dakika|saniye|saat|gün|hafta|ay|yıl|biraz|az))\s+(?:sonra|ardından)\s+|(?<=\s|^)(?<v>\p{L}{2,}(?:ıp|ip|up|üp))\s+", RegexOptions.IgnoreCase)]
     private static partial Regex Boundary();
 
     [GeneratedRegex(@"\b((?:dakika|saat|saniye|gün) (?:sonra|önce)|sabah|akşam|öğlen|öğle|gece|bugün|yarın) (?:da|de)\b", RegexOptions.IgnoreCase)]

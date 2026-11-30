@@ -161,9 +161,14 @@ public static partial class ToolRetarget
         {
             ("harcama", "butce") => !BudgetSet().IsMatch(text),
             ("aliskanlik", "yaptim") => SumQuestion().IsMatch(text) && !text.Contains("işaretle", StringComparison.Ordinal),
+            // "Toplantı notu: … bunu kaydet": pano_kaydet panodaki metni kaydeder; kullanıcı panodan söz etmediyse yanlış içeriktir.
+            ("pano_kaydet", _) => !Clipboard().IsMatch(text),
             _ => false
         };
     }
+
+    [GeneratedRegex(@"pano|kopyala|yapıştırdığım|seçili|seçtiğim")]
+    private static partial Regex Clipboard();
 
     [GeneratedRegex(@"bütçe\p{L}* (?:[\p{L}\d.,'’]+ ){0,4}?(?:olsun|yap|ayarla|belirle|koy|çek|ayır|düşür|artır|güncelle)|aylık bütçe|bütçe(?:m|mi|yi) (?:kaldır|sil|sıfırla)")]
     private static partial Regex BudgetSet();

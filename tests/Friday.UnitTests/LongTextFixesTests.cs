@@ -467,3 +467,33 @@ public class RateRiddleTests
     [InlineData("1450 lira hesabı 4 kişi bölüşürsek kişi başı kaç", false)]
     public void Detects(string question, bool riddle) => Assert.Equal(riddle, AgentPlan.RateRiddle(question));
 }
+
+/// <summary>"1 hafta sonra hatırlat": süre sözündeki "sonra" bağlaç değildir; hafta da bir süre birimidir.</summary>
+public class WeekLaterTests
+{
+    [Fact]
+    public void WeekIsADuration()
+    {
+        var now = new DateTime(2026, 11, 30, 11, 0, 0);
+        Assert.Equal(now.AddDays(7), TurkishTime.Parse("1 hafta sonra", now));
+    }
+
+    [Fact]
+    public void DurationThenIsNotASplit()
+    {
+        const string Sentence = "raporu yapılacaklara ekle ve 1 hafta sonra hatırlat";
+        var parts = CompoundCommand.Split(Sentence, QuickIntents.Match(Sentence), text => QuickIntents.Match(text));
+        Assert.DoesNotContain(parts ?? [], part => part.Text.Trim() == "hatırlat");
+    }
+}
+
+/// <summary>"1 hafta sonra hatırlat" saat 1 sanılmaz; "listeye dahil ettim" bir iddiadır.</summary>
+public class WeekReminderAndClaimTests
+{
+    [Fact]
+    public void OneWeekLaterIsNotOneOClock() =>
+        Assert.NotEqual("1", QuickIntents.Match("1 hafta sonra hatırlat")?.Arguments.GetValueOrDefault("zaman"));
+
+    [Fact]
+    public void IncludedIsAClaim() => Assert.True(AgentPlan.ClaimsAction("Market listesine ekmek ve deterjanı dahil ettim."));
+}

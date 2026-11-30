@@ -338,7 +338,7 @@ public static partial class AgentPlan
     /// <summary>Bir işi yaptığını ya da yapacağını söyleyen kalıplar ("not ettim", "listene ekledim", "yarın hatırlatırım").</summary>
     private static readonly string[] Claims =
     [
-        "ekledim", "kaydettim", "not ettim", "not aldım", "notunu aldım", "notunu ettim", "notunu düştüm", "not düştüm", "notlarına ekledim", "notlarına yazdım", "kenara yazdım", "kenara not", "kurdum", "ayarladım", "oluşturdum", "hafızama", "aklıma yazdım",
+        "ekledim", "dahil ettim", "listene koydum", "listeye koydum", "kaydettim", "not ettim", "not aldım", "notunu aldım", "notunu ettim", "notunu düştüm", "not düştüm", "notlarına ekledim", "notlarına yazdım", "kenara yazdım", "kenara not", "kurdum", "ayarladım", "oluşturdum", "hafızama", "aklıma yazdım",
         "hatırlatacağım", "hatırlatırım", "haber vereceğim", "haber veririm", "aklımda tut", "unutmayacağım", "uyandıracağım",
         "uyandırırım", "takip edeceğim", "dürteceğim", "seslenirim", "sesleneceğim", "kaydedeceğim", "ekleyeceğim", "not edeceğim",
         "kaydediyorum", "ekliyorum", "not ediyorum", "kuruyorum", "hatırlatıyorum", "aktif ediyorum", "devreye alıyorum", "sessize alıyorum", "kapatıyorum", "susturuyorum", "yazdım bile", "listene attım", "listeye attım",
