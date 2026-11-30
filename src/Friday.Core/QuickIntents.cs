@@ -127,7 +127,7 @@ public static partial class QuickIntents
     }
 
     /// <summary>Metin taşıyan argümanlar: küçük harfe çevrilmiş cümleden alınsalar da asıl yazılışlarına döndürülür.</summary>
-    private static readonly string[] TextArguments = ["metin", "oge", "not", "aciklama", "bilgi", "icerik"];
+    private static readonly string[] TextArguments = ["metin", "oge", "not", "aciklama", "bilgi", "icerik", "alici", "istek"];
 
     /// <summary>
     /// Komutlar küçük harfli cümleden çıkarılır; "Ela'yı yüzmeden al" hatırlatması "ela'yı yüzmeden al" diye kaydedilip
@@ -177,6 +177,7 @@ public static partial class QuickIntents
             ?? DaySpanQuestion(sentence)
             ?? AgendaBatch(sentence)
             ?? AgendaAdd(sentence)
+            ?? Email(sentence)
             ?? Reading(sentence)
             ?? Closing(sentence)
             ?? Trigger(sentence, triggers ?? [])

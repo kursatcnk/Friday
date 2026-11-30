@@ -1,0 +1,29 @@
+using System.Text.RegularExpressions;
+
+namespace Friday.Core;
+
+public static partial class QuickIntents
+{
+    /// <summary>
+    /// "Patronum Ahmet Bey'e yarın izin istediğimi … anlatan uzun ve resmi bir e-posta taslağı hazırla": alıcı ve anlatılacaklar
+    /// doğrudan taslak aracına gider, metni yazma köprüsü yazar. Dil modeli bu istekte sık sık gizlice düşünüp 35-50 sn
+    /// sürüyor, bazen de "yapamadım" diyordu; aracın tek işi zaten bu ikisini iletmek.
+    /// </summary>
+    private static QuickCommand? Email(string sentence)
+    {
+        if (EmailRequest().Match(sentence) is not { Success: true } match)
+        {
+            return null;
+        }
+
+        var to = match.Groups["to"].Value.Trim();
+        var style = match.Groups["style"].Value.Trim();
+        var what = $"{match.Groups["what"].Value.Trim()} {match.Groups["verb"].Value}{(style.Length > 0 ? $" ({style} bir e-posta)" : "")}";
+        return to.Length < 2 || what.Split(' ').Length < 2
+            ? null
+            : Command("eposta_taslagi", ("alici", to), ("konu", ""), ("istek", what));
+    }
+
+    [GeneratedRegex(@"^(?<to>[\p{L} ]{2,40}?)['’]?(?:ye|ya|ne|na|e|a) (?<what>.+?) (?<verb>anlatan|içeren|isteyen|soran|bildiren|hakkında|ile ilgili)(?<style>(?: (?:uzun|kısa|resmi|kibar|samimi|ve))*) (?:bir )?(?:e-posta|eposta|e posta|mail)(?: taslağı)? (?:hazırla|yaz|oluştur|taslağı hazırla|taslağı oluştur)$")]
+    private static partial Regex EmailRequest();
+}

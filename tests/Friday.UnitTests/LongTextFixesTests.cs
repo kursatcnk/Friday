@@ -530,3 +530,19 @@ public class InlineSaveTests
         Assert.Equal("Geçen hafta", label);
     }
 }
+
+/// <summary>Açık e-posta taslağı istekleri hızlı yoldan taslak aracına gider.</summary>
+public class EmailQuickTests
+{
+    [Fact]
+    public void LongFormalDraft()
+    {
+        var command = QuickIntents.Match("patronum Ahmet Bey'e yarın izin istediğimi, projenin son durumunu ve dönünce yapacaklarımı anlatan uzun ve resmi bir e-posta taslağı hazırla");
+        Assert.Equal("eposta_taslagi", command?.Tool);
+        Assert.Equal("patronum Ahmet Bey", command!.Arguments["alici"]);
+        Assert.Contains("izin istediğimi", command.Arguments["istek"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ShortRequest() => Assert.Equal("eposta_taslagi", QuickIntents.Match("hocama izin isteyen bir mail yaz")?.Tool);
+}
