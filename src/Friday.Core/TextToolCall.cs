@@ -12,7 +12,7 @@ public static partial class TextToolCall
 {
     /// <summary>Metin (şimdiye kadar gelen kısmıyla) bilinen bir aracın çağrısı gibi mi başlıyor?</summary>
     public static bool Starts(string text, IReadOnlySet<string> names) =>
-        Head().Match(Unwrap(text)) is { Success: true } head && Resolve(head.Groups["n"].Value, names) is not null;
+        Head().Match(Unwrap(text)) is { Success: true } head && Named(head.Groups["n"].Value, names) is not null;
 
     /// <summary>
     /// Şimdiye kadar gelen metin henüz karar verilemeyecek kadar kısa ve bir araç adına benziyor mu ("eposta_tas",
@@ -25,7 +25,7 @@ public static partial class TextToolCall
     {
         var body = Unwrap(text);
         var head = Head().Match(body);
-        if (!head.Success || Resolve(head.Groups["n"].Value, names) is not { } name)
+        if (!head.Success || Named(head.Groups["n"].Value, names) is not var (name, action))
         {
             return null;
         }
@@ -44,8 +44,33 @@ public static partial class TextToolCall
             arguments[pair.Groups["k"].Value] = value;
         }
 
+        if (action is not null)
+        {
+            arguments.TryAdd("islem", action);
+        }
+
         return new ToolCall(name, arguments);
     }
+
+    /// <summary>
+    /// Yazılan adın aracı ve adın sonuna eklenmiş işlem: "not_ekle(metin=…)" → not, islem=ekle. Ölçümde "şunu bi kenara
+    /// yaz" isteğinde model notu böyle yazdı ve cevap olarak okundu, not alınmadı.
+    /// </summary>
+    private static (string Name, string? Action)? Named(string written, IReadOnlySet<string> names)
+    {
+        if (Resolve(written, names) is { } name)
+        {
+            return (name, null);
+        }
+
+        var cut = written.LastIndexOf('_');
+        return cut > 0 && Actions.Contains(written[(cut + 1)..]) && Resolve(written[..cut], names) is { } tool ? (tool, written[(cut + 1)..]) : null;
+    }
+
+    private static readonly HashSet<string> Actions = new(StringComparer.Ordinal)
+    {
+        "ekle", "sil", "listele", "oku", "tamamla", "ertele", "tasi", "cikar", "temizle"
+    };
 
     /// <summary>
     /// Yazılan adın gerçek araç adı: tam eşleşme, yoksa tire ve alt çizgi farkı yok sayılarak ("e-posta_taslagi",

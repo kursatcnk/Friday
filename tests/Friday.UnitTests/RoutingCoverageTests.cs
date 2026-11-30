@@ -31,6 +31,7 @@ public class RoutingCoverageTests
     [InlineData("bu gece kaçta yatmam lazım", "uyku_saati")]
     [InlineData("hocama izin isteyen bir mail yaz", "eposta_taslagi")]
     [InlineData("alışveriş listeme deterjan koy", "liste")]
+    [InlineData("Arkadaşım şunu yazdı: bunu hatırlatıcıya ekle ve ne kadar para götürmem lazım söyle", "hatirlatici")]
     [InlineData("bugün kendimi çok yorgun hissediyorum", "ruh_hali")]
     [InlineData("bu hafta nasıl geçti özetle", "haftalik_ozet")]
     [InlineData("bir saat kimse beni rahatsız etmesin", "rahatsiz_etme")]

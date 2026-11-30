@@ -1595,7 +1595,8 @@ public sealed class FridayAssistant : IDisposable
         // Yalnızca metin üzerinde iş isteyen bir yapıştırmada da eklenmez: özetin içine kira ve dişçi karışıyordu.
         var backReference = (ConversationStyle.RefersToLastAnswer(asked) && _memory.Messages.Any(message => message.Role == ChatRole.Assistant))
                             || pasted is { TextOnly: true };
-        var recalled = (pasted is { TextOnly: true } ? "" : MemoryRecall.Context(MemoryRecall.Relevant(memories, asked, MemoryRecall.PinnedItems(memories, DateOnly.FromDateTime(DateTime.Now)))))
+        var recalled = SpokenMath.TotalNote(asked, question)
+            + (pasted is { TextOnly: true } ? "" : MemoryRecall.Context(MemoryRecall.Relevant(memories, asked, MemoryRecall.PinnedItems(memories, DateOnly.FromDateTime(DateTime.Now)))))
             + (backReference ? "" : _tools.PersonalContext(asked))
             + (pasted is null ? _tools.ConversationContext(question, _memory.Messages.Where(message => message.Role == ChatRole.User).Select(message => message.Content).ToHashSet(StringComparer.Ordinal)) : "")
             + (backReference ? "" : _tools.Situation(DateTime.Now))
@@ -1641,7 +1642,11 @@ public sealed class FridayAssistant : IDisposable
                 .Append(_memory.Summary ?? "");
             var think = thinkOnRetry
                         || (round == 0 && !smallTalk && documents is null && pasted is not { TextOnly: true }
-                            && (multiStep || _settings.OllamaModel != FridaySettings.SmartTextModel || AgentPlan.NeedsThinking(asked, answered)));
+                            && (multiStep || _settings.OllamaModel != FridaySettings.SmartTextModel || AgentPlan.NeedsThinking(asked, answered)))
+                        // Yapıştırılan metinden bir değer hesaplatılıyorsa ("bir ay önceden çıkarsam ne kadar öderim") düşünülür:
+                        // düşünmeden model "iki aylık kira tutarında tazminat"ı ara sıra bir aylık sanıyordu.
+                        // Karşılaştırma ("hangisini seçmeliyim") düşünmeden de doğruydu ve 1,6 sn yerine 9 sn sürüyordu; yalnızca miktar.
+                        || (round == 0 && pasted is { TextOnly: true } && PastedText.AsksAmount(asked));
             thinkOnRetry = false;
             // Düşünme kapalıyken model yine de gizlice düşünüp dakikalarca susabiliyor (bkz. OllamaChatClient.MaxTokens);
             // ölçümde bu kısa yönerge onu tamamen önledi.
@@ -1872,6 +1877,16 @@ public sealed class FridayAssistant : IDisposable
                 return reply.ToString();
             }
 
+            // "Bunu hatırlatıcıya ekle": açıkça hatırlatma istenmişken zamanlı bir yapılacak işi eklenmez, hatırlatma kurulur.
+            for (var index = 0; index < calls.Count; index++)
+            {
+                if (ToolRetarget.AsReminder(calls[index], asked, calls, DateTime.Now) is { } reminder)
+                {
+                    FridayLog.Info("İstenen hatırlatmaydı; yapılacak işi yerine hatırlatma kuruluyor");
+                    calls[index] = reminder;
+                }
+            }
+
             _memory.Add(new ChatMessage(ChatRole.Assistant, content.ToString()) { ToolCalls = calls });
             if (calls.Count == 0)
             {
@@ -1923,7 +1938,8 @@ public sealed class FridayAssistant : IDisposable
                 }
 
                 if (calls.Count == 1 && (AssistantTools.AnswersDirectly(call.Name)
-                                         || (!multiStep && AssistantTools.ConfirmsDirectly(call) && AssistantTools.Speakable(result))))
+                                         || (!multiStep && AssistantTools.ConfirmsDirectly(call) && AssistantTools.Speakable(result)
+                                             && !ConversationStyle.AsksAlso(asked))))
                 {
                     // Görme modelinin cevabı doğrudan okunur; sohbet modeli arka planda yeniden yüklenir. Kayıt değiştiren
                     // komutların onay cümlesi de olduğu gibi okunur (bkz. AssistantTools.ConfirmsDirectly).

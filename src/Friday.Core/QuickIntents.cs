@@ -36,6 +36,54 @@ public static partial class QuickIntents
     /// <param name="triggers">Özel komutların ifadeleri ("baha"); cümlenin herhangi bir yerinde geçince çalışır.</param>
     public static QuickCommand? Match(string text, IEnumerable<string>? routines = null, IEnumerable<string>? triggers = null)
     {
+        var routineNames = routines?.ToList();
+        var triggerNames = triggers?.ToList();
+        return MatchOnce(text, routineNames, triggerNames)
+               ?? (TimeAfterVerb(text) is { } moved && MatchOnce(moved, routineNames, triggerNames) is { Tool: "hatirlatici", Tentative: false } reordered
+                   ? reordered
+                   : null);
+    }
+
+    /// <summary>
+    /// Fiilden sonra söylenen zaman öne alınır: "kira ödemesini her ay hatırlatsana ayın beşinde" → "her ayın 5'inde kira
+    /// ödemesini hatırlat", "faturayı hatırlat yarın sabah" → "yarın sabah faturayı hatırlat". Hızlı yol bu sırayı
+    /// tanımıyordu; model de ara sıra gizlice düşünüp 20 sn susuyor ya da kira tutarını soruyordu.
+    /// </summary>
+    public static string? TimeAfterVerb(string text)
+    {
+        var match = TrailingTime().Match(text.Trim());
+        if (!match.Success)
+        {
+            return null;
+        }
+
+        var when = TurkishTime.Spoken(match.Groups["t"].Value.Trim().ToLower(Turkish));
+        if (when.Split(' ').Length > 4 || TurkishTime.Parse(when, DateTime.Now) is null && !MonthDay().IsMatch(when))
+        {
+            return null;
+        }
+
+        var what = match.Groups["x"].Value.Trim().TrimEnd(',');
+        if (MonthDay().IsMatch(when) && EveryMonth().IsMatch(what))
+        {
+            // "her ay … ayın 5'inde" → "her ayın 5'inde …".
+            return $"her {when} {EveryMonth().Replace(what, " ").Trim()} hatırlat";
+        }
+
+        return $"{when} {what} hatırlat";
+    }
+
+    [GeneratedRegex(@"^(?<x>.+?),? (?:hatırlat|hatırlatsana|hatırlatır mısın|hatırlatırsın|unutturma)[,]? (?<t>[^,.!?]+?)[.!?]?$", RegexOptions.IgnoreCase)]
+    private static partial Regex TrailingTime();
+
+    [GeneratedRegex(@"^ayın \d{1,2}")]
+    private static partial Regex MonthDay();
+
+    [GeneratedRegex(@"(?:^| )her ay(?: |$)")]
+    private static partial Regex EveryMonth();
+
+    private static QuickCommand? MatchOnce(string text, IReadOnlyList<string>? routines, IReadOnlyList<string>? triggers)
+    {
         if (TypeText(text) is { } type)
         {
             return type;

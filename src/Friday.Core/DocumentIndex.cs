@@ -319,7 +319,8 @@ public static partial class AgentPlan
     private static readonly string[] Offers =
     [
         "kurabilirim", "ekleyebilirim", "hatırlatabilirim", "kaydedebilirim", "ayarlayabilirim", "not alabilirim", "belirleyelim",
-        "kurmamı ister", "eklememi ister", "hatırlatmamı ister", "kaydetmemi ister", "ayarlamamı ister"
+        "kurmamı ister", "eklememi ister", "hatırlatmamı ister", "kaydetmemi ister", "ayarlamamı ister",
+        "hatırlatayım mı", "ekleyeyim mi", "kurayım mı", "kaydedeyim mi", "not alayım mı", "not edeyim mi"
     ];
 
     [GeneratedRegex(@"\b(?:hatırlat|ekle|kaydet|ayarla|not al|not et|kur(?:ar|sana|ver|un)\b)")]

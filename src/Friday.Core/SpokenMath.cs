@@ -40,7 +40,34 @@ public static partial class SpokenMath
         var text = Spaces().Replace(sentence.ToLower(Turkish).Trim().TrimEnd('?', '.', '!'), " ");
         text = Lead().Replace(text, "");
         return Vat(text) ?? Installment(text) ?? Split(text) ?? Tip(text) ?? Discount(text) ?? ShareOf(text) ?? Change(text) ?? UnitPrice(text)
-               ?? Percent(text) ?? Convert(text) ?? Arithmetic(text);
+               ?? Total(text, quick: true) ?? Percent(text) ?? Convert(text) ?? Arithmetic(text);
+    }
+
+    /// <summary>
+    /// Mesajdaki tutarların toplamı istenmişse modele verilecek hesap satırı ("[Hesaplandı: …]"); değilse boş. Yapıştırılan
+    /// bir fatura listesinde model 4.705 yerine 5.205 demişti; toplama kodla yapılır, model yalnızca söyler.
+    /// </summary>
+    /// <param name="request">Kullanıcının kendi sözü: "toplam" orada geçmeli (yapıştırılan bir raporun "toplam ciro"su sayılmaz).</param>
+    /// <param name="text">Tutarların arandığı bütün mesaj.</param>
+    public static string TotalNote(string request, string text) =>
+        TotalWords().IsMatch(request.ToLower(Turkish)) && Total(Spaces().Replace(text.ToLower(Turkish), " "), quick: false) is { } total
+            ? $"\n[Hesaplandı: {total}]"
+            : "";
+
+    /// <summary>
+    /// "Elektrik 845 TL, doğalgaz 1.320 TL … toplam ne kadar ödüyorum" → 4.705. Hızlı yolda harcama bildiren cümleler
+    /// ("kahveye 80, markete 200 lira harcadım, toplam ne kadar") alınmaz: onlar önce kaydedilmelidir.
+    /// </summary>
+    private static string? Total(string text, bool quick)
+    {
+        if (!TotalWords().IsMatch(text) || (quick && SpentWords().IsMatch(text)))
+        {
+            return null;
+        }
+
+        var amounts = AmountWithUnit().Matches(text).Select(match => Number(match.Groups["a"].Value)).OfType<double>().ToList();
+        return amounts.Count < 2 ? null
+            : $"Toplam {Format(Math.Round(amounts.Sum(), 2))} lira ({string.Join(" + ", amounts.Select(Format))}).";
     }
 
     /// <summary>
@@ -404,6 +431,15 @@ public static partial class SpokenMath
 
     [GeneratedRegex(@"^(?<a>\d+(?:[.,]\d+)?) (?<u>[\p{L}]+(?: [\p{L}]+)?) (?<p>\d+(?:[.,]\d+)?) (?:lira|tl)\S*(?: ise| tutarsa| tutuyorsa| ediyorsa)?,? (?:peki )?(?<b>\d+(?:[.,]\d+)?) ?(?<u2>(?:[\p{L}]+ ){0,2}?)(?:kaç|ne kadar|ne tutar|ne eder)")]
     private static partial Regex UnitPriceRequest();
+
+    [GeneratedRegex(@"\btoplam|hepsi ne kadar|ne kadar ödüyorum|ne kadar ediyor|ne kadar tutuyor|ne kadar eder|hepsi kaç")]
+    private static partial Regex TotalWords();
+
+    [GeneratedRegex(@"harcadım|ödedim|verdim|aldım|bıraktım|tuttu\b")]
+    private static partial Regex SpentWords();
+
+    [GeneratedRegex(@"(?<a>\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?) ?(?:tl\b|lira|₺)")]
+    private static partial Regex AmountWithUnit();
 }
 
 /// <summary>"Yılbaşına kaç gün kaldı", "29 Ekim'e kaç gün var", "doğum günüme kaç gün kaldı" (hafızadan).</summary>

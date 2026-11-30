@@ -26,6 +26,25 @@ public static partial class ConversationStyle
     }
 
     /// <summary>
+    /// İstek bir işin yanında ayrıca bir şey soruyor mu ("hatırlatıcıya ekle ve ne kadar para götürmem lazım söyle",
+    /// "kahveye 80 lira harcadım, bu ay toplam ne kadar oldu")? O zaman kayıt aracının onay cümlesi okunup tur bitirilmez;
+    /// model sorunun cevabını da söyler. Ölçümde para sorusu hiç cevaplanmıyordu. Birden çok kayıt isteyen sözler ("her ders
+    /// için hatırlatma kur", "hepsini ekle", "ikisini de") de sayılır: model ilk turda tek çağrı yapınca onay okunup tur
+    /// bitiyor, öteki dersler kurulmuyordu.
+    /// </summary>
+    public static bool AsksAlso(string request)
+    {
+        var text = request.ToLower(Turkish);
+        return Question().IsMatch(text) || Several().IsMatch(text);
+    }
+
+    [GeneratedRegex(@"\b(?:ne kadar|kaç|kaçta|ne zaman|nerede|neden|niye|nasıl|hangi|kim|kimin)\b")]
+    private static partial Regex Question();
+
+    [GeneratedRegex(@"\b(?:her (?:biri|birini|birine|ders|gün|madde|iş|toplantı)|hepsi|hepsini|hepsine|tümünü|tamamını|ikisini|üçünü|dördünü)")]
+    private static partial Regex Several();
+
+    /// <summary>
     /// Kısa, bir önceki cevaba dönük soru mu? ("ilki nerede", "ikincisi ne kadar", "orası uzak mı", "bunlardan hangisi
     /// ucuz"). Bu sorulara günün durumu ve kişisel kayıtlar eklenmez: model "ilki"ni son cevabındaki liste yerine durum
     /// satırındaki işlere bağlayıp "Kirayı ödemen gerekiyor" diyebiliyordu.
