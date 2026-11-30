@@ -456,3 +456,14 @@ public class PronounNoteTests
     [InlineData("süt almayı not al", false)]
     public void Recognises(string text, bool expected) => Assert.Equal(expected, FollowUp.IsPronounNote(text));
 }
+
+/// <summary>Süre-oran bilmeceleri düşünülerek cevaplanır.</summary>
+public class RateRiddleTests
+{
+    [Theory]
+    [InlineData("3 yumurtayı 5 dakikada haşlıyorsam 6 yumurta kaç dakikada haşlanır", true)]
+    [InlineData("5 makine 5 ürünü 5 dakikada yapıyorsa 100 makine 100 ürünü kaç dakikada yapar", true)]
+    [InlineData("makarna için 9 dakika tut", false)]
+    [InlineData("1450 lira hesabı 4 kişi bölüşürsek kişi başı kaç", false)]
+    public void Detects(string question, bool riddle) => Assert.Equal(riddle, AgentPlan.RateRiddle(question));
+}

@@ -249,7 +249,16 @@ public static partial class AgentPlan
     /// ilk cümleyi 12 sn'ye çıkarıyordu; artık sorunun bir değer sorması da gerekir.
     /// </remarks>
     public static bool NeedsThinking(string question, IEnumerable<string> earlierAnswers) =>
-        IsFactual(question) && AsksForValue(question) && earlierAnswers.Any(answer => answer.Any(char.IsDigit));
+        (IsFactual(question) && AsksForValue(question) && earlierAnswers.Any(answer => answer.Any(char.IsDigit))) || RateRiddle(question);
+
+    /// <summary>
+    /// Süre-oran bilmecesi mi ("3 yumurtayı 5 dakikada haşlıyorsam 6 yumurta kaç dakikada haşlanır")? Düşünmeden model
+    /// "süre değişmez" deyip yine de 10 dakika diyordu; bu sorular kısa ve seyrek, düşünme payı kabul edilebilir.
+    /// </summary>
+    public static bool RateRiddle(string question) => RateQuestion().IsMatch(question.ToLower(CultureInfo.GetCultureInfo("tr-TR")));
+
+    [GeneratedRegex(@"\d+ .{0,40}?\d+ (?:dakikada|saatte|günde|saniyede)\b.{0,60}?\d+ .{0,40}?kaç (?:dakikada|saatte|günde|saniyede)")]
+    private static partial Regex RateQuestion();
 
     private static readonly string[] ValueWords =
     [
