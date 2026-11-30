@@ -79,6 +79,11 @@ public static partial class QuickIntents
     [GeneratedRegex(@"\b(?:ekle|yaz|kaydet|sil|kapat|gönder|başlat|kur|listeye|yapılacaklara|notlarıma)\b")]
     private static partial Regex CommandVerb();
 
+    private const string DayOrHour = @"(?:bugün|yarın|öbür gün|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar|(?:saat )?\d{1,2}(?:[:.]\d{2})?)(?:['’]?(?:de|da|te|ta|ye|ya|e|a))?";
+
+    [GeneratedRegex(@"^(?:[^,]+, ?)?(?<x>\p{L}[\p{L}'’]*(?: \p{L}[\p{L}'’]*){0,2}) (?<old>" + DayOrHour + @") değil,? (?<new>(?:(?:bugün|yarın|öbür gün|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)(?: günü)? ?)?(?:(?:sabah|öğleden sonra|öğlen|akşam|gece) ?)?(?:(?:saat )?\d{1,2}(?:[:.]\d{2})?)?(?:['’]?(?:de|da|te|ta|ye|ya|e|a))?)(?:'?(?:dı|di|du|dü|ydı|ydi))?$")]
+    private static partial Regex NotThenButThis();
+
     [GeneratedRegex(@"^ayın \d{1,2}")]
     private static partial Regex MonthDay();
 
@@ -603,6 +608,13 @@ public static partial class QuickIntents
             && !(move.Groups["x"].Value.Length == 0 && move.Groups["v"].Value == "ertele" && when.EndsWith("dakika", StringComparison.Ordinal)))
         {
             return Command("hatirlatici", ("islem", "tasi"), ("metin", move.Groups["x"].Value.Trim()), ("zaman", when));
+        }
+
+        // "Ben hep yanlış söylüyorum, dişçi yarın değil perşembe": söylenen gün ya da saat düzeltmesi bir taşımadır. Model
+        // "güncelledim" deyip hiçbir şey yapmıyor, yinelemede de hatırlatma kurmayı teklif ediyordu (16 sn).
+        if (NotThenButThis().Match(sentence) is { Success: true } fix)
+        {
+            return Command("hatirlatici", ("islem", "tasi"), ("metin", fix.Groups["x"].Value.Trim()), ("zaman", fix.Groups["new"].Value.Trim()));
         }
 
         // "Dişçiye ne zaman gidiyordum", "Mert'i ne zaman arayacaktım", "toplantı ne zamandı": kayıtlı hatırlatmadan.

@@ -8,6 +8,9 @@ public sealed partial class AssistantTools
 {
     private static readonly TimeSpan ReminderTick = TimeSpan.FromSeconds(10);
 
+    [System.Text.RegularExpressions.GeneratedRegex(@"^(?:ondan (?:önce|sonra)|daha sonra|sonra|önce|ardından)\s+", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex ReminderLead();
+
     private readonly object _clockGate = new();
     private Timer? _reminderClock;
 
@@ -99,6 +102,9 @@ public sealed partial class AssistantTools
                 var movedSubject = TurkishGrammar.ToYou(move.New.Text.Trim());
                 return $"Tamam, {TurkishTime.Describe(move.New.Due, now)} {(movedSubject.Length == 0 ? "haber veririm" : $"{movedSubject} hatırlatırım")} (önce {TurkishTime.Describe(move.Old.Due, now)} idi).";
             default:
+                // "Ondan önce evi toplamam lazım,": sıra sözü ve sondaki noktalama hatırlatmanın metnine girmez.
+                text = ReminderLead().Replace(text.Trim(), "").TrimEnd(',', ';', ':', ' ');
+
                 // "İlaç saatlerimi kur: sabah 9, öğlen 1, akşam 9": model saatleri tek çağrıda virgülle yazdı ve yalnızca biri
                 // kuruluyordu; her saat ayrı bir hatırlatma olur.
                 if (repeat.Length == 0 && ToolRetarget.SeveralTimes(when, now) is { } times)

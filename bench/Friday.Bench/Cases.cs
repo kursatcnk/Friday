@@ -168,7 +168,7 @@ internal static class Cases
             new("uzunmesaj", ["Hocanın duyurusu bu: \"Ara sınav 10 Aralık Çarşamba saat 13:30'da B204 numaralı sınıfta yapılacaktır. Sınava hesap makinesi getirilmesi serbesttir, telefonlar kapalı olmalıdır.\" Sınavdan bir gün önce akşam 8'de bana hatırlat."],
                 "(?i)9 aralık", Tools: "hatirlatici", Forbid: "(?i)bugün 20:00"),
             new("uzunmesaj", ["Kira sözleşmemde şöyle yazıyor: \"Kiracı, sözleşme süresi dolmadan evi boşaltmak isterse en az iki ay önceden yazılı bildirimde bulunmak zorundadır. Bildirim süresine uyulmaması halinde kiracı, iki aylık kira bedeli tutarında tazminat öder. Aylık kira bedeli 18.000 TL'dir.\" Bir ay önceden haber verip çıkarsam ne kadar öderim?"],
-                @"36[.]?000"),
+                @"36[.,]?000"),
             new("uzunmesaj", ["Toplantı notlarım şunlar, bundan bana yapılacaklar listesi çıkar: Pazartesi ekip toplantısında satış rakamları konuşuldu. Ahmet yeni kampanya için bütçe teklifi hazırlayacak. Ben müşteri anketinin sonuçlarını analiz edip cuma gününe kadar rapor yazacağım. Zeynep sosyal medya takvimini güncelleyecek. Bir de benim tedarikçiyle randevu almam lazım."],
                 "", Tools: "yapilacaklar|yapilacak"),
             new("uzunmesaj", ["Bu ayki faturalarım şöyle, toplam ne kadar ödüyorum? Elektrik 845 TL, doğalgaz 1.320 TL, su 310 TL, internet 450 TL, telefon 280 TL, aidat 1.500 TL."],

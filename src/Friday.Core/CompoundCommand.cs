@@ -61,7 +61,7 @@ public static partial class CompoundCommand
     /// </summary>
     public static IReadOnlyList<CompoundPart>? Split(string text, QuickCommand? whole, Func<string, QuickCommand?> match)
     {
-        if (whole is { Tentative: false } && FreeText.Contains(whole.Tool) && !Swallowed(whole))
+        if (whole is { Tentative: false } && FreeText.Contains(whole.Tool) && !Swallowed(whole) && !IgnoresMost(text, whole))
         {
             return null;
         }
@@ -313,6 +313,23 @@ public static partial class CompoundCommand
     /// Tek harcamanın açıklaması başka bir tutarı yutmuş mu ("markete 150, kahveye 60 lira harcadım" → açıklama "markete
     /// 150, kahveye")? O zaman parçalara bölünüş, hepsi aynı araç olsa da seçilir.
     /// </summary>
+    private static bool IgnoresMost(string text, QuickCommand whole)
+    {
+        // "Annem yarın öğlen 12'de geliyor, …, 11'de hatırlat. Bir de market listesine çay ve şeker ekle.": bütün mesaj son
+        // cümlenin liste komutu sayılıyor, öndeki hatırlatma yutuluyordu. Birden çok cümleli mesajda komutun metni mesajın
+        // küçük bir kısmıysa bütün eşleşme bölünmeyi engellemez.
+        if (!SentenceBreak().IsMatch(text.Trim()))
+        {
+            return false;
+        }
+
+        var covered = whole.Arguments.Values.Where(value => value.Length > 2).Sum(value => value.Length);
+        return covered < text.Length * 0.4;
+    }
+
+    [GeneratedRegex(@"[.!?]\s+\p{L}")]
+    private static partial Regex SentenceBreak();
+
     private static bool SwallowedAmount(QuickCommand whole) =>
         whole.Tool == "harcama" && (whole.Arguments.GetValueOrDefault("aciklama") ?? "").Any(char.IsDigit);
 }

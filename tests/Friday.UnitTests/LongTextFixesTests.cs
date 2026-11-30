@@ -391,3 +391,57 @@ public class QuietStartParseTests
     public void ParsesTheStart(string start, int hour) =>
         Assert.Equal(hour, TurkishTime.Parse(start, new DateTime(2026, 11, 30, 10, 0, 0))?.Hour);
 }
+
+/// <summary>İstenmeyen ayar ve kayıt değişiklikleri engellenir.</summary>
+public class UnaskedChangeTests
+{
+    private static ToolCall Call(string name, params (string Key, string Value)[] arguments) =>
+        new(name, arguments.ToDictionary(pair => pair.Key, pair => pair.Value));
+
+    [Fact]
+    public void GiftQuestionDoesNotSetTheBudget() =>
+        Assert.True(ToolRetarget.UnaskedRemoval(Call("harcama", ("islem", "butce"), ("tutar", "1000")), "annemin doğum gününe ne alsam, bütçem 1000 lira"));
+
+    [Theory]
+    [InlineData("aylık bütçem 5000 lira olsun")]
+    [InlineData("bütçeyi 4000'e çek")]
+    public void AskedBudgetPasses(string request) =>
+        Assert.False(ToolRetarget.UnaskedRemoval(Call("harcama", ("islem", "butce"), ("tutar", "5000")), request));
+
+    [Fact]
+    public void SumQuestionDoesNotMarkHabits() =>
+        Assert.True(ToolRetarget.UnaskedRemoval(Call("aliskanlik", ("islem", "yaptim"), ("ad", "bu hafta 3 gün spora")),
+            "bu hafta 3 gün spora gittim, her seferinde 45 dakika koştum, toplam kaç saat koşmuşum"));
+}
+
+/// <summary>Son cümlenin komutu birden çok cümleli mesajın tamamını yutmaz.</summary>
+public class LastSentenceSwallowTests
+{
+    [Fact]
+    public void ReminderBeforeTheListIsKept()
+    {
+        const string Message = "Annem yarın öğlen 12'de geliyor, ondan önce evi toplamam lazım, 11'de hatırlat. Bir de market listesine çay ve şeker ekle.";
+        var parts = CompoundCommand.Split(Message, QuickIntents.Match(Message), text => QuickIntents.Match(text));
+        Assert.NotNull(parts);
+        Assert.Contains(parts, part => part.Command.Tool == "liste");
+        Assert.Contains(parts, part => part.Command.Tool is "hatirlatici" || part.Command.Tool == CompoundCommand.ForModel.Tool);
+    }
+}
+
+/// <summary>"Dişçi yarın değil perşembe": söylenen zaman düzeltmesi hatırlatma taşımasıdır.</summary>
+public class NotThenButThisTests
+{
+    [Theory]
+    [InlineData("ben hep yanlış söylüyorum, dişçi yarın değil perşembe", "dişçi", "perşembe")]
+    [InlineData("toplantı 3'te değil 4'te", "toplantı", "4'te")]
+    public void MovesTheReminder(string sentence, string what, string when)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("tasi", command?.Arguments.GetValueOrDefault("islem"));
+        Assert.Equal(what, command!.Arguments["metin"]);
+        Assert.Equal(when, command.Arguments["zaman"]);
+    }
+
+    [Fact]
+    public void PlainNegationIsNot() => Assert.NotEqual("hatirlatici", QuickIntents.Match("bu kitap güzel değil")?.Tool);
+}

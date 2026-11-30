@@ -147,7 +147,31 @@ public static partial class ToolRetarget
     /// Kayıt silen ya da iptal eden bir çağrı, kullanıcının sözünde silme, iptal ya da bitirme yokken mi yapılıyor? Ölçümde
     /// "bu akşam 9'dan sonra bildirim gelmesin" isteğine model çalışan iki zamanlayıcıyı iptal etti.
     /// </summary>
-    public static bool UnaskedRemoval(ToolCall call, string request)
+    public static bool UnaskedRemoval(ToolCall call, string request) => UnaskedDelete(call, request) || UnaskedChange(call, request);
+
+    /// <summary>
+    /// Kullanıcı istemeden ayar ya da kayıt değiştiren çağrılar: "annemin doğum gününe ne alsam, bütçem 1000 lira" aylık
+    /// bütçeyi 1000'e çekmişti; "3 gün spora gittim, toplam kaç saat koşmuşum" iki anlamsız alışkanlık kaydı yapmıştı.
+    /// </summary>
+    private static bool UnaskedChange(ToolCall call, string request)
+    {
+        var text = request.ToLower(Turkish);
+        var action = call.Arguments.GetValueOrDefault("islem")?.ToLower(Turkish) ?? "";
+        return (call.Name, action) switch
+        {
+            ("harcama", "butce") => !BudgetSet().IsMatch(text),
+            ("aliskanlik", "yaptim") => SumQuestion().IsMatch(text) && !text.Contains("işaretle", StringComparison.Ordinal),
+            _ => false
+        };
+    }
+
+    [GeneratedRegex(@"bütçe\p{L}* (?:[\p{L}\d.,'’]+ ){0,4}?(?:olsun|yap|ayarla|belirle|koy|çek|ayır|düşür|artır|güncelle)|aylık bütçe|bütçe(?:m|mi|yi) (?:kaldır|sil|sıfırla)")]
+    private static partial Regex BudgetSet();
+
+    [GeneratedRegex(@"\b(?:kaç|ne kadar|toplam|hesapla)\b")]
+    private static partial Regex SumQuestion();
+
+    private static bool UnaskedDelete(ToolCall call, string request)
     {
         var action = call.Arguments.GetValueOrDefault("islem")?.Trim('<', '|', '"', '>', ' ').ToLower(Turkish) ?? "";
         var removing = (call.Name, action) switch

@@ -1071,6 +1071,15 @@ public sealed class FridayAssistant : IDisposable
         var forModel = parts.Where(part => part.Command.Tool == CompoundCommand.ForModel.Tool).Select(part => part.Text).ToList();
         foreach (var part in parts.Where(part => part.Command.Tool != CompoundCommand.ForModel.Tool))
         {
+            // "Annemin doğum gününe ne alsam, bütçem 1000 lira, …" parçası bir bütçe ayarı değildir; "3 gün spora gittim, toplam
+            // kaç saat koşmuşum" parçası alışkanlık kaydı değildir. Böyle parçalar mesajın geri kalanıyla modele gider.
+            if (ToolRetarget.UnaskedRemoval(new ToolCall(part.Command.Tool, part.Command.Arguments), message))
+            {
+                FridayLog.Info($"Birleşik komutta istenmeyen değişiklik atlandı: {part.Command.Tool} \"{part.Text}\"");
+                forModel.Add(part.Text);
+                continue;
+            }
+
             if (await RunQuickAsync(Repaired(part.Command, message), cancellationToken).ConfigureAwait(false) is { Length: > 0 } said)
             {
                 replies.Add(said);
@@ -1578,6 +1587,12 @@ public sealed class FridayAssistant : IDisposable
         for (var found = 0; found < count; found++)
         {
             var next = flat.IndexOfAny(['.', '!', '?'], end + 1);
+            // "Bu ay toplam 6.400 lira": rakamlar arasındaki nokta binlik ayırıcıdır, cümle sonu değil ("toplam 6." kalıyordu).
+            while (next > 0 && next + 1 < flat.Length && char.IsDigit(flat[next - 1]) && char.IsDigit(flat[next + 1]))
+            {
+                next = flat.IndexOfAny(['.', '!', '?'], next + 1);
+            }
+
             if (next < 0)
             {
                 return flat;
