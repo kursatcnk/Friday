@@ -797,10 +797,12 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:bir )?önceki (?:şarkı|parça)(?:ya (?:geç|dön))?$")]
     private static partial Regex Previous();
 
-    [GeneratedRegex(@"^sesi (?:biraz )?(?:aç|artır|yükselt)$")]
+    // "Ses biraz az geldi, aç şunu": dil modeli bu basit istekte iki ölçümde de gizlice düşünüp 11-14 sn sustu.
+    [GeneratedRegex(@"^sesi (?:biraz )?(?:aç|artır|yükselt)$|^ses (?:biraz |çok )?(?:az|kısık|düşük)(?: geldi)?,? (?:sesi |onu |şunu )?(?:biraz )?(?:aç|artır|yükselt)(?: şunu| onu| biraz)?$|^(?:biraz )?(?:artır|yükselt) (?:şunu|onu|sesi)(?: biraz)?$")]
     private static partial Regex VolumeUp();
 
-    [GeneratedRegex(@"^sesi (?:biraz )?(?:kıs|azalt|düşür)$")]
+    // "Ses biraz fazla, kıs şunu".
+    [GeneratedRegex(@"^sesi (?:biraz )?(?:kıs|azalt|düşür)$|^ses (?:biraz |çok )?(?:fazla|yüksek)(?: geldi)?,? (?:sesi |onu |şunu )?(?:biraz )?(?:kıs|azalt|düşür)(?: şunu| onu| biraz)?$|^(?:biraz )?(?:kıs|azalt) (?:şunu|onu|sesi)(?: biraz)?$")]
     private static partial Regex VolumeDown();
 
     [GeneratedRegex(@"^(?:sesi (?:kapat|sustur)|sessize al)$")]

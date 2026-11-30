@@ -333,3 +333,14 @@ public class AmountFixTests
         Assert.Null(FollowUp.AmountFix("hayır, 10'du", last));
     }
 }
+
+/// <summary>Ses isteklerinin gündelik söylenişleri hızlı yoldan gider; modelde gizli düşünmeye takılıyordu.</summary>
+public class VolumePhrasingTests
+{
+    [Theory]
+    [InlineData("ses biraz fazla, kıs şunu", "ses_kis")]
+    [InlineData("ses çok yüksek kıs biraz", "ses_kis")]
+    [InlineData("kıs şunu", "ses_kis")]
+    [InlineData("ses az geldi, aç şunu", "ses_ac")]
+    public void Volume(string sentence, string command) => Assert.Equal(command, QuickIntents.Match(sentence)?.Arguments.GetValueOrDefault("komut"));
+}

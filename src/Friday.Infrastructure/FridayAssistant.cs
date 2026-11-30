@@ -83,6 +83,12 @@ public sealed class FridayAssistant : IDisposable
     /// <summary>"Yanlış anladın" bu kadar süre içinde son isteğe uygulanır.</summary>
     private static readonly TimeSpan CorrectionWindow = TimeSpan.FromMinutes(3);
 
+    /// <summary>Düşünme kapalı sıcak modelde ilk belirtecin en geç gelmesi gereken süre (bkz. AnswerAsync).</summary>
+    private static readonly TimeSpan SilenceLimit = TimeSpan.FromSeconds(4);
+
+    /// <summary>Son model çağrısından bu kadar süre geçmediyse model GPU'da yüklü sayılır.</summary>
+    private static readonly TimeSpan WarmWindow = TimeSpan.FromMinutes(10);
+
     /// <summary>Son istek: söz, hızlı yolda çalıştıysa aracı, cevap ve kayıtlarda yaptığı değişiklik.</summary>
     private LastTurn? _lastTurn;
 
@@ -1705,76 +1711,113 @@ public sealed class FridayAssistant : IDisposable
             var thinking = 0;
             var truncated = false;
             var textCall = false;
+            // Düşünme kapalıyken model gizlice düşünürse hiçbir şey akmaz ve 512 belirteç (~6 sn) boşa gider, ardından tur
+            // düşünme açık yinelenir. Sıcak modelde ilk belirteç ~2 sn içinde gelir (6.000 belirteçlik yeni komut 1,7 sn); bu
+            // sürede ne metin ne araç gelmezse akış kesilir ve yineleme hemen başlar. Soğuk modelde yükleme sürer, bekçi kurulmaz.
+            var warm = DateTime.Now - _brainUsedAt < WarmWindow;
             _brainUsedAt = DateTime.Now;
-            await foreach (var delta in _chat.StreamAsync(_settings.OllamaModel, messages, tools, cancellationToken, think).ConfigureAwait(false))
+            using var silence = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            if (!think && warm)
             {
-                thinking += delta.ThinkingLength;
-                truncated |= delta.Truncated;
-                if (delta.Timings is { } t)
-                {
-                    Diagnostics?.Invoke(this, string.Create(CultureInfo.InvariantCulture,
-                        $"komut {t.PromptTokens} belirteç {t.PromptMs:0} ms · düşünce {thinking} karakter · üretim {t.GeneratedTokens} belirteç {t.GenerateMs:0} ms · yükleme {t.LoadMs:0} ms"));
-                }
+                silence.CancelAfter(SilenceLimit);
+            }
 
-                calls.AddRange(delta.ToolCalls);
-                if (delta.Content.Length == 0)
+            var stream = _chat.StreamAsync(_settings.OllamaModel, messages, tools, silence.Token, think).GetAsyncEnumerator(silence.Token);
+            try
+            {
+                while (true)
                 {
-                    continue;
-                }
-
-                content.Append(delta.Content);
-                reply.Append(delta.Content);
-                // Model aracı düz metin olarak yazıyorsa ("eposta_taslagi(alici=…)") ne okunur ne gösterilir (bkz. TextToolCall).
-                var sofar = content.ToString();
-                textCall |= calls.Count == 0 && sofar.Length < 400 && TextToolCall.Starts(sofar, toolNames);
-                var undecided = !textCall && TextToolCall.MaybeStarts(sofar);
-                foreach (var sentence in chunker.Push(delta.Content))
-                {
-                    // Seçilen araçlar yetmediyse model "bunu yapamıyorum" der: cümle okunmaz, tur bütün araçlarla yinelenir.
-                    if (!widened && !multiStep && tools.Count > 0 && tools.Count < _tools.Definitions.Count && AgentPlan.SoundsUnable(sentence))
+                    try
                     {
-                        unable = true;
+                        if (!await stream.MoveNextAsync().ConfigureAwait(false))
+                        {
+                            break;
+                        }
+                    }
+                    catch (OperationCanceledException) when (silence.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+                    {
+                        FridayLog.Info($"Model {SilenceLimit.TotalSeconds:0} sn hiçbir şey söylemedi (gizli düşünme); akış kesildi");
                         break;
                     }
 
-                    // Bütün araçlar verilmişken (çok adımlı istek) de "yapamam" diyebiliyor; konusuna uyan aracı varsa
-                    // bir kez o araçlar adıyla anılarak yinelenir ("haberler.com.tr'deki haberi oku ve özetle").
-                    if (!reminded && tools.Count > 0 && (AgentPlan.SoundsUnable(sentence) || (_turnCalls.Count == 0 && AgentPlan.OffersInstead(sentence, question)))
-                        && ToolRouter.Topical(question) is { Count: > 0 } topical
-                        && topical.Any(name => tools.Any(tool => tool?["function"]?["name"]?.GetValue<string>() == name)))
+                    var delta = stream.Current;
+                    if (delta.Content.Length > 0 || delta.ToolCalls.Any())
                     {
-                        unable = true;
-                        remind = topical;
+                        silence.CancelAfter(Timeout.Infinite);
+                    }
+
+                    thinking += delta.ThinkingLength;
+                    truncated |= delta.Truncated;
+                    if (delta.Timings is { } t)
+                    {
+                        Diagnostics?.Invoke(this, string.Create(CultureInfo.InvariantCulture,
+                            $"komut {t.PromptTokens} belirteç {t.PromptMs:0} ms · düşünce {thinking} karakter · üretim {t.GeneratedTokens} belirteç {t.GenerateMs:0} ms · yükleme {t.LoadMs:0} ms"));
+                    }
+
+                    calls.AddRange(delta.ToolCalls);
+                    if (delta.Content.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    content.Append(delta.Content);
+                    reply.Append(delta.Content);
+                    // Model aracı düz metin olarak yazıyorsa ("eposta_taslagi(alici=…)") ne okunur ne gösterilir (bkz. TextToolCall).
+                    var sofar = content.ToString();
+                    textCall |= calls.Count == 0 && sofar.Length < 400 && TextToolCall.Starts(sofar, toolNames);
+                    var undecided = !textCall && TextToolCall.MaybeStarts(sofar);
+                    foreach (var sentence in chunker.Push(delta.Content))
+                    {
+                        // Seçilen araçlar yetmediyse model "bunu yapamıyorum" der: cümle okunmaz, tur bütün araçlarla yinelenir.
+                        if (!widened && !multiStep && tools.Count > 0 && tools.Count < _tools.Definitions.Count && AgentPlan.SoundsUnable(sentence))
+                        {
+                            unable = true;
+                            break;
+                        }
+
+                        // Bütün araçlar verilmişken (çok adımlı istek) de "yapamam" diyebiliyor; konusuna uyan aracı varsa
+                        // bir kez o araçlar adıyla anılarak yinelenir ("haberler.com.tr'deki haberi oku ve özetle").
+                        if (!reminded && tools.Count > 0 && (AgentPlan.SoundsUnable(sentence) || (_turnCalls.Count == 0 && AgentPlan.OffersInstead(sentence, question)))
+                            && ToolRouter.Topical(question) is { Count: > 0 } topical
+                            && topical.Any(name => tools.Any(tool => tool?["function"]?["name"]?.GetValue<string>() == name)))
+                        {
+                            unable = true;
+                            remind = topical;
+                            break;
+                        }
+
+                        // "Merhaba! Ben Friday…": istek yerine kendini tanıtma. Cümle okunmaz, tur bir kez uyarıyla yinelenir;
+                        // yine olursa cevap bu turda çalışan araçların sonuçlarından kurulur.
+                        if (AgentPlan.SelfIntro(sentence, question))
+                        {
+                            unable = true;
+                            introAgain = introduced;
+                            introduced = true;
+                            break;
+                        }
+
+                        // "Not ettim" gibi bir iş iddiası, araç çağrısı gelene kadar okunmaz (bkz. AgentPlan.ClaimsAction).
+                        held |= guardClaims && Unbacked(sentence);
+                        if (!held && !textCall)
+                        {
+                            SayUnlessFiller(sentence);
+                        }
+                    }
+
+                    if (unable)
+                    {
                         break;
                     }
 
-                    // "Merhaba! Ben Friday…": istek yerine kendini tanıtma. Cümle okunmaz, tur bir kez uyarıyla yinelenir;
-                    // yine olursa cevap bu turda çalışan araçların sonuçlarından kurulur.
-                    if (AgentPlan.SelfIntro(sentence, question))
+                    if (!held && !textCall && !undecided)
                     {
-                        unable = true;
-                        introAgain = introduced;
-                        introduced = true;
-                        break;
-                    }
-
-                    // "Not ettim" gibi bir iş iddiası, araç çağrısı gelene kadar okunmaz (bkz. AgentPlan.ClaimsAction).
-                    held |= guardClaims && Unbacked(sentence);
-                    if (!held && !textCall)
-                    {
-                        SayUnlessFiller(sentence);
+                        Show(reply.ToString());
                     }
                 }
-
-                if (unable)
-                {
-                    break;
-                }
-
-                if (!held && !textCall && !undecided)
-                {
-                    Show(reply.ToString());
-                }
+            }
+            finally
+            {
+                await stream.DisposeAsync().ConfigureAwait(false);
             }
 
             if (unable && introAgain)
