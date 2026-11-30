@@ -108,6 +108,15 @@ public static partial class TurkishTime
     public static DateTime? Parse(string phrase, DateTime now)
     {
         var text = Spaces().Replace(phrase.ToLower(Turkish).Trim(), " ");
+        // "10 Aralık bir gün önce akşam 8", "10 aralık'tan iki gün sonra": kayma söylenen tarihe göredir, şimdiye göre değil.
+        // Yapıştırılan bir sınav duyurusunda model böyle yazdı; kayma yok sayılıp sınav gününe kuruluyordu.
+        if (DateShift().Match(text) is { Success: true } shift && QuickIntents.ParseNumber(shift.Groups["n"].Value) is { } shiftDays
+            && Spaces().Replace(text.Remove(shift.Index, shift.Length), " ").Trim() is var anchor
+            && DateIn(Spoken(anchor), now) is not null && Parse(anchor, now) is { } anchored)
+        {
+            return anchored.AddDays(shift.Groups["d"].Value == "önce" ? -shiftDays : shiftDays);
+        }
+
         if (Relative().Match(text) is { Success: true } relative && QuickIntents.ParseNumber(relative.Groups["n"].Value) is { } amount)
         {
             return relative.Groups["u"].Value switch
@@ -458,6 +467,9 @@ public static partial class TurkishTime
 
     [GeneratedRegex(@"(?<n>[\p{L}\d,.]+(?: buçuk| [\p{L}]+)?) (?<u>saniye|dakika|saat|gün) (?:sonra|içinde)")]
     private static partial Regex Relative();
+
+    [GeneratedRegex(@"(?:'?(?:dan|den|tan|ten))? (?<n>\d+|bir|iki|üç|dört|beş|altı|yedi) gün (?<d>önce|sonra)\b")]
+    private static partial Regex DateShift();
 
     // "yarın sabah 9'da", "pazartesi 10:30'da", "akşam 8'de", "saat 15.30'da", "öğleden sonra 3'te", "yarın", "hafta sonu"
     [GeneratedRegex(@"(?:^|\s)(?<day>bugün|yarından sonra|yarın|öbür gün|ertesi gün|hafta sonu|haftasonu|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)?(?: ?(?<part>sabahı|sabah|öğleden sonra|öğlen|öğle|akşamüstü|akşam üstü|akşamı|akşam|gecesi|gece))?(?: ?(?:saat )?(?<h>\d{1,2})(?:[:.](?<m>\d{2}))?(?:['’]?(?:de|da|te|ta|ye|ya|e|a))?)?(?=\s|$)")]

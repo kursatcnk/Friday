@@ -272,7 +272,7 @@ public static partial class DayAgenda
         return null;
     }
 
-    [GeneratedRegex(@"ne var|neler var|planım|programım|program|işim var|işlerim|randevu|toplantı|boş muyum|müsait|meşgul|yapacağım|yapmam|gidiyor muyum|gideceğim|var mı|hatırlatma|son gün|ne yapıyorum|ajandam|takvimim")]
+    [GeneratedRegex(@"ne var|neler var|planım|programım|program|işim var|işlerim|randevu|toplantı|boş muyum|müsait|meşgul|yapacağım|yapmam|gidiyor muyum|gideceğim|var mı|hatırlatma|son gün|ne yapıyorum|ajandam|takvimim|kaçta|vardıb|varmış|ne zaman")]
     private static partial Regex Schedule();
 
     [GeneratedRegex(@"\b(?:dün|geçen|evvelsi gün)")]

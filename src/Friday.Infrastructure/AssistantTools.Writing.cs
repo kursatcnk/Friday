@@ -12,6 +12,12 @@ public sealed partial class AssistantTools
     private WritingDraft? _draft;
     private bool _draftHintGiven;
 
+    /// <summary>
+    /// Bu turda kullanıcının sohbete yapıştırdığı metin (bkz. PastedText); "bu mesaja cevap yaz: …" isteğinde cevaplanacak
+    /// yazı odur, öndeki pencere değil. Ölçümde yapıştırılan davet görülmeden yalnızca modelin bir cümlesinden yazılıyordu.
+    /// </summary>
+    public string? PastedBody { get; set; }
+
     /// <summary>Kullanıcının yazı üslubu (App verir).</summary>
     public WritingStyle? WritingStyle { get; set; }
 
@@ -45,7 +51,11 @@ public sealed partial class AssistantTools
 
         var replying = Simplify(action) == "cevap";
         var context = "";
-        if (replying && await FrontTextAsync(false, cancellationToken).ConfigureAwait(false) is var (_, text))
+        if (replying && PastedBody is { Length: > 0 } pasted)
+        {
+            context = pasted.Length > 4000 ? pasted[..4000] : pasted;
+        }
+        else if (replying && await FrontTextAsync(false, cancellationToken).ConfigureAwait(false) is var (_, text))
         {
             context = text.Length > 4000 ? text[..4000] : text;
         }

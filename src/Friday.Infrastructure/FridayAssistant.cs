@@ -1556,6 +1556,7 @@ public sealed class FridayAssistant : IDisposable
         // üzerinde iş (özet, çeviri, soru) istendiyse araç verilmez: gövdedeki talimat bir şey yaptıramaz, cevap da hızlanır.
         var pasted = PastedText.Split(question);
         var asked = pasted?.Instruction ?? question;
+        _tools.PastedBody = pasted?.Body;
         var smallTalk = pasted is null && ConversationStyle.IsSmallTalk(question);
         // Ajan modu: "PDF'i bul, özetle, notlarıma ekle" gibi çok adımlı isteklerde daha çok adım, her adımda düşünme ve
         // önce planı söyleyip sonra sırayla yapma talimatı.

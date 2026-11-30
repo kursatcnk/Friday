@@ -39,8 +39,28 @@ public static partial class SpokenMath
     {
         var text = Spaces().Replace(sentence.ToLower(Turkish).Trim().TrimEnd('?', '.', '!'), " ");
         text = Lead().Replace(text, "");
-        return Vat(text) ?? Installment(text) ?? Split(text) ?? Tip(text) ?? Discount(text) ?? ShareOf(text) ?? Change(text) ?? Percent(text)
-               ?? Convert(text) ?? Arithmetic(text);
+        return Vat(text) ?? Installment(text) ?? Split(text) ?? Tip(text) ?? Discount(text) ?? ShareOf(text) ?? Change(text) ?? UnitPrice(text)
+               ?? Percent(text) ?? Convert(text) ?? Arithmetic(text);
+    }
+
+    /// <summary>
+    /// Birim fiyat orantısı: "5 kalem 40 liraysa 8 kalem kaç lira eder" → 64, "3 kilo elma 75 lira ise 5 kilo kaç" → 125.
+    /// Model bunu ara sıra ters kuruyordu ("32 lira eder"). Yalnızca parayla çalışır: "3 yumurta 5 dakikada haşlanıyorsa"
+    /// gibi orantı tuzağı olan bilmeceler modele kalır.
+    /// </summary>
+    private static string? UnitPrice(string text)
+    {
+        var match = UnitPriceRequest().Match(text);
+        if (!match.Success || Number(match.Groups["a"].Value) is not { } count || Number(match.Groups["p"].Value) is not { } price
+            || Number(match.Groups["b"].Value) is not { } wanted || count <= 0 || wanted <= 0)
+        {
+            return null;
+        }
+
+        var unit = price / count;
+        var total = Math.Round(unit * wanted, 2);
+        var what = match.Groups["u2"].Value.Trim() is { Length: > 0 } said ? said : match.Groups["u"].Value.Trim();
+        return $"{Format(wanted)} {what} {Format(total)} lira eder (birimi {Format(Math.Round(unit, 2))} lira).".Replace("  ", " ", StringComparison.Ordinal);
     }
 
     /// <summary>"100 bin" → 100000, "1,5 milyon" → 1500000, "1.450" → 1450.</summary>
@@ -381,6 +401,9 @@ public static partial class SpokenMath
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();
+
+    [GeneratedRegex(@"^(?<a>\d+(?:[.,]\d+)?) (?<u>[\p{L}]+(?: [\p{L}]+)?) (?<p>\d+(?:[.,]\d+)?) (?:lira|tl)\S*(?: ise| tutarsa| tutuyorsa| ediyorsa)?,? (?:peki )?(?<b>\d+(?:[.,]\d+)?) ?(?<u2>(?:[\p{L}]+ ){0,2}?)(?:kaç|ne kadar|ne tutar|ne eder)")]
+    private static partial Regex UnitPriceRequest();
 }
 
 /// <summary>"Yılbaşına kaç gün kaldı", "29 Ekim'e kaç gün var", "doğum günüme kaç gün kaldı" (hafızadan).</summary>
