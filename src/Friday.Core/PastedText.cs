@@ -19,6 +19,67 @@ public sealed partial record PastedText(string Instruction, string Body, bool Te
     /// <summary>Bu uzunluktan kısa mesajlar yapıştırma sayılmaz.</summary>
     private const int MinimumMessage = 160;
 
+    /// <summary>
+    /// Modele olduğu gibi verilebilecek en uzun gövde (~3.500 belirteç). Bağlam 8.192 belirteç; 30.000 harflik bir metinde
+    /// Ollama komutu baştan kesti: sistem talimatı ve metnin başı gitti, özet markdown'la ve resmi dille geldi.
+    /// </summary>
+    public const int MaxBody = 12000;
+
+    /// <summary>İstek metnin tamamını mı istiyor (özet, ne anlatıyor) yoksa içinden bir şey mi soruyor?</summary>
+    public bool Summarizing => Instruction.Length == 0 || SummaryWord().IsMatch(Lower(Instruction));
+
+    /// <summary>Metni cümle sınırlarından en fazla <paramref name="size"/> harflik bölümlere ayırır.</summary>
+    public static IReadOnlyList<string> Chunks(string body, int size)
+    {
+        var chunks = new List<string>();
+        var current = new System.Text.StringBuilder();
+        foreach (var sentence in SentenceSplit().Split(body.Trim()).Where(sentence => sentence.Trim().Length > 0))
+        {
+            if (current.Length > 0 && current.Length + sentence.Length + 1 > size)
+            {
+                chunks.Add(current.ToString().Trim());
+                current.Clear();
+            }
+
+            current.Append(sentence.Trim()).Append(' ');
+        }
+
+        if (current.Length > 0)
+        {
+            chunks.Add(current.ToString().Trim());
+        }
+
+        return chunks;
+    }
+
+    /// <summary>
+    /// Uzun metnin soruyla en çok sözcük paylaşan bölümleri, sığdığı kadarıyla ve metindeki sırasıyla ("…" ile ayrılmış).
+    /// </summary>
+    public static string Relevant(string body, string question, int budget)
+    {
+        var asked = MemoryRecall.Words(question).Where(word => word.Length > 2).ToList();
+        var pieces = Chunks(body, 1500);
+        var chosen = pieces
+            .Select((piece, index) => (Index: index, Score: asked.Count(word => MemoryRecall.Words(piece).Any(other => MemoryRecall.Same(word, other)))))
+            .OrderByDescending(item => item.Score).ThenBy(item => item.Index)
+            .Aggregate(new List<int>(), (kept, item) =>
+            {
+                if (kept.Sum(index => pieces[index].Length) + pieces[item.Index].Length <= budget)
+                {
+                    kept.Add(item.Index);
+                }
+
+                return kept;
+            });
+        return string.Join("\n…\n", chosen.Order().Select(index => pieces[index]));
+    }
+
+    [GeneratedRegex(@"(?<=[.!?…])\s+|\n+")]
+    private static partial Regex SentenceSplit();
+
+    [GeneratedRegex(@"özet|anlat|ne diyor|ne yazıyor|kısalt|ana fikir|önemli noktalar|summar|explain")]
+    private static partial Regex SummaryWord();
+
     /// <summary>Yapıştırılan gövdenin en kısa hali.</summary>
     private const int MinimumBody = 120;
 

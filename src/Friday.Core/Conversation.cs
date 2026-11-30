@@ -154,6 +154,19 @@ public sealed class ConversationMemory
         }
     }
 
+    /// <summary>
+    /// Son kullanıcı mesajını değiştirir: bağlama sığmayan uzun bir yapıştırma kısaltılmış haliyle tutulur; yoksa sonraki
+    /// her soruda da baştaki talimat kesilirdi.
+    /// </summary>
+    public void ReplaceLastUser(string content)
+    {
+        var index = _messages.FindLastIndex(message => message.Role == ChatRole.User);
+        if (index >= 0)
+        {
+            _messages[index] = _messages[index] with { Content = content };
+        }
+    }
+
     public void Clear()
     {
         _messages.Clear();

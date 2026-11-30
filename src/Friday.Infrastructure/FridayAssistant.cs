@@ -1579,6 +1579,39 @@ public sealed class FridayAssistant : IDisposable
         Say(reply);
     }
 
+    /// <summary>
+    /// Bağlama sığmayan uzun bir yapıştırmayı sığdırır: özet istendiyse metin bölüm bölüm kısaca özetlenir ve cevap bu
+    /// özetlerden kurulur; bir şey soruluyorsa sorunun geçtiği bölümler seçilir. Sohbetteki mesaj da kısaltılmış haliyle
+    /// kalır. Ölçümde 30.000 harflik metinde Ollama komutu baştan kesti: talimat ve metnin başı gitti.
+    /// </summary>
+    private async Task FitPasteAsync(PastedText paste, CancellationToken cancellationToken)
+    {
+        string condensed;
+        if (paste.Summarizing)
+        {
+            var chunks = PastedText.Chunks(paste.Body, 7000);
+            Say($"Metin uzun, {chunks.Count} bölümde okuyorum.");
+            var digests = new List<string>();
+            foreach (var chunk in chunks)
+            {
+                Report(AssistantState.Thinking, $"Metni okuyorum ({digests.Count + 1}/{chunks.Count})…");
+                var digest = await _chat.CompleteAsync(_settings.OllamaModel,
+                    "Türkçe yaz. Verilen metin bölümünün en önemli bilgilerini (sayılar, tarihler, adlar dahil) 3-5 kısa düz cümleyle yaz. Yorum, başlık ya da madde işareti ekleme.",
+                    chunk, null, null, cancellationToken).ConfigureAwait(false);
+                digests.Add(digest.Trim());
+            }
+
+            condensed = "(Uzun metin bölüm bölüm özetlendi; aşağıdakiler sırasıyla bölüm özetleri:)\n" + string.Join("\n", digests.Select((text, index) => $"{index + 1}. bölüm: {text}"));
+        }
+        else
+        {
+            condensed = "(Metin çok uzun; aşağıdakiler soruyla ilgili bölümleri:)\n" + PastedText.Relevant(paste.Body, paste.Instruction, PastedText.MaxBody);
+        }
+
+        FridayLog.Info($"Uzun yapıştırma ({paste.Body.Length} harf) {(paste.Summarizing ? "bölüm bölüm özetlendi" : "soruyla ilgili bölümlere indirildi")}: {condensed.Length} harf");
+        _memory.ReplaceLastUser($"{paste.Instruction}\n\n{condensed}".Trim());
+    }
+
     /// <summary>Bir araç sonucunun ilk birkaç cümlesi (sesli okunacak kısa özet).</summary>
     private static string FirstSentences(string text, int count)
     {
@@ -1625,6 +1658,10 @@ public sealed class FridayAssistant : IDisposable
         var pasted = PastedText.Split(question);
         var asked = pasted?.Instruction ?? question;
         _tools.PastedBody = pasted?.Body;
+        if (pasted is { } paste && paste.Body.Length > PastedText.MaxBody)
+        {
+            await FitPasteAsync(paste, cancellationToken).ConfigureAwait(false);
+        }
         var smallTalk = pasted is null && ConversationStyle.IsSmallTalk(question);
         // Ajan modu: "PDF'i bul, özetle, notlarıma ekle" gibi çok adımlı isteklerde daha çok adım, her adımda düşünme ve
         // önce planı söyleyip sonra sırayla yapma talimatı.

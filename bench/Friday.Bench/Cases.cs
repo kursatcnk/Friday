@@ -22,6 +22,13 @@ internal static class Cases
 
     private const string NotKnown = "[Bb]ilmiyorum|bilgi(m)? yok|kayıt|söylemedin|hatırlamıyorum|bulamadım|paylaşmadın|elimde|bilgisine sahip değilim|bilmiyor|bulunmuyor|bulunmamakta";
 
+    /// <summary>Bağlam penceresine sığmayan (~30.000 harf) bir rapor; sorunun cevabı en sondadır.</summary>
+    private static readonly string LongReport = string.Join("\n\n", Enumerable.Repeat(
+        "Türkiye'de yenilenebilir enerji son on yılda hızla büyüdü. Güneş ve rüzgâr santrallerinin payı 2015'te yüzde 8 iken 2025 sonunda yüzde 27'ye ulaştı. " +
+        "Uzmanlar iletim altyapısının bu büyümeye ayak uyduramadığını, Ege ve Marmara'daki santrallerin şebeke darboğazları yüzünden üretimi kısmak zorunda kaldığını vurguluyor. " +
+        "Panellerin ve türbin parçalarının önemli bir kısmının ithal edilmesi cari açık üzerindeki olumlu etkiyi sınırlıyor; tarım arazilerinin güneş tarlasına dönüşmesi de tartışılıyor.", 60))
+        + "\n\nEk not: Raporun son sayfasında 2030 ara hedefinin 75 gigavat olduğu belirtiliyor.";
+
     public static IReadOnlyList<Case> For(DateTime now)
     {
         var today = DateOnly.FromDateTime(now);
@@ -239,6 +246,11 @@ internal static class Cases
             new("zeka", ["matematik ödevimi yapılacaklara ekle, sonra da 1 saat sonra hatırlat"], "", Tools: "yapilacak|yapilacaklar"),
             new("zeka", ["yarın sabah 8'de koşuya çıkacağım, akşam da 7'de yüzmeye, ikisini de hatırlat"], "19:00", Tools: "hatirlatici"),
             new("zeka", ["Ela'nın veli toplantısı perşembe 17:30'da, ajandama yaz"], "17:30", Tools: "hatirlatici|ajanda_ekle"),
+            new("zeka", ["annemin doğum gününe ne alsam, bütçem 1000 lira, kitap okumayı ve bahçeyle uğraşmayı seviyor"], "(?i)kitap|bahçe", ForbidTools: "harcama"),
+            new("zeka", ["bu hafta 3 gün spora gittim, her seferinde 45 dakika koştum, toplam kaç saat koşmuşum"], "(?i)2 saat 15|135", ForbidTools: "aliskanlik"),
+            new("zeka", ["ben hep yanlış söylüyorum, dişçi yarın değil perşembe"], "(?i)perşembe", Tools: "hatirlatici"),
+            new("uzunmesaj", [LongReport + "\n\nBu rapora göre 2030 ara hedefi kaç gigavat?"], @"\b75\b", Forbid: "###|\\*\\*"),
+            new("uzunmesaj", ["Annem yarın öğlen 12'de geliyor, ondan önce evi toplamam lazım, 11'de hatırlat. Bir de market listesine çay ve şeker ekle."], "11:00", Tools: "hatirlatici"),
             new("saat", ["Salı günü 10.25'e okul yaz, Çarşamba 10.22'ye deneme yaz, Cumartesi'ye deneme yaz."], "(?i)3 şey ekledim"),
             new("saat", ["yarın 3'te süt almaya gitmeyi hatırlat"], "15:00'te süt almaya gitmeyi"),
             new("komut", ["steamde güncellemem gereken oyunları söyle"], "", Tools: "steam"),

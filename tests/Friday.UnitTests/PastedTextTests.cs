@@ -107,3 +107,32 @@ public class PastedTextEdgeTests
     [InlineData("onu ingilizceye çevir")]
     public void TextWorkOnTheLastMessageIsABackReference(string sentence) => Assert.True(ConversationStyle.RefersToLastAnswer(sentence));
 }
+
+/// <summary>Bağlama sığmayan yapıştırmalar: bölümlere ayırma ve soruyla ilgili bölümleri seçme.</summary>
+public class LongPasteTests
+{
+    private static readonly string Filler = string.Join(" ", Enumerable.Repeat("Bu paragraf genel enerji politikası hakkında uzun bir açıklama içeriyor.", 40));
+
+    [Fact]
+    public void ChunksStayUnderTheSize()
+    {
+        var chunks = PastedText.Chunks(Filler + " " + Filler, 1000);
+        Assert.True(chunks.Count > 2);
+        Assert.All(chunks, chunk => Assert.True(chunk.Length <= 1000));
+    }
+
+    [Fact]
+    public void RelevantKeepsTheAnsweringPart()
+    {
+        var body = Filler + " Raporun son sayfasında 2030 ara hedefinin 75 gigavat olduğu belirtiliyor. " + Filler;
+        var fitted = PastedText.Relevant(body, "2030 ara hedefi kaç gigavat", 2000);
+        Assert.Contains("75 gigavat", fitted, StringComparison.Ordinal);
+        Assert.True(fitted.Length <= 2100);
+    }
+
+    [Theory]
+    [InlineData("Şu raporu 3 cümlede özetle", true)]
+    [InlineData("Bu rapora göre 2030 ara hedefi kaç gigavat?", false)]
+    public void KnowsWhenTheWholeTextIsWanted(string instruction, bool whole) =>
+        Assert.Equal(whole, new PastedText(instruction, "x", true).Summarizing);
+}
