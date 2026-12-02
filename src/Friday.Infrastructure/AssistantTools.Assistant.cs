@@ -308,6 +308,39 @@ public sealed partial class AssistantTools
         return new QuickReply($"{(desktop ? "Masaüstünde" : "İndirilenler'de")} {DownloadSorter.Summarize(plan)} var. Bunları Belgeler, Resimler gibi klasörlere ayırayım mı? Evet ya da hayır de.");
     }
 
+    /// <summary>
+    /// "dosya_duzenle": türe, aya ya da adı söylenen klasöre göre düzenleme planı (bkz. FileTidy). Plan kartta gösterilir,
+    /// "evet" denince taşınır; "düzenlemeyi geri al" hepsini geri koyar.
+    /// </summary>
+    private QuickReply TidyCommand(string place, string kind, string monthly, string target)
+    {
+        var request = new TidyRequest(place, kind.Length > 0 ? kind : null, monthly == "evet", target.Length > 0 ? target : null);
+        var (folder, name) = place switch
+        {
+            "masaustu" => (Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Masaüstü"),
+            "belgeler" => (Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Belgeler"),
+            "resimler" => (Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Resimler"),
+            _ => (WatchService.DownloadsFolder(), "İndirilenler")
+        };
+        if (!Directory.Exists(folder))
+        {
+            return new QuickReply($"{name} klasörünü bulamadım.");
+        }
+
+        var plan = FileTidy.Plan(folder, Directory.GetFiles(folder).Select(file => (file, File.GetLastWriteTime(file))), request, DateTime.Now);
+        if (plan.Count == 0)
+        {
+            return new QuickReply($"{name} klasöründe buna uyan, taşınacak bir dosya yok.");
+        }
+
+        Ask(name, _ => Task.FromResult(ApplySort(plan)));
+        ShowListCard(name, "", plan
+            .GroupBy(move => Path.GetRelativePath(folder, Path.GetDirectoryName(move.To)!))
+            .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(group => new CardRow(group.Key, $"{group.Count()} dosya")));
+        return new QuickReply($"{name} klasöründe {FileTidy.Describe(request, plan)} taşıyacağım. Onaylıyor musun? Evet ya da hayır de.");
+    }
+
     /// <summary>Bekleyen soruya verilen "evet" ya da "hayır".</summary>
     private async Task<QuickReply> ConfirmAsync(bool yes, CancellationToken cancellationToken)
     {
@@ -346,7 +379,7 @@ public sealed partial class AssistantTools
             File.WriteAllText(UndoFile, JsonSerializer.Serialize(done, UndoJson));
         }
 
-        ledger.Record(DataFlow.Local, "İndirilenler", $"{done.Count} dosya türlerine göre klasörlere taşındı (geri alınabilir)");
+        ledger.Record(DataFlow.Local, "İndirilenler", $"{done.Count} dosya klasörlere taşındı (geri alınabilir)");
         return new QuickReply(done.Count == plan.Count
             ? $"{done.Count} dosyayı klasörlere ayırdım. Beğenmezsen \"düzenlemeyi geri al\" de."
             : $"{done.Count} dosyayı taşıdım; {plan.Count - done.Count} dosya açık olduğu için yerinde kaldı.");

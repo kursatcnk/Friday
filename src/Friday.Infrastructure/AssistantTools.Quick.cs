@@ -180,6 +180,7 @@ public sealed partial class AssistantTools
                 "gunluk_sorusu" => new QuickReply(JournalQuestion(DateTime.Now, force: true) ?? "Günlük şu an hazır değil."),
                 "harcama" => ExpenseCommand(Arg("islem"), Arg("tutar"), Arg("aciklama"), Arg("donem"), Arg("kategori")),
                 "rutin_olustur" => new QuickReply(CreateRoutine(Arg("ad"), Arg("adimlar"), Arg("zaman"))),
+                "dosya_duzenle" => TidyCommand(Arg("yer"), Arg("tur"), Arg("aylik"), Arg("hedef")),
                 _ => null
             };
             return reply is not null && TakeCard() is { } card ? reply with { Card = card } : reply;

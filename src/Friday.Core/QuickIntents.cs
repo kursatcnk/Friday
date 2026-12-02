@@ -179,6 +179,7 @@ public static partial class QuickIntents
             ?? AgendaAdd(sentence)
             ?? Email(sentence)
             ?? RoutineCreate(sentence)
+            ?? Tidy(sentence)
             ?? Reading(sentence)
             ?? Closing(sentence)
             ?? Trigger(sentence, triggers ?? [])

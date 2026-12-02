@@ -29,6 +29,11 @@ public static partial class QuickIntents
         ? Command("rutin_olustur", ("ad", plan.Name), ("adimlar", string.Join("|", plan.Steps)), ("zaman", plan.Schedule))
         : null;
 
+    /// <summary>"İndirilenlerdeki PDF'leri aylara göre klasörle": türe, aya ya da adı söylenen klasöre göre düzenleme (bkz. FileTidy).</summary>
+    private static QuickCommand? Tidy(string sentence) => FileTidy.Parse(sentence) is { } request
+        ? Command("dosya_duzenle", ("yer", request.Place), ("tur", request.Kind ?? ""), ("aylik", request.ByMonth ? "evet" : ""), ("hedef", request.Target ?? ""))
+        : null;
+
     [GeneratedRegex(@"^(?<to>[\p{L} ]{2,40}?)['’]?(?:ye|ya|ne|na|e|a) (?<what>.+?) (?<verb>anlatan|içeren|isteyen|soran|bildiren|hakkında|ile ilgili)(?<style>(?: (?:uzun|kısa|resmi|kibar|samimi|ve))*) (?:bir )?(?:e-posta|eposta|e posta|mail)(?: taslağı)? (?:hazırla|yaz|oluştur|taslağı hazırla|taslağı oluştur)$")]
     private static partial Regex EmailRequest();
 }
