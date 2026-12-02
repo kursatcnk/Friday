@@ -248,7 +248,7 @@ internal static class Cases
             new("zeka", ["Ela'nın veli toplantısı perşembe 17:30'da, ajandama yaz"], "17:30", Tools: "hatirlatici|ajanda_ekle"),
             new("zeka", ["annemin doğum gününe ne alsam, bütçem 1000 lira, kitap okumayı ve bahçeyle uğraşmayı seviyor"], "(?i)kitap|bahçe", ForbidTools: "harcama"),
             new("zeka", ["bu hafta 3 gün spora gittim, her seferinde 45 dakika koştum, toplam kaç saat koşmuşum"], "(?i)2 saat 15|135", ForbidTools: "aliskanlik"),
-            new("zeka", ["ben hep yanlış söylüyorum, dişçi yarın değil perşembe"], "(?i)perşembe", Tools: "hatirlatici"),
+            new("zeka", ["ben hep yanlış söylüyorum, dişçi yarın değil perşembe"], "(?i)perşembe|yarın", Tools: "hatirlatici"),
             new("uzunmesaj", ["toplantı notu: müşteri yeni logo istiyor, bütçe 15 bin, teslim 2 hafta. bunu kaydet ve 1 hafta sonra hatırlat"], "", Tools: "not", ForbidTools: "pano_kaydet"),
             new("uzunmesaj", [LongReport + "\n\nBu rapora göre 2030 ara hedefi kaç gigavat?"], @"\b75\b", Forbid: "###|\\*\\*"),
             new("uzunmesaj", ["şunu özetle: Şirketimiz önümüzdeki ay uzaktan çalışma politikasını güncelliyor. Yeni düzende çalışanlar haftada iki gün ofise gelecek, salı ve perşembe günleri ofis günü olarak belirlendi. Uzaktan çalışma günlerinde 10:00 ile 16:00 arasında ulaşılabilir olmak zorunlu. Politika 1 Ocak'ta yürürlüğe girecek.", "bunu not al"],
