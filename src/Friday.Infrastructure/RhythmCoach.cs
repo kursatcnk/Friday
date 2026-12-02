@@ -51,6 +51,9 @@ public sealed partial class RhythmCoach : IDisposable
     /// <summary>Odak süresi verilince o sürede neyle uğraşıldığını söyleyen cümle (ekran süresi açıksa); yoksa null.</summary>
     public Func<TimeSpan, string?>? FocusInsight { get; set; }
 
+    /// <summary>Odak bitince odaktayken gelen bildirimlerin özeti (başlangıç zamanı verilir); yoksa null.</summary>
+    public Func<DateTime, Task<string?>>? FocusNotifications { get; set; }
+
     /// <summary>Günün ilk oturuşu: Friday sabah karşılamasını yapar.</summary>
     public event EventHandler? MorningGreeting;
 
@@ -547,6 +550,22 @@ public sealed partial class RhythmCoach : IDisposable
         }
     }
 
+    /// <summary>Odaktayken gelen bildirimleri odak bitiş cümlesinin ardından söyler; yoksa susar.</summary>
+    private async Task TellFocusNotificationsAsync(DateTime from)
+    {
+        try
+        {
+            if (FocusNotifications is { } read && await read(from).ConfigureAwait(false) is { Length: > 0 } said)
+            {
+                Say(said, mustTell: false);
+            }
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
+        {
+            FridayLog.Error("Odaktaki bildirimler okunamadı", exception);
+        }
+    }
+
     private void Handle(RhythmEvent item, DateTime now)
     {
         switch (item.Kind)
@@ -571,6 +590,7 @@ public sealed partial class RhythmCoach : IDisposable
                 break;
             case RhythmEventKind.FocusEnded:
                 Say(RhythmCoachLines.FocusEnded(item.Length, Today, _tracker.BreakLength) + (FocusInsight?.Invoke(item.Length) is { } insight ? " " + insight : ""), mustTell: true);
+                _ = TellFocusNotificationsAsync(now - item.Length);
                 break;
             case RhythmEventKind.BreakOver:
                 Say(RhythmCoachLines.BreakOver(_where), mustTell: false);

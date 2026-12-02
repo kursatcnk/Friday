@@ -36,3 +36,11 @@ public class NotificationDigestTests
     [Fact]
     public void MissedAnnouncementsStayAsBefore() => Assert.NotEqual("bildirimler", QuickIntents.Match("ben ortalıkta yokken neler söyledin")?.Tool);
 }
+
+/// <summary>Odak bitince söylenen özetin başı.</summary>
+public class FocusNotificationTests
+{
+    [Fact]
+    public void FocusWording() =>
+        Assert.StartsWith("Odaktayken 1 bildirim geldi: Teams'ten 1", NotificationDigest.Summarize([new("Teams", "Ders", "", DateTime.Now)], "Odaktayken"), StringComparison.Ordinal);
+}

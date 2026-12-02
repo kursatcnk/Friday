@@ -11,9 +11,11 @@ public sealed record SeenNotification(string App, string Title, string Body, Dat
 public static class NotificationDigest
 {
     /// <summary>Okunacak özet; <paramref name="away"/> true ise "sen yokken", değilse "son 3 saatte".</summary>
-    public static string Summarize(IReadOnlyList<SeenNotification> items, bool away)
+    public static string Summarize(IReadOnlyList<SeenNotification> items, bool away) => Summarize(items, away ? "Sen yokken" : "Son 3 saatte");
+
+    /// <summary>Okunacak özet; <paramref name="when"/> cümlenin başıdır ("Sen yokken", "Odaktayken").</summary>
+    public static string Summarize(IReadOnlyList<SeenNotification> items, string when)
     {
-        var when = away ? "Sen yokken" : "Son 3 saatte";
         if (items.Count == 0)
         {
             return $"{when} yeni bir bildirim gelmedi.";

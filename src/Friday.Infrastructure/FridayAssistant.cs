@@ -341,6 +341,7 @@ public sealed class FridayAssistant : IDisposable
         _tools.MeetingApp = () => _meeting;
         _tools.PomodoroControl = Pomodoro;
         _rhythm.FocusInsight = FocusInsight;
+        _rhythm.FocusNotifications = _tools.FocusNotificationsAsync;
         _rhythm.Changed += (_, _) => FollowFocusSound();
         _rhythm.MorningGreeting += (_, _) => _ = GreetAsync();
         _tools.TimerElapsed += (_, message) => Announce(message);
