@@ -304,6 +304,55 @@
                 <Border x:Name="Section5" Style="{StaticResource SettingsCard}">
                     <StackPanel>
                         <TextBlock Text="Akıllı yardımcılar" Style="{StaticResource SectionTitle}" Margin="0,0,0,14"/>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding DownloadOffers}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="İndirilen belgelerden hatırlatma önerisi" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="İndirdiğin bir fatura, bilet ya da ödev belgesinde son ödeme, kalkış ya da teslim tarihi bulursa hatırlatma kurmayı önerir. Belge yalnızca bu bilgisayarda okunur."/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding RoutineIdeas}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Alışkanlıktan rutin önerisi" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="Birkaç gündür sabah ilk iş hep aynı uygulamaları açıyorsan bunları bilgisayar açılınca kendiliğinden açan bir rutin kurmayı önerir (günde en fazla bir kez)."/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HealthAlerts}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Sistem sağlığı uyarıları" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="Bellek uzun süre doluysa en çok kullanan uygulamayı kapatmayı, sistem sürücüsü dolmak üzereyse disk analizini önerir. Aynı uyarı en fazla 6 saatte bir gelir."/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding FocusNotifications}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Odak bitince bildirim özeti" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="Odak ya da pomodoro bitince, o sırada gelen Windows bildirimlerini uygulamaya göre tek cümlede özetler. Mesajların içeriği okunmaz."/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShutdownCheck}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Kapatmadan önce kontrol" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="&quot;Bilgisayarı kapat&quot; dediğinde önce kaydedilmemiş belge, süren indirme ve yarının ilk etkinliğine bakar; bir şey varsa kapatmadan önce sorar."/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LockWhenAway}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Uzaklaşınca kilitle" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="Bilgisayardan 3 dakikadan uzun süre uzaklaştığını anlayınca ekranı kilitler. Sunum ya da film sırasında, tam ekrandayken kilitlemez."/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding TomorrowPrep}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Yarına hazırlık" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="Akşam bir kez yarının ilk etkinliklerini, son günü yarın olan işleri ve havayı tek cümlede söyler."/>
+                            </StackPanel>
+                        </CheckBox>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HabitSuggestionsEnabled}" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="Rutin ve uygulama önerileri" FontWeight="SemiBold"/>

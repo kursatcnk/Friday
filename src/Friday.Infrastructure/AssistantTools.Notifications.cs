@@ -30,6 +30,11 @@ public sealed partial class AssistantTools
     /// </summary>
     public async Task<string?> FocusNotificationsAsync(DateTime from)
     {
+        if (!Settings.FocusNotifications)
+        {
+            return null;
+        }
+
         var seen = await ReadNotificationsAsync(from, DateTime.Now).ConfigureAwait(false);
         return seen is { Count: > 0 } ? NotificationDigest.Summarize(seen, "Odaktayken") : null;
     }

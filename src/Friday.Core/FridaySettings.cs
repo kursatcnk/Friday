@@ -29,6 +29,27 @@ public sealed class FridaySettings
     /// <summary>Akşam 21.30–23.00 arası bir kez "Günün nasıl geçti?" diye sorulur, cevap günlüğe yazılır.</summary>
     public bool JournalPrompt { get; set; } = true;
 
+    /// <summary>İndirilen belgelerden hatırlatma önerisi: İndirdiğin bir fatura, bilet ya da ödev belgesinde son ödeme, kalkış ya da teslim tarihi bulursa hatırlatma kurmayı önerir. Belge yalnızca bu bilgisayarda okunur.</summary>
+    public bool DownloadOffers { get; set; } = true;
+
+    /// <summary>Alışkanlıktan rutin önerisi: Birkaç gündür sabah ilk iş hep aynı uygulamaları açıyorsan bunları bilgisayar açılınca kendiliğinden açan bir rutin kurmayı önerir (günde en fazla bir kez).</summary>
+    public bool RoutineIdeas { get; set; } = true;
+
+    /// <summary>Sistem sağlığı uyarıları: Bellek uzun süre doluysa en çok kullanan uygulamayı kapatmayı, sistem sürücüsü dolmak üzereyse disk analizini önerir. Aynı uyarı en fazla 6 saatte bir gelir.</summary>
+    public bool HealthAlerts { get; set; } = true;
+
+    /// <summary>Odak bitince bildirim özeti: Odak ya da pomodoro bitince, o sırada gelen Windows bildirimlerini uygulamaya göre tek cümlede özetler. Mesajların içeriği okunmaz.</summary>
+    public bool FocusNotifications { get; set; } = true;
+
+    /// <summary>Kapatmadan önce kontrol: "Bilgisayarı kapat" dediğinde önce kaydedilmemiş belge, süren indirme ve yarının ilk etkinliğine bakar; bir şey varsa kapatmadan önce sorar.</summary>
+    public bool ShutdownCheck { get; set; } = true;
+
+    /// <summary>Uzaklaşınca kilitle: Bilgisayardan 3 dakikadan uzun süre uzaklaştığını anlayınca ekranı kilitler. Sunum ya da film sırasında, tam ekrandayken kilitlemez.</summary>
+    public bool LockWhenAway { get; set; }
+
+    /// <summary>Yarına hazırlık: Akşam bir kez yarının ilk etkinliklerini, son günü yarın olan işleri ve havayı tek cümlede söyler.</summary>
+    public bool TomorrowPrep { get; set; } = true;
+
     /// <summary>Metin kısaltmaları: ad → metin ("imza" → "Saygılarımla, …"); "imzamı yaz" deyince açık pencereye yazılır.</summary>
     public Dictionary<string, string> Snippets { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 

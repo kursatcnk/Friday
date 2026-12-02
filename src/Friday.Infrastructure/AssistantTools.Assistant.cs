@@ -54,6 +54,12 @@ public sealed partial class AssistantTools
     /// </summary>
     public string? NextDownloadOffer(DateTime now)
     {
+        if (!Settings.DownloadOffers)
+        {
+            _downloadOffers.Clear();
+            return null;
+        }
+
         while (_downloadOffers.TryDequeue(out var offer))
         {
             if (offer.ReminderAt <= now)
@@ -78,6 +84,11 @@ public sealed partial class AssistantTools
     /// </summary>
     public string? HealthNudge(DateTime now)
     {
+        if (!Settings.HealthAlerts)
+        {
+            return null;
+        }
+
         string? top = null;
         long topBytes = 0;
         if (SystemProbe.MemoryLoad() >= 90)
@@ -127,7 +138,7 @@ public sealed partial class AssistantTools
     public string? RoutineIdeaNudge(DateTime now)
     {
         var today = DateOnly.FromDateTime(now);
-        if (Activity is not { } activity || _routineIdeaDay == today)
+        if (!Settings.RoutineIdeas || Activity is not { } activity || _routineIdeaDay == today)
         {
             return null;
         }

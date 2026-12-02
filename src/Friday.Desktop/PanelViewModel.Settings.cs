@@ -124,6 +124,27 @@ public sealed partial class PanelViewModel
     private bool _habitReminders = true;
 
     [ObservableProperty]
+    private bool _downloadOffers = true;
+
+    [ObservableProperty]
+    private bool _routineIdeas = true;
+
+    [ObservableProperty]
+    private bool _healthAlerts = true;
+
+    [ObservableProperty]
+    private bool _focusNotifications = true;
+
+    [ObservableProperty]
+    private bool _shutdownCheck = true;
+
+    [ObservableProperty]
+    private bool _lockWhenAway;
+
+    [ObservableProperty]
+    private bool _tomorrowPrep = true;
+
+    [ObservableProperty]
     private bool _journalPrompt = true;
 
     [ObservableProperty]
@@ -475,6 +496,13 @@ public sealed partial class PanelViewModel
         _settings.HabitReminders = HabitReminders;
         _settings.JournalPrompt = JournalPrompt;
         _settings.MeetingNotes = MeetingNotes;
+        _settings.DownloadOffers = DownloadOffers;
+        _settings.RoutineIdeas = RoutineIdeas;
+        _settings.HealthAlerts = HealthAlerts;
+        _settings.FocusNotifications = FocusNotifications;
+        _settings.ShutdownCheck = ShutdownCheck;
+        _settings.LockWhenAway = LockWhenAway;
+        _settings.TomorrowPrep = TomorrowPrep;
         _settings.Snippets = ParseSnippets();
         _settings.AmbientVolume = AmbientLow ? 0.12 : AmbientHigh ? 0.45 : 0.25;
 
@@ -601,6 +629,13 @@ public sealed partial class PanelViewModel
         HabitReminders = _settings.HabitReminders;
         JournalPrompt = _settings.JournalPrompt;
         MeetingNotes = _settings.MeetingNotes;
+        DownloadOffers = _settings.DownloadOffers;
+        RoutineIdeas = _settings.RoutineIdeas;
+        HealthAlerts = _settings.HealthAlerts;
+        FocusNotifications = _settings.FocusNotifications;
+        ShutdownCheck = _settings.ShutdownCheck;
+        LockWhenAway = _settings.LockWhenAway;
+        TomorrowPrep = _settings.TomorrowPrep;
         ReloadSnippets();
         AmbientLow = _settings.AmbientVolume < 0.18;
         AmbientHigh = _settings.AmbientVolume > 0.35;
