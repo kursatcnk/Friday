@@ -901,7 +901,7 @@
                 <local:RhythmPage Visibility="{Binding IsRhythm, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
 
                 <!-- ================= Hafıza ================= -->
-                <Grid Visibility="{Binding IsMemory, Converter={StaticResource Visible}}" local:PageMotion.Enter="True" Margin="36,4,32,24">
+                <Grid Visibility="{Binding ShowMemoryList, Converter={StaticResource Visible}}" local:PageMotion.Enter="True" Margin="36,4,32,24">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -912,6 +912,13 @@
                     <Grid Margin="0,0,0,14">
                         <TextBlock Text="{Binding MemorySummary}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource GhostButton}" Command="{Binding ToggleMemoryMapCommand}" Margin="0,0,8,0"
+                                    ToolTip="Bildiklerini kişilere göre bir harita olarak göster">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE909;" FontSize="12" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Haritada gör"/>
+                                </StackPanel>
+                            </Button>
                             <Button Style="{StaticResource GhostButton}" Command="{Binding ImportFileCommand}" Margin="0,0,8,0"
                                     ToolTip="ChatGPT, Claude ya da Gemini'den .txt, .md ya da .json">
                                 <StackPanel Orientation="Horizontal">
@@ -1139,6 +1146,7 @@
                 <local:LearnedPage Visibility="{Binding IsLearned, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
                 <local:BrainPage Visibility="{Binding IsBrain, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
                 <local:WeekPage Visibility="{Binding IsWeek, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
+                <local:MemoryMapPage Visibility="{Binding ShowMemoryMap, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
 
                 <!-- ================= Ayarlar ================= -->
                 <local:SettingsPage x:Name="SettingsView" Visibility="{Binding IsSettings, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>

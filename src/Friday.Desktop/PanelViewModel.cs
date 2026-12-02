@@ -282,7 +282,7 @@ public sealed partial class PanelViewModel : ObservableObject
     private bool _isChat;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PageTitle), nameof(PageSubtitle))]
+    [NotifyPropertyChangedFor(nameof(PageTitle), nameof(PageSubtitle), nameof(ShowMemoryMap), nameof(ShowMemoryList))]
     private bool _isMemory;
 
     [ObservableProperty]
@@ -642,6 +642,8 @@ public sealed partial class PanelViewModel : ObservableObject
             Memories.Add(new MemoryView(entry.Item.Id, MemoryText.ForDisplay(entry.Item.Text), entry.Item.Created.ToLocalTime().ToString("d MMMM yyyy", Turkish),
                 entry.Item.Source, entry.Left));
         }
+
+        RefreshMemoryMap();
 
         // Süzme sonucu boşsa "henüz bir şey hatırlamıyorum" yazısı çıkmaz; özet kaç bilginin eşleştiğini söyler.
         HasMemories = _allMemories.Count > 0;

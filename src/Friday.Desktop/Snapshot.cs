@@ -187,6 +187,21 @@ internal static class Snapshot
             new MemoryItem("a5", "Prefers short, direct answers without filler.", DateTimeOffset.Now.AddDays(-1), "ChatGPT"),
         ]);
         RenderPanel(panel, folder, "panel-memory");
+        panel.ShowMemories(
+        [
+            new MemoryItem("m1", "Kullanıcının kızının adı Ela.", DateTimeOffset.Now.AddDays(-40)),
+            new MemoryItem("m2", "Kullanıcının kızı 7 yaşında.", DateTimeOffset.Now.AddDays(-30)),
+            new MemoryItem("m3", "Kullanıcının kızı fıstığa alerjik.", DateTimeOffset.Now.AddDays(-20)),
+            new MemoryItem("m4", "Kullanıcının annesinin doğum günü 12 Mart.", DateTimeOffset.Now.AddDays(-15)),
+            new MemoryItem("m5", "Mert'in telefonu 0532 111 22 33.", DateTimeOffset.Now.AddDays(-10)),
+            new MemoryItem("m6", "Kullanıcı kahveyi şekersiz içer.", DateTimeOffset.Now.AddDays(-9)),
+            new MemoryItem("m7", "Kullanıcının doktorunun adı Aylin Kaya.", DateTimeOffset.Now.AddDays(-8)),
+            new MemoryItem("m8", "Kullanıcının arabasının plakası 35 ABC 123.", DateTimeOffset.Now.AddDays(-5)),
+            new MemoryItem("m9", "Kullanıcı pazartesi ve çarşamba yüzmeye gider.", DateTimeOffset.Now.AddDays(-3)),
+        ]);
+        panel.MemoryAsMap = true;
+        RenderPanel(panel, folder, "panel-memory-map");
+        panel.MemoryAsMap = false;
 
         panel.PreviewImport("""
             Here is what I remember about you:
