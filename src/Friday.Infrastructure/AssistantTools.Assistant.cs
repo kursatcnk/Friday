@@ -70,6 +70,55 @@ public sealed partial class AssistantTools
     }
 
     private DateOnly _routineIdeaDay;
+    private readonly HealthWatch _health = new();
+
+    /// <summary>
+    /// Sistem sağlığı bekçisi (dakikada bir): bellek uzun süre doluysa en çok kullanan uygulamayı kapatmayı, sistem
+    /// sürücüsü dolmak üzereyse disk analizini önerir (bkz. HealthWatch). "Evet" denince uygulama nazikçe kapatılır.
+    /// </summary>
+    public string? HealthNudge(DateTime now)
+    {
+        string? top = null;
+        long topBytes = 0;
+        if (SystemProbe.MemoryLoad() >= 90)
+        {
+            var processes = System.Diagnostics.Process.GetProcesses();
+            (string Name, long Bytes) heaviest;
+            try
+            {
+                heaviest = processes
+                .GroupBy(process => process.ProcessName, StringComparer.OrdinalIgnoreCase)
+                .Select(group => (Name: group.Key, Bytes: group.Sum(process => { try { return process.WorkingSet64; } catch (InvalidOperationException) { return 0L; } })))
+                .Where(item => !item.Name.Equals("Friday", StringComparison.OrdinalIgnoreCase) && !item.Name.Equals("ollama", StringComparison.OrdinalIgnoreCase)
+                               && !item.Name.StartsWith("ollama", StringComparison.OrdinalIgnoreCase) && item.Name is not ("System" or "Memory Compression" or "Idle"))
+                .MaxBy(item => item.Bytes);
+            }
+            finally
+            {
+                foreach (var process in processes)
+                {
+                    process.Dispose();
+                }
+            }
+
+            (top, topBytes) = (heaviest.Name is { Length: > 0 } name ? char.ToUpper(name[0], Turkish) + name[1..] : null, heaviest.Bytes);
+        }
+
+        var system = Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\";
+        var drives = DriveInfo.GetDrives().Where(drive => drive is { IsReady: true, DriveType: DriveType.Fixed })
+            .Select(drive => (drive.Name, drive.AvailableFreeSpace / 1024.0 / 1024 / 1024, (double)drive.AvailableFreeSpace / drive.TotalSize,
+                drive.Name.Equals(system, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+        if (_health.Check(new HealthSample(SystemProbe.MemoryLoad(), top, topBytes, drives), now) is not { } issue)
+        {
+            return null;
+        }
+
+        Ask("sistem", issue.CloseApp is { } app
+            ? _ => Task.FromResult(CloseAppCommand(app) ?? new QuickReply($"{app} zaten kapanmış."))
+            : _ => Task.FromResult(new QuickReply(DiskReport())));
+        return issue.Speech;
+    }
 
     /// <summary>
     /// Alışkanlıktan rutin önerisi (günde en fazla bir kez): sabah ilk iş hep aynı uygulamalar açılıyorsa bunları açılışta

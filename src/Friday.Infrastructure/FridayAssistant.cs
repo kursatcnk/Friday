@@ -2543,6 +2543,13 @@ public sealed class FridayAssistant : IDisposable
             Spaced = true,
             ListenAfter = true
         };
+        // Bellek uzun süre doluysa ya da sistem sürücüsü dolmak üzereyse (en fazla 6 saatte bir; bkz. HealthWatch).
+        yield return new ProactiveCandidate("sistem", 80, context => Task.FromResult(_tools.HealthNudge(context.Now)))
+        {
+            NeedsPresence = true,
+            AvoidFullScreen = true,
+            ListenAfter = true
+        };
         yield return new ProactiveCandidate("sinir", 90, context => Task.FromResult(_tools.AppLimitAlert(context.Now))) { NeedsPresence = true };
         yield return new ProactiveCandidate("uyku", 85, context => Task.FromResult(_tools.BedTimeNudge(context.Now))) { NeedsPresence = true };
         yield return new ProactiveCandidate("arife", 70, context => Evening(context.Now, 240, 90, _tools.EveReminder))
