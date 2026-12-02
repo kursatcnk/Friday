@@ -451,6 +451,7 @@ public sealed partial class AssistantTools(
                 "liste" => ListCommand(Argument(call, "islem"), Argument(call, "ad"), Argument(call, "oge")),
                 "masa_duzeni" => (await WorkspaceCommandAsync(Argument(call, "islem"), Argument(call, "ad"), cancellationToken).ConfigureAwait(false)).Text,
                 "rutin_zamanla" => ScheduleRoutine(Argument(call, "ad"), Argument(call, "zaman")),
+                "rutin_olustur" => CreateRoutine(Argument(call, "ad"), Argument(call, "adimlar"), Argument(call, "zaman")),
                 "linguaflow" => await LinguaFlowAsync(Argument(call, "islem"), cancellationToken).ConfigureAwait(false),
                 "video_ac" => await OpenVideoAsync(Argument(call, "arama"), cancellationToken).ConfigureAwait(false),
                 "doviz" => await ExchangeRatesAsync(Argument(call, "birim"), cancellationToken).ConfigureAwait(false),

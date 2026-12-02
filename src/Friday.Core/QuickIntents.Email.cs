@@ -24,6 +24,11 @@ public static partial class QuickIntents
             : Command("eposta_taslagi", ("alici", to), ("konu", ""), ("istek", what));
     }
 
+    /// <summary>"Her sabah bilgisayarı açınca havayı, takvimi ve hatırlatmaları söyle": cümleden kalıcı rutin (bkz. RoutineSentence).</summary>
+    private static QuickCommand? RoutineCreate(string sentence) => RoutineSentence.Parse(sentence) is { } plan
+        ? Command("rutin_olustur", ("ad", plan.Name), ("adimlar", string.Join("|", plan.Steps)), ("zaman", plan.Schedule))
+        : null;
+
     [GeneratedRegex(@"^(?<to>[\p{L} ]{2,40}?)['’]?(?:ye|ya|ne|na|e|a) (?<what>.+?) (?<verb>anlatan|içeren|isteyen|soran|bildiren|hakkında|ile ilgili)(?<style>(?: (?:uzun|kısa|resmi|kibar|samimi|ve))*) (?:bir )?(?:e-posta|eposta|e posta|mail)(?: taslağı)? (?:hazırla|yaz|oluştur|taslağı hazırla|taslağı oluştur)$")]
     private static partial Regex EmailRequest();
 }

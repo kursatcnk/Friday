@@ -179,6 +179,7 @@ public sealed partial class AssistantTools
                 "serbest_cevap" => AnswerPending(Arg("metin")),
                 "gunluk_sorusu" => new QuickReply(JournalQuestion(DateTime.Now, force: true) ?? "Günlük şu an hazır değil."),
                 "harcama" => ExpenseCommand(Arg("islem"), Arg("tutar"), Arg("aciklama"), Arg("donem"), Arg("kategori")),
+                "rutin_olustur" => new QuickReply(CreateRoutine(Arg("ad"), Arg("adimlar"), Arg("zaman"))),
                 _ => null
             };
             return reply is not null && TakeCard() is { } card ? reply with { Card = card } : reply;

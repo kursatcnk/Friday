@@ -142,6 +142,36 @@ public sealed partial class AssistantTools
         return $"{title} rutininin sonuna ekledim: {thing} {(website ? "sitesini" : "uygulamasını")} aç. Rutinler sayfasından sırasını değiştirebilir ya da kaldırabilirsin.";
     }
 
+    /// <summary>
+    /// "rutin_olustur": cümleden çıkarılan rutini kaydeder ve zamanlar (bkz. RoutineSentence). Aynı adda rutin varsa adına
+    /// sıra numarası eklenir; mevcut bir rutinin üzerine yazılmaz.
+    /// </summary>
+    private string CreateRoutine(string name, string steps, string when)
+    {
+        var list = steps.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        if (list.Count == 0 || RoutineSchedule.Parse(when) is not { } schedule)
+        {
+            return "Rutini anlayamadım; ne zaman ve ne yapayım, bir daha söyler misin?";
+        }
+
+        var title = name;
+        for (var number = 2; Settings.Routines.ContainsKey(title); number++)
+        {
+            title = $"{name} {number}";
+        }
+
+        Settings.Routines[title] = list;
+        Settings.RoutineSchedules[title] = schedule.Format();
+        SaveSettings?.Invoke(Settings);
+        SettingsChanged?.Invoke(this, EventArgs.Empty);
+        var said = list.Select(RoutineStep.Parse).Select(step =>
+        {
+            var label = RoutineStep.Kinds.FirstOrDefault(kind => kind.Action == step.Action)?.Label ?? step.Action.ToString();
+            return step.Value.Length > 0 ? $"{label.ToLower(Turkish)} ({step.Value})" : label.ToLower(Turkish);
+        });
+        return $"Tamam, {title} kuruldu: {schedule.Describe().ToLower(Turkish)} {string.Join(", ", said)}. Rutinler sayfasından değiştirebilirsin.";
+    }
+
     /// <summary>"rutin_zamanla": rutini her gün / hafta içi / hafta sonu belirli saatte ya da Friday açılınca çalıştırır.</summary>
     private string ScheduleRoutine(string name, string when)
     {
