@@ -2535,6 +2535,14 @@ public sealed class FridayAssistant : IDisposable
             NeedsPresence = true,
             ListenAfter = true
         };
+        // Sabah ilk iş hep aynı uygulamalar açılıyorsa rutin önerisi (gündüz, bilgisayar başındayken, günde en fazla bir kez).
+        yield return new ProactiveCandidate("rutin_onerisi", 40,
+            context => Task.FromResult(context.Now.Hour is >= 10 and < 18 ? _tools.RoutineIdeaNudge(context.Now) : null))
+        {
+            NeedsPresence = true,
+            Spaced = true,
+            ListenAfter = true
+        };
         yield return new ProactiveCandidate("sinir", 90, context => Task.FromResult(_tools.AppLimitAlert(context.Now))) { NeedsPresence = true };
         yield return new ProactiveCandidate("uyku", 85, context => Task.FromResult(_tools.BedTimeNudge(context.Now))) { NeedsPresence = true };
         yield return new ProactiveCandidate("arife", 70, context => Evening(context.Now, 240, 90, _tools.EveReminder))

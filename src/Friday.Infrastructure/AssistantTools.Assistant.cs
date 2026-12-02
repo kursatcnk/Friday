@@ -69,6 +69,33 @@ public sealed partial class AssistantTools
         return null;
     }
 
+    private DateOnly _routineIdeaDay;
+
+    /// <summary>
+    /// Alışkanlıktan rutin önerisi (günde en fazla bir kez): sabah ilk iş hep aynı uygulamalar açılıyorsa bunları açılışta
+    /// kendiliğinden açan bir rutin önerilir; "evet" denince kurulur (bkz. RoutineSuggestion, CreateRoutine).
+    /// </summary>
+    public string? RoutineIdeaNudge(DateTime now)
+    {
+        var today = DateOnly.FromDateTime(now);
+        if (Activity is not { } activity || _routineIdeaDay == today)
+        {
+            return null;
+        }
+
+        _routineIdeaDay = today;
+        var inRoutines = Settings.Routines.Values.SelectMany(steps => steps)
+            .Where(step => step.StartsWith("uygulama:", StringComparison.OrdinalIgnoreCase)).Select(step => step[9..].Trim()).ToList();
+        if (RoutineSuggestion.Suggest(activity.Between, now, inRoutines) is not { } idea)
+        {
+            return null;
+        }
+
+        Ask("rutin_onerisi", _ => Task.FromResult(new QuickReply(
+            CreateRoutine("sabah rutini", string.Join("|", idea.Apps.Select(app => "uygulama:" + app)), RoutineSchedule.Startup))));
+        return idea.Speech;
+    }
+
     /// <summary>"Evet" ya da "hayır" bekleyen bir soru var mı (ör. İndirilenler'i düzenleyeyim mi?).</summary>
     public bool HasPendingConfirmation => _pendingAction is not null && DateTime.Now - _pendingAt < ConfirmationLife;
 
