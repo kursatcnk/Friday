@@ -127,6 +127,9 @@ public sealed class PanelActions
     /// <summary>Friday'in kendi kendine öğrendikleri, gruplar halinde.</summary>
     public Func<IReadOnlyList<LearnedGroupView>> Learned { get; init; } = () => [];
 
+    /// <summary>Haftam panosunun verisi.</summary>
+    public Func<Friday.Core.WeekBoard?> Week { get; init; } = () => null;
+
     /// <summary>Öğrenilmiş bir şeyi unutur (grup anahtarı, öğe anahtarı); ne yapıldığını anlatan cümle.</summary>
     public Func<string, string, string> ForgetLearned { get; init; } = (_, _) => "";
 
@@ -310,7 +313,7 @@ public sealed partial class PanelViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PageTitle), nameof(PageSubtitle))]
     private bool _isBrain;
 
-    public string PageTitle => IsToday ? "Bugün" : IsAgenda ? "Ajanda" : IsMemory ? "Hafıza" : IsLearned ? "Öğrendikleri" : IsBrain ? "Beyin" : IsRhythm ? "Ritim"
+    public string PageTitle => IsToday ? "Bugün" : IsAgenda ? "Ajanda" : IsMemory ? "Hafıza" : IsLearned ? "Öğrendikleri" : IsBrain ? "Beyin" : IsWeek ? "Haftam" : IsRhythm ? "Ritim"
         : IsPrivacy ? "Gizlilik" : IsRoutines ? "Rutinler" : IsSettings ? "Ayarlar" : "Sohbet";
 
     /// <summary>Başlığın altındaki satır: yalnızca Bugün (tarih) ve Sohbet (durum); diğer sayfalar başlığı tekrar etmez.</summary>
@@ -879,6 +882,7 @@ public sealed partial class PanelViewModel : ObservableObject
         IsAgenda = page == "agenda";
         IsLearned = page == "learned";
         IsBrain = page == "brain";
+        IsWeek = page == "week";
         IsChat = page == "chat";
         IsMemory = page is "memory" or "import";
         IsRhythm = page == "rhythm";

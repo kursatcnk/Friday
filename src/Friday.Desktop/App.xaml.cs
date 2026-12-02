@@ -501,6 +501,7 @@ public sealed partial class App : Application, IDisposable
                 }
             },
             Learned = () => [.. tools.Learned(DateTime.Now).Select(LearnedView)],
+            Week = () => tools.WeekBoard(DateTime.Now),
             ForgetLearned = (group, key) => RecordedValue("öğrenilen bir şeyi unutma", () => tools.ForgetLearned(group, key)),
             OpenNotes = () =>
             {

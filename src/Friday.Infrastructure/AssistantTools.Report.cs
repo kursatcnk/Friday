@@ -9,6 +9,41 @@ public sealed partial class AssistantTools
 {
     private DateOnly _deadlineNudged;
 
+    /// <summary>"Haftam" panosunun verisi: son 7 günün kayıtları (bkz. <see cref="Core.WeekBoard"/>).</summary>
+    public WeekBoard WeekBoard(DateTime now)
+    {
+        var today = DateOnly.FromDateTime(now);
+        var from = now.Date.AddDays(-6);
+        var rhythm = Rhythm?.History(7).ToDictionary(day => day.Date) ?? [];
+        var days = Enumerable.Range(0, 7).Select(offset =>
+        {
+            var date = DateOnly.FromDateTime(from.AddDays(offset));
+            var day = rhythm.GetValueOrDefault(date);
+            return new WeekDay(date.ToString("ddd", Turkish), (int)(day?.ActiveMinutes ?? 0), (int)(day?.FocusMinutes ?? 0));
+        }).ToList();
+
+        var apps = Activity is { } activity
+            ? Core.WeekBoard.Shares(Enumerable.Range(0, 7).SelectMany(offset => activity.Day(now.AddDays(-offset)))
+                .GroupBy(item => item.App).Select(group => (App: group.Key, Seconds: group.Sum(item => item.Seconds)))
+                .OrderByDescending(item => item.Seconds).Take(5)
+                .Select(item => (item.App, (double)item.Seconds, ScreenTimeLog.Compact(item.Seconds))))
+            : [];
+        var habits = HabitBook is { } book
+            ? book.Habits.Take(5).Select(habit =>
+            {
+                var done = HabitBook.Week(habit, today).Count(day => day);
+                return new WeekItem(habit.Name, $"{done}/7", done / 7.0);
+            }).ToList()
+            : [];
+        var spent = Expenses?.Summary(from, now.Date.AddDays(1));
+        var spending = spent is { Count: > 0 }
+            ? Core.WeekBoard.Shares(spent.Categories.Take(5).Select(item => (item.Category, (double)item.Amount, ExpenseBook.Money(item.Amount))))
+            : [];
+        var comment = WeeklyReview().Split(". ", 2)[0].TrimEnd('.') + ".";
+        return new WeekBoard($"{from.ToString("d MMMM", Turkish)} – {now.ToString("d MMMM", Turkish)}", comment, days, apps, habits, spending,
+            spent is { Count: > 0 } ? ExpenseBook.Money(spent.Total) : "—", Todos?.DoneSince(from) ?? 0);
+    }
+
     /// <summary>
     /// Son 7 günün raporu Kaydedilenler klasörüne Markdown olarak yazılır: odak ve ekran süresi, alışkanlıklar, harcamalar,
     /// işler ve günlük. Dil modeli kullanılmaz; yalnızca kayıtlardan derlenir.

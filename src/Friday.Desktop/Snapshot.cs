@@ -104,6 +104,12 @@ internal static class Snapshot
             Chats = chats,
             Agenda = SampleAgenda,
             Learned = SampleLearned,
+            Week = () => new Friday.Core.WeekBoard("24 – 30 Kasım", "Bu hafta 9 saat odaklandın, geçen haftadan 2 saat fazla.",
+                [new("Pzt", 310, 95), new("Sal", 280, 120), new("Çar", 190, 40), new("Per", 350, 150), new("Cum", 240, 80), new("Cmt", 90, 0), new("Paz", 60, 25)],
+                Friday.Core.WeekBoard.Shares([("Visual Studio", 52000, "14 sa 26 dk"), ("Chrome", 31000, "8 sa 36 dk"), ("Spotify", 12000, "3 sa 20 dk")]),
+                [new("Kitap okuma", "5/7", 5 / 7.0), new("Yürüyüş", "3/7", 3 / 7.0)],
+                Friday.Core.WeekBoard.Shares([("Yeme-içme", 1240, "1.240 TL"), ("Market", 860, "860 TL"), ("Ulaşım", 320, "320 TL")]),
+                "2.420 TL", 11),
             PiperVoices = [PanelViewModel.PiperVoiceOption(@"D:\Friday\models\piper\tr_TR-dfki-medium.onnx"),
                 PanelViewModel.PiperVoiceOption(@"D:\Friday\models\piper\tr_TR-99eren99.onnx")]
         };
@@ -277,6 +283,9 @@ internal static class Snapshot
         panel.IsBrain = true;
         RenderPanel(panel, folder, "panel-brain");
         panel.IsBrain = false;
+        panel.IsWeek = true;
+        RenderPanel(panel, folder, "panel-week");
+        panel.IsWeek = false;
         panel.IsSettings = true;
         RenderPanel(panel, folder, "panel-settings");
         Directory.Delete(chatFolder, recursive: true);
