@@ -86,6 +86,7 @@
                     <RadioButton Style="{StaticResource NavItem}" Tag="&#xE9D9;" Content="Ritim" IsChecked="{Binding IsRhythm}"/>
                     <RadioButton Style="{StaticResource NavItem}" Tag="&#xE8F1;" Content="Hafıza" IsChecked="{Binding IsMemory}"/>
                     <RadioButton Style="{StaticResource NavItem}" Tag="&#xEA80;" Content="Öğrendikleri" IsChecked="{Binding IsLearned}"/>
+                    <RadioButton Style="{StaticResource NavItem}" Tag="&#xE9F9;" Content="Beyin" IsChecked="{Binding IsBrain}"/>
                     <RadioButton Style="{StaticResource NavItem}" Tag="&#xE945;" Content="Rutinler" IsChecked="{Binding IsRoutines}"/>
                     <RadioButton Style="{StaticResource NavItem}" Tag="&#xEA18;" Content="Gizlilik" IsChecked="{Binding IsPrivacy}"/>
                     <RadioButton Style="{StaticResource NavItem}" Tag="&#xE713;" Content="Ayarlar" IsChecked="{Binding IsSettings}"/>
@@ -1135,6 +1136,7 @@
                 <local:RoutinesPage Visibility="{Binding IsRoutines, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
                 <local:AgendaPage Visibility="{Binding IsAgenda, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
                 <local:LearnedPage Visibility="{Binding IsLearned, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
+                <local:BrainPage Visibility="{Binding IsBrain, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
 
                 <!-- ================= Ayarlar ================= -->
                 <local:SettingsPage x:Name="SettingsView" Visibility="{Binding IsSettings, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>

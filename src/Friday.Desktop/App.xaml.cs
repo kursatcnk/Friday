@@ -765,6 +765,7 @@ public sealed partial class App : Application, IDisposable
             panel.OnAssistantSaid(text);
         });
         assistant.ToolStarted += (_, tool) => Ui(() => hud.SetTool(tool));
+        assistant.TurnTraced += (_, trace) => Ui(() => panel.OnTurnTraced(trace));
         assistant.MicrophoneLevel += (_, level) => Ui(() => { hud.Level = level; panel.Level = level; });
         assistant.OutputLevel += (_, level) => Ui(() =>
         {

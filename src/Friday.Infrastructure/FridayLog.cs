@@ -29,7 +29,14 @@ public static class FridayLog
         }
     }
 
-    public static void Info(string message) => Write("BİLGİ", message);
+    /// <summary>Yazılan her bilgi ve uyarı satırı (Beyin sayfası turun adımlarını buradan toplar).</summary>
+    public static event Action<string>? Logged;
+
+    public static void Info(string message)
+    {
+        Write("BİLGİ", message);
+        Logged?.Invoke(message);
+    }
 
     public static void Warn(string message) => Write("UYARI", message);
 

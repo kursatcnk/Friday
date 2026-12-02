@@ -317,6 +317,24 @@ public sealed class FridayAssistant : IDisposable
         };
         _tools.QuietControl = SetQuiet;
         _tools.QuietSchedule = SetQuietFrom;
+        // Beyin sayfası: turun kararları günlükten, model ölçümleri ve araçlar kendi olaylarından, dışarı çıkan veri
+        // gizlilik defterinden toplanır.
+        FridayLog.Logged += line =>
+        {
+            if (!line.StartsWith("Araçlar:", StringComparison.Ordinal))
+            {
+                _tracer.AddLog(line);
+            }
+        };
+        Diagnostics += (_, line) => _tracer.Add("Model", line);
+        ToolStarted += (_, tool) => _tracer.Add("Araç", tool);
+        _ledger.Added += (_, entry) =>
+        {
+            if (entry.Flow == DataFlow.Outbound)
+            {
+                _tracer.Outbound($"{entry.Category}: {entry.Detail}");
+            }
+        };
         _tools.VoiceCheckReport = () => VoiceCheck.Report(_microphone.LastDeviceName, _microphone.LastPeak, MicrophoneRecorder.DeviceNames().Count,
             _settings.WakeWord.Length > 0, _settings.Hotkey);
         _tools.Announcements = Announced;
@@ -456,6 +474,11 @@ public sealed class FridayAssistant : IDisposable
 
     /// <summary>Bir araç çalışmaya başladı (araç adı).</summary>
     public event EventHandler<string>? ToolStarted;
+
+    /// <summary>Bir tur bitti: isteğin Friday'in içinden nasıl geçtiği (Beyin sayfası).</summary>
+    public event EventHandler<TurnTrace>? TurnTraced;
+
+    private readonly TurnTracer _tracer = new();
 
     /// <summary>Cevabın görsel kartı (hava, döviz, durum raporu…); kapsülün üstünde gösterilir.</summary>
     public event EventHandler<AnswerCard>? CardShown;
@@ -1204,6 +1227,7 @@ public sealed class FridayAssistant : IDisposable
     public async Task AskAsync(string text, CancellationToken cancellationToken)
     {
         _lastAskedAt = DateTime.Now;
+        _tracer.Start(text);
         if (Interlocked.CompareExchange(ref _turnStart, Stopwatch.GetTimestamp(), 0) == 0)
         {
             _transcribeMs = -1;
@@ -1402,6 +1426,19 @@ public sealed class FridayAssistant : IDisposable
         _memory.Add(new ChatMessage(ChatRole.User, text + context + correction));
         string? reply;
         string? quickTool;
+        if (compound is { } plannedParts)
+        {
+            _tracer.Add("Birleşik", string.Join(" + ", plannedParts.Select(part => part.Command.Tool == CompoundCommand.ForModel.Tool ? "dil modeli" : part.Command.Tool)));
+        }
+        else if (command is { } plannedQuick)
+        {
+            _tracer.Add("Hızlı yol", $"{plannedQuick.Tool} ({string.Join(", ", plannedQuick.Arguments.Where(pair => pair.Value.Length > 0).Select(pair => $"{pair.Key}: {(pair.Value.Length > 40 ? pair.Value[..40] + "…" : pair.Value)}"))})");
+        }
+        else
+        {
+            _tracer.Add("Karar", "Hızlı kalıp yok; dil modeline gidiyor");
+        }
+
         // Bu isteğin kayıtlarda yaptığı her değişiklik tek kayıt olur; "geri al" hepsini birlikte döndürür.
         var changes = _tools.Changes.Begin(text);
         try
@@ -1432,6 +1469,12 @@ public sealed class FridayAssistant : IDisposable
         }
 
         _lastTurn = new LastTurn(text, quickTool, reply, changes.Entry, DateTime.Now);
+        var path = compound is not null ? (_modelAnswer ? "Birleşik komut + dil modeli" : "Birleşik komut")
+            : quickTool is not null && !_modelAnswer ? "Hızlı yol" : "Dil modeli";
+        if (_tracer.Finish(path) is { } trace)
+        {
+            TurnTraced?.Invoke(this, trace);
+        }
         _lastQuick = quickTool is null ? null
             : compound is [.., var lastPart] ? (lastPart.Text, lastPart.Command, DateTime.Now)
             : command is { } ran ? (spoken, ran, DateTime.Now)

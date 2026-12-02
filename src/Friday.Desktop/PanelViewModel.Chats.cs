@@ -292,7 +292,7 @@ public sealed partial class PanelViewModel
 
     private void GoToChat()
     {
-        IsToday = IsMemory = IsRhythm = IsPrivacy = IsRoutines = IsSettings = IsAgenda = IsLearned = false;
+        IsToday = IsMemory = IsRhythm = IsPrivacy = IsRoutines = IsSettings = IsAgenda = IsLearned = IsBrain = false;
         IsChat = true;
     }
 
