@@ -273,7 +273,7 @@ public sealed partial class WatchService(PrivacyLedger ledger) : IDisposable
     }
 
     /// <summary>Kullanıcının İndirilenler klasörü (başka bir sürücüye taşınmış olabilir).</summary>
-    internal static string DownloadsFolder()
+    public static string DownloadsFolder()
     {
         if (NativeMethods.SHGetKnownFolderPath(DownloadsFolderId, 0, IntPtr.Zero, out var pointer) == 0 && pointer != IntPtr.Zero)
         {

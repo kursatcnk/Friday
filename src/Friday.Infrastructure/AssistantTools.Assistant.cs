@@ -44,6 +44,31 @@ public sealed partial class AssistantTools
         }
     }
 
+    private readonly System.Collections.Concurrent.ConcurrentQueue<DownloadOffer> _downloadOffers = new();
+
+    /// <summary>İndirilen bir belgeden çıkan öneri; uygun anda sorulur (bkz. <see cref="NextDownloadOffer"/>).</summary>
+    public void QueueDownloadOffer(DownloadOffer offer) => _downloadOffers.Enqueue(offer);
+
+    /// <summary>
+    /// Sırada bekleyen indirme önerisi: söylenecek cümle; "evet" denirse hatırlatma kurulur. Zamanı geçmiş öneriler atlanır.
+    /// </summary>
+    public string? NextDownloadOffer(DateTime now)
+    {
+        while (_downloadOffers.TryDequeue(out var offer))
+        {
+            if (offer.ReminderAt <= now)
+            {
+                continue;
+            }
+
+            Ask("indirme", _ => Task.FromResult(new QuickReply(
+                ReminderCommand("ekle", offer.ReminderAt.ToString("d MMMM HH:mm", Turkish), offer.ReminderText))));
+            return offer.Speech;
+        }
+
+        return null;
+    }
+
     /// <summary>"Evet" ya da "hayır" bekleyen bir soru var mı (ör. İndirilenler'i düzenleyeyim mi?).</summary>
     public bool HasPendingConfirmation => _pendingAction is not null && DateTime.Now - _pendingAt < ConfirmationLife;
 

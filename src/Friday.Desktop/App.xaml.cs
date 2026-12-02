@@ -15,6 +15,8 @@ public sealed partial class App : Application, IDisposable
     private static readonly string[] FallbackHotkeys = ["Ctrl+Alt+F", "Ctrl+Alt+J", "Ctrl+Shift+Space", "Win+Shift+F"];
 
     private HttpClient? _http;
+
+    private DownloadWatcher? _downloads;
     private FridayAssistant? _assistant;
     private AssistantTools? _tools;
     private TrayIcon? _tray;
@@ -767,6 +769,10 @@ public sealed partial class App : Application, IDisposable
         });
         assistant.ToolStarted += (_, tool) => Ui(() => hud.SetTool(tool));
         assistant.TurnTraced += (_, trace) => Ui(() => panel.OnTurnTraced(trace));
+        // İndirilen fatura, bilet ya da ödevdeki tarihler için hatırlatma önerisi (yalnızca uygulamada; ölçüm ortamında değil).
+        _downloads = new DownloadWatcher();
+        _downloads.Found += (_, offer) => tools.QueueDownloadOffer(offer);
+        _downloads.Start(WatchService.DownloadsFolder());
         assistant.MicrophoneLevel += (_, level) => Ui(() => { hud.Level = level; panel.Level = level; });
         assistant.OutputLevel += (_, level) => Ui(() =>
         {

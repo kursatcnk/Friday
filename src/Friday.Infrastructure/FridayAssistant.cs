@@ -2529,6 +2529,12 @@ public sealed class FridayAssistant : IDisposable
     {
         // Kullanıcının kendi kurduğu kur alarmı rahatsız etme açıkken de söylenir (görüşmedeyse sonra okunur).
         yield return new ProactiveCandidate("kur", 100, context => _tools.RateAlertCheckAsync(context.Now, CancellationToken.None)) { UserSet = true };
+        // İndirilen faturada, bilette ya da ödevde bulunan tarih için hatırlatma önerisi (bkz. DownloadInsight).
+        yield return new ProactiveCandidate("indirme", 95, context => Task.FromResult(_tools.NextDownloadOffer(context.Now)))
+        {
+            NeedsPresence = true,
+            ListenAfter = true
+        };
         yield return new ProactiveCandidate("sinir", 90, context => Task.FromResult(_tools.AppLimitAlert(context.Now))) { NeedsPresence = true };
         yield return new ProactiveCandidate("uyku", 85, context => Task.FromResult(_tools.BedTimeNudge(context.Now))) { NeedsPresence = true };
         yield return new ProactiveCandidate("arife", 70, context => Evening(context.Now, 240, 90, _tools.EveReminder))
