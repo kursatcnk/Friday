@@ -107,6 +107,21 @@ public sealed partial class AssistantTools
 
     private QuickReply SystemCommand(string action, string minutesText)
     {
+        // Kapatmadan önce kontrol (Ayarlar'dan kapatılabilir): kaydedilmemiş belge ya da süren indirme varsa önce sorulur.
+        if (Simplify(action) == "kapat" && Settings.ShutdownCheck)
+        {
+            var tomorrow = reminders.Upcoming.Where(item => item.Due.Date == DateTime.Today.AddDays(1)).MinBy(item => item.Due) is { } first
+                ? $"{first.Due:HH:mm}'de {TurkishGrammar.ToYou(first.Text)}"
+                : null;
+            var downloads = Directory.Exists(WatchService.DownloadsFolder()) ? Directory.GetFiles(WatchService.DownloadsFolder()) : [];
+            if (ShutdownCheck.Warning(Desktop.Windows().Select(window => window.Title), downloads, tomorrow) is { } warning)
+            {
+                Ask("kapanis", _ => Task.FromResult(new QuickReply(SystemControl.ScheduleShutdown(
+                    int.TryParse(minutesText.Split('.')[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var later) ? later : 1))));
+                return new QuickReply(warning);
+            }
+        }
+
         var text = Simplify(action) switch
         {
             "kilitle" => SystemControl.Lock(),
