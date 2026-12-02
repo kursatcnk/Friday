@@ -167,7 +167,9 @@ public static partial class QuickIntents
 
     private static QuickCommand? MatchNormalized(string text, string sentence, IEnumerable<string>? routines, IEnumerable<string>? triggers)
     {
-        return Chat(sentence)
+        // "Bu sayfayı sesli oku" önündeki belgeyi açıklama değil, sesli okuma isteğidir; Front'tan önce bakılır.
+        return ReadAloudCommand(sentence)
+            ?? Chat(sentence)
             ?? Front(sentence)
             ?? WindowsSetting(sentence)
             ?? ShowOnScreen(sentence)

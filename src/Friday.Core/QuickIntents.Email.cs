@@ -38,6 +38,19 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:ben )?(?:yokken|ortalıkta yokken|uzaktayken) (?:ne|neler|hangi bildirimler|bildirim) (?:geldi|gelmiş|var)(?: mi| mı)?$|^(?:ben yokken )?(?:bildirimlerimi|bildirimleri) (?:özetle|oku|söyle|göster)$|^(?:kaçırdığım|gelen|yeni) bildirimler(?:im)?(?: neler| ne| var mı)?$|^bildirim (?:geldi|var) mı$")]
     private static partial Regex NotificationQuestion();
 
+    private static QuickCommand? ReadAloudCommand(string sentence) =>
+        ReadAloudStart().IsMatch(sentence) ? Command("sesli_oku", ("islem", "basla"))
+        : ReadAloudMore().IsMatch(sentence) ? Command("sesli_oku", ("islem", "devam"))
+        : null;
+
+    /// <summary>"Bu makaleyi bana oku", "bu sayfayı sesli oku", "şu belgeyi okur musun".</summary>
+    [GeneratedRegex(@"^(?:bu |şu )?(?:makaleyi|sayfayı|yazıyı|belgeyi|metni|pdf'i|pdfi|haberi|bunu|şunu) (?:bana )?(?:sesli |yüksek sesle )?(?:oku|okur musun|okusana|okuyabilir misin)$")]
+    private static partial Regex ReadAloudStart();
+
+    /// <summary>"Okumaya devam (et)", "kaldığın yerden oku" ("devam et" tek başına odağı sürdürür).</summary>
+    [GeneratedRegex(@"^(?:okumaya devam(?: et)?|kaldığın yerden oku|kaldığın yerden okumaya devam et|devamını oku)$")]
+    private static partial Regex ReadAloudMore();
+
     [GeneratedRegex(@"^(?<to>[\p{L} ]{2,40}?)['’]?(?:ye|ya|ne|na|e|a) (?<what>.+?) (?<verb>anlatan|içeren|isteyen|soran|bildiren|hakkında|ile ilgili)(?<style>(?: (?:uzun|kısa|resmi|kibar|samimi|ve))*) (?:bir )?(?:e-posta|eposta|e posta|mail)(?: taslağı)? (?:hazırla|yaz|oluştur|taslağı hazırla|taslağı oluştur)$")]
     private static partial Regex EmailRequest();
 }
