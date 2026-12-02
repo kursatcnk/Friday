@@ -180,6 +180,7 @@ public static partial class QuickIntents
             ?? Email(sentence)
             ?? RoutineCreate(sentence)
             ?? Tidy(sentence)
+            ?? (NotificationQuestion().IsMatch(sentence) ? Command("bildirimler") : null)
             ?? Reading(sentence)
             ?? Closing(sentence)
             ?? Trigger(sentence, triggers ?? [])

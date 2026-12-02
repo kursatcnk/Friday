@@ -147,6 +147,9 @@ public sealed class RhythmTracker
 
     public bool IsAway => _awaySince is not null;
 
+    /// <summary>Son uzakta kalınan aralık ("ben yokken ne geldi" bu aralığa bakar).</summary>
+    public (DateTime From, DateTime To)? LastAway { get; private set; }
+
     /// <summary>Şu anki aralıksız çalışmanın başlangıcı; çalışılmıyorsa null.</summary>
     public DateTime? StretchStart => _stretchStart;
 
@@ -183,6 +186,7 @@ public sealed class RhythmTracker
             if (_awaySince is { } away)
             {
                 _awaySince = null;
+                LastAway = (away, lastInput);
                 var gone = lastInput - away;
                 if (gone >= AwayAfter)
                 {

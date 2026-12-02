@@ -23,6 +23,9 @@ public sealed partial class RhythmCoach : IDisposable
     private readonly object _gate = new();
     private readonly List<IReadOnlyList<CoachStep>> _pending = [];
     private readonly RhythmTracker _tracker;
+
+    /// <summary>Son uzakta kalınan aralık ("ben yokken ne geldi").</summary>
+    public (DateTime From, DateTime To)? LastAway => _tracker.LastAway;
     private readonly bool _freshDay;
     private Timer? _timer;
     private string? _where;

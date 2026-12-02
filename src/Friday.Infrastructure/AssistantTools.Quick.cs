@@ -181,6 +181,7 @@ public sealed partial class AssistantTools
                 "harcama" => ExpenseCommand(Arg("islem"), Arg("tutar"), Arg("aciklama"), Arg("donem"), Arg("kategori")),
                 "rutin_olustur" => new QuickReply(CreateRoutine(Arg("ad"), Arg("adimlar"), Arg("zaman"))),
                 "dosya_duzenle" => TidyCommand(Arg("yer"), Arg("tur"), Arg("aylik"), Arg("hedef")),
+                "bildirimler" => await NotificationsAsync().ConfigureAwait(false),
                 _ => null
             };
             return reply is not null && TakeCard() is { } card ? reply with { Card = card } : reply;

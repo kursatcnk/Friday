@@ -34,6 +34,10 @@ public static partial class QuickIntents
         ? Command("dosya_duzenle", ("yer", request.Place), ("tur", request.Kind ?? ""), ("aylik", request.ByMonth ? "evet" : ""), ("hedef", request.Target ?? ""))
         : null;
 
+    /// <summary>"Ben yokken ne geldi", "bildirimlerimi özetle", "kaçırdığım bildirimler neler".</summary>
+    [GeneratedRegex(@"^(?:ben )?(?:yokken|ortalıkta yokken|uzaktayken) (?:ne|neler|hangi bildirimler|bildirim) (?:geldi|gelmiş|var)(?: mi| mı)?$|^(?:ben yokken )?(?:bildirimlerimi|bildirimleri) (?:özetle|oku|söyle|göster)$|^(?:kaçırdığım|gelen|yeni) bildirimler(?:im)?(?: neler| ne| var mı)?$|^bildirim (?:geldi|var) mı$")]
+    private static partial Regex NotificationQuestion();
+
     [GeneratedRegex(@"^(?<to>[\p{L} ]{2,40}?)['’]?(?:ye|ya|ne|na|e|a) (?<what>.+?) (?<verb>anlatan|içeren|isteyen|soran|bildiren|hakkında|ile ilgili)(?<style>(?: (?:uzun|kısa|resmi|kibar|samimi|ve))*) (?:bir )?(?:e-posta|eposta|e posta|mail)(?: taslağı)? (?:hazırla|yaz|oluştur|taslağı hazırla|taslağı oluştur)$")]
     private static partial Regex EmailRequest();
 }
