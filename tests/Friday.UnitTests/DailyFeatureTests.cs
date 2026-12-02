@@ -133,7 +133,7 @@ public class AmbientAndClipboardTests
 
     [Theory]
     [InlineData("kopyaladıklarım", "listele", null)]
-    [InlineData("pano geçmişini göster", "listele", null)]
+    [InlineData("pano geçmişini göster", "goster", null)]
     [InlineData("2. kopyaladığımı yapıştır", "yapistir", "2")]
     [InlineData("bir önce kopyaladığımı yapıştır", "yapistir", "2")]
     public void RecognisesClipboardHistory(string sentence, string action, string? index)
@@ -151,16 +151,16 @@ public class AmbientAndClipboardTests
     public void HistoryKeepsTheNewestFirstWithoutDuplicates()
     {
         using var history = new ClipboardHistory();
-        for (var index = 0; index < 25; index++)
+        for (var index = 0; index < 35; index++)
         {
             history.Add($"metin {index}");
         }
 
         history.Add("metin 10");
         history.Add("   ");
-        Assert.Equal(20, history.Items.Count);
+        Assert.Equal(30, history.Items.Count);
         Assert.Equal("metin 10", history.Items[0]);
-        Assert.Equal("metin 24", history.Items[1]);
+        Assert.Equal("metin 34", history.Items[1]);
     }
 
     [Theory]

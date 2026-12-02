@@ -4,24 +4,30 @@ using Friday.Core;
 namespace Friday.Infrastructure;
 
 /// <summary>
-/// Pano geçmişi (isteğe bağlı, varsayılan kapalı): kopyalanan son 20 metin yalnızca bellekte tutulur, diske yazılmaz,
+/// Pano geçmişi (isteğe bağlı, varsayılan kapalı): kopyalanan son 30 metin yalnızca bellekte tutulur, diske yazılmaz,
 /// Friday kapanınca silinir. Saniyede bir yalnızca Windows'un "pano değişti mi" sayacına bakılır; değişmediyse panoya
 /// dokunulmaz.
 /// </summary>
 public sealed partial class ClipboardHistory : IDisposable
 {
-    private const int MaxItems = 20;
+    private const int MaxItems = 30;
     private const int MaxCharacters = 4000;
 
     private readonly object _gate = new();
-    private readonly List<string> _items = [];
+    private readonly List<ClipEntry> _items = [];
     private Timer? _timer;
     private uint _sequence;
 
     public bool IsRunning => _timer is not null;
 
+    /// <summary>Geçmiş değişti (yeni kayıt, silme, temizleme); Pano sayfası yenilenir.</summary>
+    public event EventHandler? Changed;
+
     /// <summary>En yeniden eskiye.</summary>
-    public IReadOnlyList<string> Items
+    public IReadOnlyList<string> Items => [.. Entries.Select(entry => entry.Text)];
+
+    /// <summary>En yeniden eskiye, kopyalandıkları anla.</summary>
+    public IReadOnlyList<ClipEntry> Entries
     {
         get
         {
@@ -48,10 +54,45 @@ public sealed partial class ClipboardHistory : IDisposable
                 _items.Clear();
             }
         }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Bir kaydı geçmişten siler.</summary>
+    public bool Remove(string text)
+    {
+        bool removed;
+        lock (_gate)
+        {
+            removed = _items.RemoveAll(entry => entry.Text == text) > 0;
+        }
+
+        if (removed)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        return removed;
+    }
+
+    /// <summary>Bütün geçmişi siler (pano geçmişi açık kalır); silinen sayı.</summary>
+    public int Clear()
+    {
+        int count;
+        lock (_gate)
+        {
+            count = _items.Count;
+            _items.Clear();
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+        return count;
     }
 
     /// <summary>Yeni bir metin geldiyse başa ekler; aynısı varsa başa taşır.</summary>
-    public void Add(string text)
+    public void Add(string text) => Add(text, DateTime.Now);
+
+    public void Add(string text, DateTime at)
     {
         var clean = text.Length > MaxCharacters ? text[..MaxCharacters] : text;
         if (clean.Trim().Length == 0)
@@ -61,13 +102,15 @@ public sealed partial class ClipboardHistory : IDisposable
 
         lock (_gate)
         {
-            _items.Remove(clean);
-            _items.Insert(0, clean);
+            _items.RemoveAll(entry => entry.Text == clean);
+            _items.Insert(0, new ClipEntry(clean, at));
             if (_items.Count > MaxItems)
             {
                 _items.RemoveAt(_items.Count - 1);
             }
         }
+
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private void Poll()
@@ -86,8 +129,9 @@ public sealed partial class ClipboardHistory : IDisposable
             return;
         }
 
+        // Parola, anahtar, kart numarası, giriş/sıfırlama bağlantısı ve tek başına doğrulama kodu saklanmaz (bkz. ClipKinds.Sensitive).
         var text = ClipboardText.Get();
-        if (!PrivacyShield.LooksLikeCredential(text) && PrivacyShield.Secret(text) is null)
+        if (!ClipKinds.Sensitive(text))
         {
             Add(text);
         }

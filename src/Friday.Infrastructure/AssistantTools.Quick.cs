@@ -134,7 +134,8 @@ public sealed partial class AssistantTools
                 "yapilacak" => TodoCommand(Arg("islem"), Arg("metin"), Arg("zaman"))
                     ?? (Arg("kesin") == "1" ? new QuickReply($"Listende \"{Arg("metin")}\" diye açık bir iş bulamadım.") : null),
                 "ortam" => AmbientCommand(Arg("islem"), Arg("tur"), Arg("dakika")),
-                "pano_gecmisi" => ClipboardHistoryCommand(Arg("islem"), Arg("sira")),
+                "pano_gecmisi" => ClipboardHistoryCommand(Arg("islem"), Arg("sira"), Arg("tur")),
+                "canli_altyazi" => CaptionsCommand(Arg("islem"), Arg("kaynak"), Arg("ceviri")),
                 "uygulama_kapat" => CloseAppCommand(Arg("ad")),
                 "aliskanlik" => HabitCommand(Arg("islem"), Arg("ad")),
                 "ozel_gunler" => SpecialDaysCommand(),

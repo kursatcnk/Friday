@@ -50,6 +50,11 @@ internal static class Snapshot
             Save(desktop, Path.Combine(folder, $"hud-{state.ToString().ToLowerInvariant()}.png"));
         }
 
+        // Canlı altyazı şeridi: söz üstte, çevirisi altta; çeviri yokken söz büyük.
+        Save(CaptionWindow.Sample("So today we're going to look at how photosynthesis turns light into chemical energy.",
+            "Bugün fotosentezin ışığı kimyasal enerjiye nasıl çevirdiğine bakacağız."), Path.Combine(folder, "caption-strip.png"));
+        Save(CaptionWindow.Sample("", "Şimdi ikinci konuya geçelim: ödev teslim tarihi cuma."), Path.Combine(folder, "caption-strip-plain.png"));
+
         // Görsel kartlı cevaplar.
         foreach (var (name, question, reply, card) in new (string, string, string, AnswerCard)[]
                  {
@@ -110,6 +115,13 @@ internal static class Snapshot
                 [new("Kitap okuma", "5/7", 5 / 7.0), new("Yürüyüş", "3/7", 3 / 7.0)],
                 Friday.Core.WeekBoard.Shares([("Yeme-içme", 1240, "1.240 TL"), ("Market", 860, "860 TL"), ("Ulaşım", 320, "320 TL")]),
                 "2.420 TL", 11),
+            Clips = () =>
+            [
+                new Friday.Core.ClipEntry("https://www.example.com/ders/notlar-hafta-12", DateTime.Now.AddSeconds(-20)),
+                new Friday.Core.ClipEntry("Toplantı cuma 14.00'te, salon B. Sunumu bir gün önce gönderelim.", DateTime.Now.AddMinutes(-7)),
+                new Friday.Core.ClipEntry("ornek.kisi@example.com", DateTime.Now.AddMinutes(-35)),
+                new Friday.Core.ClipEntry("1.250,50 TL", DateTime.Now.AddHours(-3)),
+            ],
             PiperVoices = [PanelViewModel.PiperVoiceOption(@"D:\Friday\models\piper\tr_TR-dfki-medium.onnx"),
                 PanelViewModel.PiperVoiceOption(@"D:\Friday\models\piper\tr_TR-99eren99.onnx")]
         };
@@ -301,6 +313,10 @@ internal static class Snapshot
         panel.IsWeek = true;
         RenderPanel(panel, folder, "panel-week");
         panel.IsWeek = false;
+        panel.ClipboardHistoryEnabled = true;
+        panel.IsClipboard = true;
+        RenderPanel(panel, folder, "panel-clipboard");
+        panel.IsClipboard = false;
         panel.IsSettings = true;
         RenderPanel(panel, folder, "panel-settings");
         Directory.Delete(chatFolder, recursive: true);

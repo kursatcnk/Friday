@@ -164,6 +164,27 @@ public static partial class QuickIntents
 
     private static QuickCommand? ClipboardHistory(string sentence)
     {
+        if (ClipboardPage().Match(sentence) is { Success: true } page)
+        {
+            return Command("pano_gecmisi", ("islem", page.Groups["v"].Value is "temizle" or "sil" or "boşalt" ? "temizle" : "goster"));
+        }
+
+        // "Az önce kopyaladığım linki yapıştır / aç / not al": geçmişte o türden en yeni kayıt.
+        if (ClipboardKind().Match(sentence) is { Success: true } kind)
+        {
+            var word = kind.Groups["k"].Value;
+            var type = word.StartsWith("link", StringComparison.Ordinal) || word.StartsWith("bağlantı", StringComparison.Ordinal) || word.StartsWith("adres", StringComparison.Ordinal) ? "link"
+                : word.StartsWith('e') || word.StartsWith("mail", StringComparison.Ordinal) ? "eposta"
+                : word.StartsWith("telefon", StringComparison.Ordinal) || word.StartsWith("numara", StringComparison.Ordinal) ? "telefon"
+                : "metin";
+            var verb = kind.Groups["v"].Value;
+            var action = verb.StartsWith("yapıştır", StringComparison.Ordinal) ? "yapistir"
+                : verb == "aç" ? (type == "link" ? "ac" : "yapistir")
+                : verb is "göster" or "oku" or "söyle" ? "oku"
+                : "not";
+            return Command("pano_gecmisi", ("islem", action), ("tur", type));
+        }
+
         if (ClipboardList().IsMatch(sentence))
         {
             return Command("pano_gecmisi", ("islem", "listele"));
@@ -252,6 +273,12 @@ public static partial class QuickIntents
 
     [GeneratedRegex(@"^(?:son )?(?:kopyaladıklarım|kopyaladığım şeyler|kopyaladıklarımı göster)(?: neler| ne)?$|^pano geçmişi(?:ni göster| ne| neler)?$")]
     private static partial Regex ClipboardList();
+
+    [GeneratedRegex(@"^(?:pano geçmişi(?:ni|mi)?|pano geçmişi sayfasını|kopyaladıklarımı|kopyaladıklarım sayfasını) (?<v>aç|göster|temizle|sil|boşalt)$")]
+    private static partial Regex ClipboardPage();
+
+    [GeneratedRegex(@"^(?:az önce |demin |en son |son |biraz önce )?(?:kopyaladığım|kopyaladığın|panoya aldığım) (?<k>linki?|bağlantıyı|bağlantı|adresi|e-?postayı|e-?posta adresini|maili|mail adresini|telefonu|telefon numarasını|numarayı|metni|yazıyı) (?<v>yapıştır|aç|not al|not et|kaydet|notlara ekle|göster|oku|söyle)$")]
+    private static partial Regex ClipboardKind();
 
     [GeneratedRegex(@"^(?:(?<n>\d+|bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on)(?:\.|['’]?(?:inci|ıncı|uncu|üncü|nci|ncı|ncu|ncü|ci|cı|cu|cü))? )?(?:kopyaladığımı|kopyalananı) yapıştır$|^(?<o>bir|iki|üç) önce kopyaladığımı yapıştır$")]
     private static partial Regex ClipboardPaste();

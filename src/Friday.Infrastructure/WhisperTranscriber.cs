@@ -99,6 +99,8 @@ public sealed class WhisperTranscriber : IDisposable
         await _lock.WaitAsync().ConfigureAwait(false);
         try
         {
+            _caption?.Dispose();
+            _caption = null;
             _processor?.Dispose();
             _factory?.Dispose();
             _processor = null;
@@ -133,6 +135,54 @@ public sealed class WhisperTranscriber : IDisposable
         }
     }
 
+    /// <summary>
+    /// Canlı altyazı için yazıya döker: komut ipucu yok, dil kendiliğinden bulunur (ya da verilen dil). Aynı model
+    /// kullanılır, GPU'ya ikinci kez yüklenmez; yalnızca ayrı bir çözümleyici kurulur. Dönen dil iki harflik koddur.
+    /// </summary>
+    public async Task<(string Text, string Language)> TranscribeCaptionAsync(float[] samples, string language, CancellationToken cancellationToken)
+    {
+        await EnsureLoadedAsync(cancellationToken).ConfigureAwait(false);
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (_processor is null || _factory is null)
+            {
+                return ("", "");
+            }
+
+            if (_caption is null || _captionLanguage != language)
+            {
+                _caption?.Dispose();
+                _caption = _factory.CreateBuilder()
+                    .WithLanguage(language)
+                    .WithNoContext()
+                    .WithThreads(Math.Clamp(Environment.ProcessorCount / 2, 2, 8))
+                    .Build();
+                _captionLanguage = language;
+            }
+
+            var text = new StringBuilder();
+            var detected = "";
+            await foreach (var segment in _caption.ProcessAsync(samples, cancellationToken).ConfigureAwait(false))
+            {
+                text.Append(segment.Text);
+                if (detected.Length == 0 && segment.Language is { Length: > 0 } code)
+                {
+                    detected = code;
+                }
+            }
+
+            return (text.ToString().Trim(), detected.Length > 0 ? detected : language == "auto" ? "" : language);
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    private WhisperProcessor? _caption;
+    private string _captionLanguage = "";
+
     private void Load()
     {
         _factory = WhisperFactory.FromPath(_modelPath, new WhisperFactoryOptions
@@ -162,6 +212,7 @@ public sealed class WhisperTranscriber : IDisposable
 
     public void Dispose()
     {
+        _caption?.Dispose();
         _processor?.Dispose();
         _factory?.Dispose();
         _lock.Dispose();

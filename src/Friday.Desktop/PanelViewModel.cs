@@ -130,6 +130,20 @@ public sealed class PanelActions
     /// <summary>Haftam panosunun verisi.</summary>
     public Func<Friday.Core.WeekBoard?> Week { get; init; } = () => null;
 
+    /// <summary>Pano geçmişi, en yeniden eskiye (kapalıysa boş).</summary>
+    public Func<IReadOnlyList<ClipEntry>> Clips { get; init; } = () => [];
+
+    /// <summary>Kaydı panoya geri koyar.</summary>
+    public Action<string> CopyClip { get; init; } = _ => { };
+
+    /// <summary>Kayıttaki web bağlantısını tarayıcıda açar; bağlantı yoksa false.</summary>
+    public Func<string, bool> OpenClipLink { get; init; } = _ => false;
+
+    public Action<string> RemoveClip { get; init; } = _ => { };
+
+    /// <summary>Pano geçmişini temizler; silinen sayı.</summary>
+    public Func<int> ClearClips { get; init; } = () => 0;
+
     /// <summary>Öğrenilmiş bir şeyi unutur (grup anahtarı, öğe anahtarı); ne yapıldığını anlatan cümle.</summary>
     public Func<string, string, string> ForgetLearned { get; init; } = (_, _) => "";
 
@@ -313,7 +327,7 @@ public sealed partial class PanelViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PageTitle), nameof(PageSubtitle))]
     private bool _isBrain;
 
-    public string PageTitle => IsToday ? "Bugün" : IsAgenda ? "Ajanda" : IsMemory ? "Hafıza" : IsLearned ? "Öğrendikleri" : IsBrain ? "Beyin" : IsWeek ? "Haftam" : IsRhythm ? "Ritim"
+    public string PageTitle => IsToday ? "Bugün" : IsAgenda ? "Ajanda" : IsMemory ? "Hafıza" : IsLearned ? "Öğrendikleri" : IsBrain ? "Beyin" : IsWeek ? "Haftam" : IsClipboard ? "Pano" : IsRhythm ? "Ritim"
         : IsPrivacy ? "Gizlilik" : IsRoutines ? "Rutinler" : IsSettings ? "Ayarlar" : "Sohbet";
 
     /// <summary>Başlığın altındaki satır: yalnızca Bugün (tarih) ve Sohbet (durum); diğer sayfalar başlığı tekrar etmez.</summary>
@@ -885,6 +899,7 @@ public sealed partial class PanelViewModel : ObservableObject
         IsLearned = page == "learned";
         IsBrain = page == "brain";
         IsWeek = page == "week";
+        IsClipboard = page == "clipboard";
         IsChat = page == "chat";
         IsMemory = page is "memory" or "import";
         IsRhythm = page == "rhythm";

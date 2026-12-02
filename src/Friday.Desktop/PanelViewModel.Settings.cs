@@ -145,6 +145,12 @@ public sealed partial class PanelViewModel
     private bool _tomorrowPrep = true;
 
     [ObservableProperty]
+    private bool _liveCaptions = true;
+
+    [ObservableProperty]
+    private bool _captionTranslate = true;
+
+    [ObservableProperty]
     private bool _journalPrompt = true;
 
     [ObservableProperty]
@@ -503,6 +509,8 @@ public sealed partial class PanelViewModel
         _settings.ShutdownCheck = ShutdownCheck;
         _settings.LockWhenAway = LockWhenAway;
         _settings.TomorrowPrep = TomorrowPrep;
+        _settings.LiveCaptions = LiveCaptions;
+        _settings.CaptionTranslate = CaptionTranslate;
         _settings.Snippets = ParseSnippets();
         _settings.AmbientVolume = AmbientLow ? 0.12 : AmbientHigh ? 0.45 : 0.25;
 
@@ -636,6 +644,8 @@ public sealed partial class PanelViewModel
         ShutdownCheck = _settings.ShutdownCheck;
         LockWhenAway = _settings.LockWhenAway;
         TomorrowPrep = _settings.TomorrowPrep;
+        LiveCaptions = _settings.LiveCaptions;
+        CaptionTranslate = _settings.CaptionTranslate;
         ReloadSnippets();
         AmbientLow = _settings.AmbientVolume < 0.18;
         AmbientHigh = _settings.AmbientVolume > 0.35;

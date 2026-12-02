@@ -504,6 +504,11 @@ public sealed partial class App : Application, IDisposable
             },
             Learned = () => [.. tools.Learned(DateTime.Now).Select(LearnedView)],
             Week = () => tools.WeekBoard(DateTime.Now),
+            Clips = () => tools.Clipboard.IsRunning ? tools.Clipboard.Entries : [],
+            CopyClip = ClipboardText.Set,
+            OpenClipLink = tools.OpenClipLink,
+            RemoveClip = text => tools.Clipboard.Remove(text),
+            ClearClips = () => tools.Clipboard.Clear(),
             ForgetLearned = (group, key) => RecordedValue("öğrenilen bir şeyi unutma", () => tools.ForgetLearned(group, key)),
             OpenNotes = () =>
             {
@@ -602,6 +607,29 @@ public sealed partial class App : Application, IDisposable
             panel.ReloadSnippets();
         });
         tools.SpotRequested += (_, spot) => Ui(() => HighlightWindow.Flash(spot));
+        // Pano geçmişi değişince Pano sayfası (açıksa) yenilenir; "pano geçmişini göster" sayfayı açar.
+        tools.Clipboard.Changed += (_, _) => Ui(panel.RefreshClips);
+        tools.PageRequested += (_, page) => Ui(() =>
+        {
+            panel.GoToCommand.Execute(page);
+            _window?.ShowFromTray();
+        });
+        // Canlı altyazı şeridi: altyazı açıkken ekranın altında, tıklamaları geçirerek.
+        if (tools.Captions is { } captions)
+        {
+            captions.RunningChanged += (_, running) => Ui(() =>
+            {
+                if (running)
+                {
+                    CaptionWindow.Open(captions.Translation == CaptionTranslation.None ? "Altyazı açık · dinliyorum…" : "Altyazı ve çeviri açık · dinliyorum…");
+                }
+                else
+                {
+                    CaptionWindow.CloseStrip();
+                }
+            });
+            captions.LineChanged += (_, line) => Ui(() => CaptionWindow.Show(line));
+        }
         tools.SettingsChanged += (_, _) => Ui(() =>
         {
             panel.ReloadRoutines();
@@ -844,6 +872,9 @@ public sealed partial class App : Application, IDisposable
             }
             return items;
         });
+        _tray.AddItem(
+            () => tools.Captions?.IsRunning == true ? "Canlı altyazıyı kapat" : "Canlı altyazıyı aç",
+            () => FridayLog.Info("Canlı altyazı (tepsi): " + tools.ToggleCaptions()));
         _tray.AddItem(
             () => assistant.QuietUntil is { } until ? $"Rahatsız etmeyi kapat ({until:HH:mm})" : "Rahatsız etme (1 saat)",
             () => assistant.SetQuiet(assistant.QuietUntil is null ? TimeSpan.FromHours(1) : null));

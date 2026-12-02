@@ -353,6 +353,20 @@
                                            Text="Akşam bir kez yarının ilk etkinliklerini, son günü yarın olan işleri ve havayı tek cümlede söyler."/>
                             </StackPanel>
                         </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LiveCaptions}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Canlı altyazı" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="&quot;Canlı altyazı aç&quot; deyince bilgisayardan gelen sesi (video, ders, toplantı) bu bilgisayarda yazıya döküp ekranın altında gösterir; &quot;konuşmamı altyazıya dök&quot; dersen mikrofonu dinler. Ses kaydedilmez, hiçbir yere gönderilmez; döküm yalnızca &quot;altyazıyı kaydet&quot; dersen dosyaya yazılır."/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CaptionTranslate}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Altyazıyı Türkçeye çevir" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="Türkçe olmayan konuşmayı yerel dil modeliyle Türkçeye çevirip altyazının altında gösterir. &quot;İngilizce altyazı aç&quot; dersen Türkçe konuşmayı İngilizceye, &quot;çevirmeden altyazı aç&quot; dersen yalnızca yazıya döker."/>
+                            </StackPanel>
+                        </CheckBox>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HabitSuggestionsEnabled}" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="Rutin ve uygulama önerileri" FontWeight="SemiBold"/>
@@ -397,7 +411,7 @@
                             <StackPanel>
                                 <TextBlock Text="Pano geçmişi" FontWeight="SemiBold"/>
                                 <TextBlock Style="{StaticResource Hint}"
-                                           Text="Kopyaladığın son 20 metni hatırlar: &quot;kopyaladıklarım&quot;, &quot;2. kopyaladığımı yapıştır&quot;. Yalnızca bellekte tutulur, diske yazılmaz, Friday kapanınca silinir."/>
+                                           Text="Kopyaladığın son 30 metni hatırlar ve Pano sayfasında listeler: &quot;az önce kopyaladığım linki yapıştır&quot;, &quot;kopyaladığım linki not al&quot;, &quot;2. kopyaladığımı yapıştır&quot;. Parola, kart numarası, doğrulama kodu ve giriş bağlantıları saklanmaz. Yalnızca bellekte tutulur, diske yazılmaz, Friday kapanınca silinir."/>
                             </StackPanel>
                         </CheckBox>
                         <StackPanel Orientation="Horizontal">

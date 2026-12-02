@@ -46,7 +46,7 @@ public class RoutingCoverageTests
     [InlineData("spotifyın sesini biraz kıs", "uygulama_sesi")]
     [InlineData("imzamı buraya yaz", "kisaltma")]
     [InlineData("günlüğüme bugün terfi aldığımı yaz", "gunluk")]
-    [InlineData("toplantıda konuşulanları canlı çevir", "linguaflow")]
+    [InlineData("toplantıda konuşulanları canlı çevir", "canli_altyazi")]
     [InlineData("ekranda yazanları kopyala", "ekran_metni")]
     [InlineData("euro kırk lirayı geçince haber ver", "doviz_alarmi")]
     [InlineData("haftalık raporumu dosyaya yaz", "haftalik_rapor")]

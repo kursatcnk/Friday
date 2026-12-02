@@ -219,45 +219,101 @@ public sealed partial class AssistantTools
 
     // ---------- Pano geçmişi ----------
 
-    private QuickReply ClipboardHistoryCommand(string action, string indexText)
+    private QuickReply ClipboardHistoryCommand(string action, string indexText, string kindText = "")
     {
+        var verb = Simplify(action);
+        if (verb == "goster")
+        {
+            // Sayfa geçmiş kapalıyken de açılır: orada tek dokunuşla açılabilir.
+            PageRequested?.Invoke(this, "clipboard");
+            if (!Clipboard.IsRunning)
+            {
+                return new QuickReply("Pano sayfasını açtım. Pano geçmişi kapalı; sayfadaki düğmeyle açabilirsin.");
+            }
+        }
+
         if (!Clipboard.IsRunning)
         {
-            return new QuickReply("Pano geçmişi kapalı. Ayarlar › Verilerin bölümünden açabilirsin; kopyaladıkların yalnızca bellekte tutulur.");
+            return new QuickReply("Pano geçmişi kapalı. Ayarlar › Verilerin bölümünden ya da Pano sayfasından açabilirsin; kopyaladıkların yalnızca bellekte tutulur.");
         }
 
-        var items = Clipboard.Items;
-        if (items.Count == 0)
+        if (verb == "temizle")
         {
-            return new QuickReply("Pano geçmişin şu an boş.");
+            var removed = Clipboard.Clear();
+            ledger.Record(DataFlow.Local, "Pano geçmişi", $"{removed} kayıt silindi");
+            return new QuickReply(removed > 0 ? $"Pano geçmişini temizledim ({removed} kayıt)." : "Pano geçmişin zaten boş.");
         }
 
-        static string Preview(string text)
+        var entries = Clipboard.Entries;
+        if (entries.Count == 0)
         {
-            var flat = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-            return flat.Length > 60 ? flat[..60] + "…" : flat;
+            return new QuickReply(verb == "goster" ? "Pano sayfasını açtım; henüz bir şey kopyalamadın." : "Pano geçmişin şu an boş.");
         }
 
-        if (Simplify(action) == "listele")
+        if (verb is "listele" or "goster")
         {
-            ShowListCard("Pano geçmişi", "", items.Take(6).Select((text, index) => new CardRow(Preview(text), $"{index + 1}")));
-            return new QuickReply($"Son kopyaladıkların: {string.Join("; ", items.Take(3).Select((text, index) => $"{index + 1}) {Preview(text)}"))}. Birini yapıştırmamı istersen, ör. 2. kopyaladığımı yapıştır de.");
+            ShowListCard("Pano geçmişi", "", entries.Take(6).Select((entry, index) => new CardRow(ClipKinds.Preview(entry.Text, 60), $"{index + 1}")));
+            var spoken = string.Join("; ", entries.Take(3).Select((entry, index) => $"{index + 1}) {ClipKinds.Preview(entry.Text, 60)}"));
+            return new QuickReply(verb == "goster"
+                ? $"Pano sayfasını açtım; {entries.Count} kayıt var. En yenisi: {ClipKinds.Preview(entries[0].Text, 60)}."
+                : $"Son kopyaladıkların: {spoken}. Birini yapıştırmamı istersen, ör. 2. kopyaladığımı yapıştır de.");
         }
 
-        var position = int.TryParse(indexText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : 1;
-        if (position < 1 || position > items.Count)
+        // "Az önce kopyaladığım linki …": o türden en yeni kayıt (içinde bağlantı geçen bir metin de sayılır).
+        string value;
+        string label;
+        if (kindText.Length > 0)
         {
-            return new QuickReply($"Pano geçmişinde {items.Count} kayıt var.");
+            var kind = ClipKinds.Parse(kindText);
+            if (ClipKinds.Newest(entries, kind) is not { } found)
+            {
+                var name = kind switch { ClipKind.Link => "bir bağlantı", ClipKind.Email => "bir e-posta adresi", ClipKind.Phone => "bir telefon numarası", _ => "bir metin" };
+                return new QuickReply($"Pano geçmişinde {name} bulamadım.");
+            }
+
+            value = found.Value;
+            label = kind == ClipKind.Link ? "Bağlantı" : ClipKinds.Label(kind);
+        }
+        else
+        {
+            var position = int.TryParse(indexText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : 1;
+            if (position < 1 || position > entries.Count)
+            {
+                return new QuickReply($"Pano geçmişinde {entries.Count} kayıt var.");
+            }
+
+            value = entries[position - 1].Text;
+            label = $"{position}. kayıt";
         }
 
-        ClipboardText.Set(items[position - 1]);
+        switch (verb)
+        {
+            case "ac":
+                var address = value.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? "https://" + value : value;
+                if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
+                {
+                    return new QuickReply("Bu bir web bağlantısı değil; açamadım.");
+                }
+
+                Launch(uri.AbsoluteUri);
+                ledger.Record(DataFlow.Outbound, "Pano geçmişi", $"{uri.Host} tarayıcıda açıldı");
+                return new QuickReply($"{uri.Host} adresini açtım.");
+            case "not":
+                notes.Add(value.Trim(), DateTime.Now);
+                ledger.Record(DataFlow.Local, "Pano geçmişi", $"{label} notlara eklendi");
+                return new QuickReply($"{label} notlarına eklendi.");
+            case "oku":
+                return new QuickReply(ClipKinds.Preview(value, 200));
+        }
+
+        ClipboardText.Set(value);
         if (ActiveWindow is { } window)
         {
             Desktop.BringToFront(window.Handle);
         }
 
         Keys.Chord(Keys.Control, 0x56);
-        ledger.Record(DataFlow.Local, "Pano geçmişi", $"{position}. kayıt yapıştırıldı");
+        ledger.Record(DataFlow.Local, "Pano geçmişi", $"{label} yapıştırıldı");
         return new QuickReply("Yapıştırdım.", Silent: true);
     }
 

@@ -53,7 +53,8 @@ public static class ToolRouter
         (["steam", "oyun"], ["steam"]),
         (["mikrofon", "duyuyor musun", "sesim"], ["ses_testi"]),
         (["kamera", "elimde", "görüyor musun"], ["kamera"]),
-        (["linguaflow", "çeviri", "altyazı", "canlı çevir"], ["linguaflow"]),
+        (["linguaflow"], ["linguaflow"]),
+        (["altyazı", "alt yazı", "canlı çevir", "canlı çeviri", "yazıya dök"], ["canli_altyazi"]),
         (["okuma listesi", "sonra oku", "sayfa", "makale", "site", "link"], ["sonra_oku", "sayfayi_oku", "web_sitesi_ac", "web_ara"]),
         // Adı geçen bir web adresi: "haberler.com.tr'deki haberi oku", "x.com'u aç".
         ([".com", ".net", ".org", ".tr", ".io", "www.", "http"], ["sayfayi_oku", "web_sitesi_ac", "web_ara"]),

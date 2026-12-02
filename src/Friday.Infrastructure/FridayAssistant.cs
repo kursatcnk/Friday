@@ -317,6 +317,8 @@ public sealed class FridayAssistant : IDisposable
         };
         _tools.QuietControl = SetQuiet;
         _tools.QuietSchedule = SetQuietFrom;
+        // Canlı altyazı sesli komutlarla aynı Whisper modelini kullanır; GPU'ya ikinci bir model yüklenmez.
+        _tools.Captions = new LiveCaptioner(whisper, chat, ledger);
         // Beyin sayfası: turun kararları günlükten, model ölçümleri ve araçlar kendi olaylarından, dışarı çıkan veri
         // gizlilik defterinden toplanır.
         FridayLog.Logged += line =>
@@ -770,7 +772,8 @@ public sealed class FridayAssistant : IDisposable
             }
         }
 
-        if (KeepsSession(DateTime.Now))
+        // Canlı altyazı açıkken Whisper sürekli kullanılıyor; boşaltılmaz.
+        if (KeepsSession(DateTime.Now) || _tools.Captions?.IsRunning == true)
         {
             var minutes = Math.Max(1, _settings.GpuIdleMinutes);
             _idleTimer?.Change(TimeSpan.FromMinutes(minutes), Timeout.InfiniteTimeSpan);
@@ -3131,6 +3134,12 @@ public sealed class FridayAssistant : IDisposable
         // Ortam sesi (yağmur, gürültü) Friday dinlerken ve konuşurken kısılır.
         _tools.DuckAmbient(state is AssistantState.Listening or AssistantState.Speaking);
 
+        // Friday konuşurken altyazı dinlemez: kendi cevabı altyazıya düşmesin.
+        if (_tools.Captions is { } captions)
+        {
+            captions.Muted = state == AssistantState.Speaking;
+        }
+
         // Her boşa düşüşte uyku sayacı yeniden başlar.
         if (state is AssistantState.Idle or AssistantState.Error)
         {
@@ -3183,6 +3192,7 @@ public sealed class FridayAssistant : IDisposable
         _announcement?.Cancel();
         _announcement?.Dispose();
         _rhythm.Dispose();
+        _tools.Captions?.Dispose();
         _tools.Dispose();
         _wakeWord.Dispose();
         _turn?.Cancel();

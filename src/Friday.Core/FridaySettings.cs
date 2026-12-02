@@ -14,7 +14,7 @@ public sealed class FridaySettings
     /// <summary>Asistanın sana nasıl hitap edeceği; boşsa isimsiz konuşur.</summary>
     public string UserName { get; set; } = "";
 
-    /// <summary>Pano geçmişi: kopyalanan son 20 metin yalnızca bellekte tutulur ("2. kopyaladığımı yapıştır"). Varsayılan kapalı.</summary>
+    /// <summary>Pano geçmişi: kopyalanan son 30 metin yalnızca bellekte tutulur ("2. kopyaladığımı yapıştır"). Varsayılan kapalı.</summary>
     public bool ClipboardHistory { get; set; }
 
     /// <summary>Alışkanlık önerileri: hep aynı saatlerde açtığın rutini ya da uygulamayı o saat gelince önerir.</summary>
@@ -49,6 +49,12 @@ public sealed class FridaySettings
 
     /// <summary>Yarına hazırlık: Akşam bir kez yarının ilk etkinliklerini, son günü yarın olan işleri ve havayı tek cümlede söyler.</summary>
     public bool TomorrowPrep { get; set; } = true;
+
+    /// <summary>Canlı altyazı: "Canlı altyazı aç" deyince bilgisayardan gelen sesi (video, ders, toplantı) ya da mikrofonu bu bilgisayarda yazıya döküp ekranın altında gösterir. Ses kaydedilmez, hiçbir yere gönderilmez.</summary>
+    public bool LiveCaptions { get; set; } = true;
+
+    /// <summary>Altyazıyı çevir: Türkçe olmayan konuşmayı yerel dil modeliyle Türkçeye çevirip altyazının altında gösterir.</summary>
+    public bool CaptionTranslate { get; set; } = true;
 
     /// <summary>Metin kısaltmaları: ad → metin ("imza" → "Saygılarımla, …"); "imzamı yaz" deyince açık pencereye yazılır.</summary>
     public Dictionary<string, string> Snippets { get; set; } = new(StringComparer.OrdinalIgnoreCase);
