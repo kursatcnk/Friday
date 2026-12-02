@@ -182,6 +182,7 @@ public static partial class QuickIntents
             ?? Email(sentence)
             ?? RoutineCreate(sentence)
             ?? Tidy(sentence)
+            ?? (DuplicateRequest().Match(sentence) is { Success: true } copies ? Command("kopyalar", ("yer", copies.Groups["p"].Value.StartsWith("masaüst", StringComparison.Ordinal) ? "masaustu" : copies.Groups["p"].Value.StartsWith("indir", StringComparison.Ordinal) ? "indirilenler" : "")) : null)
             ?? (NotificationQuestion().IsMatch(sentence) ? Command("bildirimler") : null)
             ?? Reading(sentence)
             ?? Closing(sentence)

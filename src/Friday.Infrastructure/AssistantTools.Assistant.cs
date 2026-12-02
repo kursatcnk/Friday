@@ -453,6 +453,52 @@ public sealed partial class AssistantTools
         return new QuickReply($"{name} klasöründe {FileTidy.Describe(request, plan)} taşıyacağım. Onaylıyor musun? Evet ya da hayır de.");
     }
 
+    /// <summary>
+    /// "Kopya dosyaları bul": İndirilenler ve Masaüstü'nün üst düzeyinde içeriği aynı dosyalar (bkz. DuplicateFinder). Fazlalar
+    /// onayla Geri Dönüşüm Kutusu'na gider; kalıcı silinmez.
+    /// </summary>
+    private QuickReply DuplicatesCommand(string place)
+    {
+        var folders = place switch
+        {
+            "masaustu" => [Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)],
+            "indirilenler" => [WatchService.DownloadsFolder()],
+            _ => new[] { WatchService.DownloadsFolder(), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) }
+        };
+        var files = folders.Where(Directory.Exists).SelectMany(Directory.GetFiles)
+            .Where(file => !DownloadFiles.IsPartial(file) && Path.GetExtension(file).ToLowerInvariant() is not (".lnk" or ".url" or ".ini"))
+            .Select(file => new FileInfo(file)).Where(info => info.Length <= 4L << 30)
+            .Select(info => (info.FullName, info.Length, info.LastWriteTime)).ToList();
+        var groups = DuplicateFinder.Find(files, Hash);
+        if (groups.Count == 0)
+        {
+            return new QuickReply("İçeriği aynı olan kopya dosya bulamadım.");
+        }
+
+        Ask("kopyalar", _ =>
+        {
+            var moved = groups.SelectMany(group => group.Extras).Count(RecycleBin.Send);
+            ledger.Record(DataFlow.Local, "Kopya dosyalar", $"{moved} kopya Geri Dönüşüm Kutusu'na gönderildi");
+            return Task.FromResult(new QuickReply($"{moved} kopyayı Geri Dönüşüm Kutusu'na gönderdim; gerekirse oradan geri alabilirsin."));
+        });
+        ShowListCard("Kopya dosyalar", "", groups.Take(MaxCardRows)
+            .Select(group => new CardRow(Path.GetFileName(group.Keep), $"{group.Extras.Count} kopya · {DuplicateFinder.Size(group.Size * group.Extras.Count)}")));
+        return new QuickReply(DuplicateFinder.Describe(groups) + ". Göndereyim mi? Evet ya da hayır de.");
+
+        static string? Hash(string path)
+        {
+            try
+            {
+                using var stream = File.OpenRead(path);
+                return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream));
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+    }
+
     /// <summary>Bekleyen soruya verilen "evet" ya da "hayır".</summary>
     private async Task<QuickReply> ConfirmAsync(bool yes, CancellationToken cancellationToken)
     {

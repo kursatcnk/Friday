@@ -34,6 +34,10 @@ public static partial class QuickIntents
         ? Command("dosya_duzenle", ("yer", request.Place), ("tur", request.Kind ?? ""), ("aylik", request.ByMonth ? "evet" : ""), ("hedef", request.Target ?? ""))
         : null;
 
+    /// <summary>"Kopya dosyaları bul", "indirilenlerdeki aynı dosyaları temizle", "masaüstünde çift dosya var mı".</summary>
+    [GeneratedRegex(@"^(?:(?<p>indirilenler|masaüstü|masaüstüm)\p{L}* )?(?:kopya|aynı|tekrar eden|çift|mükerrer) dosya(?:lar|ları|larımı)?(?: var mı| bul| temizle| sil| göster|ı bul|ları bul|ları temizle|ları sil)?$")]
+    private static partial Regex DuplicateRequest();
+
     /// <summary>"Ben yokken ne geldi", "bildirimlerimi özetle", "kaçırdığım bildirimler neler".</summary>
     [GeneratedRegex(@"^(?:ben )?(?:yokken|ortalıkta yokken|uzaktayken) (?:ne|neler|hangi bildirimler|bildirim) (?:geldi|gelmiş|var)(?: mi| mı)?$|^(?:ben yokken )?(?:bildirimlerimi|bildirimleri) (?:özetle|oku|söyle|göster)$|^(?:kaçırdığım|gelen|yeni) bildirimler(?:im)?(?: neler| ne| var mı)?$|^bildirim (?:geldi|var) mı$")]
     private static partial Regex NotificationQuestion();

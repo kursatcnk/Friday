@@ -183,6 +183,7 @@ public sealed partial class AssistantTools
                 "dosya_duzenle" => TidyCommand(Arg("yer"), Arg("tur"), Arg("aylik"), Arg("hedef")),
                 "bildirimler" => await NotificationsAsync().ConfigureAwait(false),
                 "sesli_oku" => await ReadAloudAsync(Arg("islem"), cancellationToken).ConfigureAwait(false),
+                "kopyalar" => await Task.Run(() => DuplicatesCommand(Arg("yer")), cancellationToken).ConfigureAwait(false),
                 _ => null
             };
             return reply is not null && TakeCard() is { } card ? reply with { Card = card } : reply;
