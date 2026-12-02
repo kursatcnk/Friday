@@ -2639,11 +2639,25 @@ public sealed class FridayAssistant : IDisposable
 
     private DateTime _hearingAt;
 
+    private bool _lockedWhileAway;
+
     private async Task CareTickAsync()
     {
         try
         {
             var now = DateTime.Now;
+            // Uzaklaşınca kilitle (Ayarlar'dan açılır): uzak kalınan her dönemde bir kez; tam ekranda (film, sunum) kilitlenmez.
+            if (!_rhythm.IsAway)
+            {
+                _lockedWhileAway = false;
+            }
+            else if (_settings.LockWhenAway && !_lockedWhileAway && !RhythmCoach.FullScreenNow())
+            {
+                _lockedWhileAway = true;
+                FridayLog.Info("Bilgisayardan uzaklaşıldı; ekran kilitleniyor");
+                _ = SystemControl.Lock();
+            }
+
             lock (_gate)
             {
                 if (State is not AssistantState.Idle)

@@ -26,6 +26,12 @@ public sealed partial class RhythmCoach : IDisposable
 
     /// <summary>Son uzakta kalınan aralık ("ben yokken ne geldi").</summary>
     public (DateTime From, DateTime To)? LastAway => _tracker.LastAway;
+
+    /// <summary>Kullanıcı şu an bilgisayardan uzakta mı (3 dakikadan uzun süredir girdi yok)?</summary>
+    public bool IsAway => _tracker.IsAway;
+
+    /// <summary>Öndeki pencere tam ekran mı (film, sunum, oyun)?</summary>
+    public static bool FullScreenNow() => IsFullScreen();
     private readonly bool _freshDay;
     private Timer? _timer;
     private string? _where;
