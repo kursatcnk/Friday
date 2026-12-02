@@ -2550,6 +2550,12 @@ public sealed class FridayAssistant : IDisposable
             AvoidFullScreen = true,
             ListenAfter = true
         };
+        // Yarına hazırlık: akşam bir kez yarının programı (Ayarlar'dan kapatılabilir).
+        yield return new ProactiveCandidate("yarin", 50, context => Task.FromResult(context.Now.Hour is >= 20 and < 23 ? _tools.TomorrowNudge(context.Now) : null))
+        {
+            NeedsPresence = true,
+            Spaced = true
+        };
         yield return new ProactiveCandidate("sinir", 90, context => Task.FromResult(_tools.AppLimitAlert(context.Now))) { NeedsPresence = true };
         yield return new ProactiveCandidate("uyku", 85, context => Task.FromResult(_tools.BedTimeNudge(context.Now))) { NeedsPresence = true };
         yield return new ProactiveCandidate("arife", 70, context => Evening(context.Now, 240, 90, _tools.EveReminder))

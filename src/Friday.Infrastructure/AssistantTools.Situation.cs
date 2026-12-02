@@ -64,6 +64,29 @@ public sealed partial class AssistantTools
     /// hesaplanıp eklenir (bkz. <see cref="DayAgenda"/>). Model eskiden yarınki dişçi hatırlatmasını görmeyip "takviminde
     /// yok" diyebiliyordu. Takvim bağlıysa önbellekteki etkinlikler de girer; ağa gidilmez.
     /// </summary>
+    private DateOnly _tomorrowSaid;
+
+    /// <summary>
+    /// Yarına hazırlık (Ayarlar'dan kapatılabilir): akşam bir kez yarının hatırlatmaları, son günü yarın olan işler, özel
+    /// günler ve takvim tek cümlede söylenir; yarın için kayıt yoksa susulur.
+    /// </summary>
+    public string? TomorrowNudge(DateTime now)
+    {
+        var today = DateOnly.FromDateTime(now);
+        if (!Settings.TomorrowPrep || _tomorrowSaid == today)
+        {
+            return null;
+        }
+
+        _tomorrowSaid = today;
+        var tomorrow = today.AddDays(1);
+        IReadOnlyList<CalendarEvent> events = Calendar.IsConfigured
+            ? Calendar.Cached(tomorrow.ToDateTime(TimeOnly.MinValue), tomorrow.AddDays(1).ToDateTime(TimeOnly.MinValue))
+            : [];
+        var agenda = DayAgenda.Build(tomorrow, tomorrow.AddDays(1), now, events, reminders.Upcoming, Todos?.Open ?? [], memory.Items, Expenses?.Bills ?? []);
+        return agenda.Count == 0 ? null : "Yarına hazırlık: " + DayAgenda.Describe(agenda, tomorrow, tomorrow.AddDays(1), today, "Yarın");
+    }
+
     public string AgendaContext(string question, DateTime now)
     {
         var today = DateOnly.FromDateTime(now);
