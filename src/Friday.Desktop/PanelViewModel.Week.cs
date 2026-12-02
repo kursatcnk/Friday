@@ -46,6 +46,15 @@ public sealed partial class PanelViewModel
     [ObservableProperty]
     private string _weekTodos = "—";
 
+    [ObservableProperty]
+    private bool _weekAppsEmpty;
+
+    [ObservableProperty]
+    private bool _weekHabitsEmpty;
+
+    [ObservableProperty]
+    private bool _weekSpendingEmpty;
+
     partial void OnIsWeekChanged(bool value)
     {
         if (value)
@@ -73,6 +82,7 @@ public sealed partial class PanelViewModel
         Fill(WeekApps, board.Apps.Select(Item));
         Fill(WeekHabits, board.Habits.Select(Item));
         Fill(WeekSpending, board.Spending.Select(Item));
+        (WeekAppsEmpty, WeekHabitsEmpty, WeekSpendingEmpty) = (WeekApps.Count == 0, WeekHabits.Count == 0, WeekSpending.Count == 0);
     }
 
     private static WeekItemView Item(WeekItem item) => new(item.Name, item.Value, Math.Max(4, ItemBarWidth * item.Share));

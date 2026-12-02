@@ -33,8 +33,8 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,14" Visibility="{Binding HasBrainTurn, Converter={StaticResource Visible}}">
                     <StackPanel DataContext="{Binding BrainLast}">
                         <DockPanel>
-                            <Border DockPanel.Dock="Right" CornerRadius="10" Padding="10,3" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top">
-                                <TextBlock Text="{Binding Path}" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="SemiBold"/>
+                            <Border DockPanel.Dock="Right" CornerRadius="10" Padding="10,3" Background="{DynamicResource LineBrush}" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Path}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold"/>
                             </Border>
                             <TextBlock Text="{Binding Question}" FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="SemiBold"
                                        TextWrapping="Wrap" Margin="0,0,12,0"/>
