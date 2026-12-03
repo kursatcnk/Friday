@@ -62,8 +62,32 @@ public sealed class FridaySettings
     /// <summary>Zaman makinesinin izlediği klasörler; boşsa Belgeler ve Masaüstü.</summary>
     public List<string> FileHistoryFolders { get; set; } = [];
 
+    /// <summary>Zaman makinesinin toplam yer sınırı (GB): 5, 10 ya da 25.</summary>
+    public int FileHistoryMaxTotalGb { get; set; } = 10;
+
+    /// <summary>Sürümlerin saklanma süresi (gün): 30, 90 ya da 180.</summary>
+    public int FileHistoryKeepDays { get; set; } = 180;
+
+    /// <summary>Sürümü alınacak en büyük dosya (MB): 50, 200 ya da 500.</summary>
+    public int FileHistoryMaxFileMb { get; set; } = 200;
+
+    /// <summary>Saklanmayacak uzantılar, virgülle (".psd, .zip"); boş olabilir.</summary>
+    public string FileHistoryExcluded { get; set; } = "";
+
     /// <summary>Telefona gönder: dosya, bağlantı ya da metin için aynı Wi-Fi'daki telefonun okutacağı tek kullanımlık, 10 dakikalık bir QR bağlantısı.</summary>
     public bool PhoneSend { get; set; } = true;
+
+    /// <summary>Telefon bağlantısının geçerlilik süresi (dakika): 5, 10 ya da 30.</summary>
+    public int PhoneLinkMinutes { get; set; } = 10;
+
+    /// <summary>Telefondan gelenlerin klasörü; boşsa İndirilenler › Telefondan.</summary>
+    public string PhoneInboxFolder { get; set; } = "";
+
+    /// <summary>Telefondan dosya gelince: "sor" (klasörü açayım mı), "ac" (klasörü aç) ya da "sessiz".</summary>
+    public string PhoneArrival { get; set; } = "sor";
+
+    /// <summary>Telefondan gelecek tek dosyanın üst sınırı (GB): 1, 4 ya da 10.</summary>
+    public int PhoneMaxFileGb { get; set; } = 4;
 
     /// <summary>Bağlamlı hatırlatma: "buna yarın tekrar bakmamı hatırlat" denince öndeki dosya, sayfa ya da pencere de saklanır; vakti gelince "Açayım mı?" diye sorulur.</summary>
     public bool ContextReminders { get; set; } = true;

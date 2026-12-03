@@ -9,8 +9,33 @@ public sealed partial class AssistantTools
     public FileTimeMachine? TimeMachine { get; set; }
 
     /// <summary>Ayar değişince izlenen klasörleri yeniden kurar; kapalıysa izleme durur (saklanan sürümler silinmez).</summary>
-    public void ApplyFileHistory(FridaySettings settings) =>
-        TimeMachine?.Configure(settings.FileHistory, settings.FileHistoryFolders.Count > 0 ? settings.FileHistoryFolders : FileTimeMachine.DefaultFolders());
+    public void ApplyFileHistory(FridaySettings settings)
+    {
+        if (TimeMachine is not { } machine)
+        {
+            return;
+        }
+
+        var limits = FileHistoryLimits.From(settings);
+        var tighter = limits.MaxTotalBytes < machine.Limits.MaxTotalBytes;
+        machine.Limits = limits;
+        machine.Configure(settings.FileHistory, settings.FileHistoryFolders.Count > 0 ? settings.FileHistoryFolders : FileTimeMachine.DefaultFolders());
+        if (tighter && settings.FileHistory)
+        {
+            // Yer küçültüldü: fazlası arka planda hemen silinir.
+            _ = Task.Run(() =>
+            {
+                try
+                {
+                    machine.Prune();
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    FridayLog.Warn($"Dosya zaman makinesi küçültülemedi: {exception.Message}");
+                }
+            });
+        }
+    }
 
     private QuickReply FileHistoryCommand(string action, string file, string when)
     {

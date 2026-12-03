@@ -6,6 +6,19 @@ namespace Friday.Core;
 /// <summary>Bir dosyanın saklanan bir sürümü: sürüm dosyasının yeri, asıl dosyanın adı ve kaydedildiği an.</summary>
 public sealed record FileVersion(string Path, string Original, DateTime At, long Size);
 
+/// <summary>Zaman makinesinin ayarlardan gelen sınırları: en büyük dosya, toplam yer, saklama süresi, hariç uzantılar.</summary>
+public sealed record FileHistoryLimits(long MaxFileBytes, long MaxTotalBytes, int KeepDays, IReadOnlyList<string> Excluded)
+{
+    public static FileHistoryLimits Default { get; } = new(FileHistory.MaxFileBytes, FileHistory.MaxTotalBytes, FileHistory.KeepDays, []);
+
+    /// <summary>Ayarlardaki değerler makul aralığa çekilir (elle bozulmuş ayar dosyası diski doldurmasın).</summary>
+    public static FileHistoryLimits From(FridaySettings settings) => new(
+        Math.Clamp(settings.FileHistoryMaxFileMb, 1, 4096) * (1L << 20),
+        Math.Clamp(settings.FileHistoryMaxTotalGb, 1, 500) * (1L << 30),
+        Math.Clamp(settings.FileHistoryKeepDays, 7, 3650),
+        FileHistory.ParseExtensions(settings.FileHistoryExcluded));
+}
+
 /// <summary>
 /// Dosya zaman makinesi kuralları: hangi dosyalar saklanır, sürüm dosyasının adı, eski sürümlerin seyreltilmesi ve
 /// "dünkü hali", "bu sabahki hali", "2 saat önceki hali" gibi sözlerin hangi sürüme denk geldiği.
@@ -20,6 +33,18 @@ public static partial class FileHistory
     /// <summary>Sürümlerin toplam üst sınırı; aşılınca en eski sürümler silinir.</summary>
     public const long MaxTotalBytes = 10L << 30;
 
+    /// <summary>Varsayılan saklama süresi (gün); daha eski sürümler silinir.</summary>
+    public const int KeepDays = 180;
+
+    /// <summary>"psd, .zip; MP3" → [".psd", ".zip", ".mp3"].</summary>
+    public static IReadOnlyList<string> ParseExtensions(string text) =>
+    [
+        .. text.Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(item => "." + item.TrimStart('.', '*').ToLowerInvariant())
+            .Where(item => item.Length > 1)
+            .Distinct()
+    ];
+
     private static readonly string[] SkippedExtensions =
     [
         ".tmp", ".temp", ".crdownload", ".part", ".partial", ".download", ".lnk", ".lock", ".swp", ".swo", ".bak", ".log",
@@ -32,10 +57,11 @@ public static partial class FileHistory
     ];
 
     /// <summary>Saklanmaya değer mi: geçici, kilit ve derleme dosyaları, gizli klasörler ve çok büyük dosyalar atlanır.</summary>
-    public static bool ShouldKeep(string path, long size)
+    public static bool ShouldKeep(string path, long size, FileHistoryLimits? limits = null)
     {
+        var rules = limits ?? FileHistoryLimits.Default;
         var name = System.IO.Path.GetFileName(path);
-        if (name.Length == 0 || size <= 0 || size > MaxFileBytes || name.StartsWith("~$", StringComparison.Ordinal)
+        if (name.Length == 0 || size <= 0 || size > rules.MaxFileBytes || name.StartsWith("~$", StringComparison.Ordinal)
             || name.StartsWith(".~", StringComparison.Ordinal) || name.StartsWith('~') || name.EndsWith('~')
             || name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase) || name.Equals("thumbs.db", StringComparison.OrdinalIgnoreCase))
         {
@@ -43,7 +69,7 @@ public static partial class FileHistory
         }
 
         var extension = System.IO.Path.GetExtension(name).ToLowerInvariant();
-        if (SkippedExtensions.Contains(extension))
+        if (SkippedExtensions.Contains(extension) || rules.Excluded.Contains(extension))
         {
             return false;
         }
@@ -71,9 +97,9 @@ public static partial class FileHistory
 
     /// <summary>
     /// Seyreltme: son 24 saatte 10 dakikada bir, son 7 günde saatte bir, son 30 günde günde bir, daha eskide haftada bir
-    /// sürüm kalır; 180 günden eskiler silinir. En yeni sürüm her zaman kalır. Silinecek sürümleri döndürür.
+    /// sürüm kalır; saklama süresinden (varsayılan 180 gün) eskiler silinir. En yeni sürüm her zaman kalır. Silinecek sürümleri döndürür.
     /// </summary>
-    public static IReadOnlyList<FileVersion> Thin(IEnumerable<FileVersion> versions, DateTime now)
+    public static IReadOnlyList<FileVersion> Thin(IEnumerable<FileVersion> versions, DateTime now, int keepDays = KeepDays)
     {
         var ordered = versions.OrderByDescending(version => version.At).ToList();
         var remove = new List<FileVersion>();
@@ -88,7 +114,7 @@ public static partial class FileHistory
             }
 
             var age = now - version.At;
-            if (age > TimeSpan.FromDays(180) || !seen.Add(Bucket(version.At, now)))
+            if (age > TimeSpan.FromDays(keepDays) || !seen.Add(Bucket(version.At, now)))
             {
                 remove.Add(version);
             }

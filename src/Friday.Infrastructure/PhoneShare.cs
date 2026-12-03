@@ -16,7 +16,7 @@ public sealed class PhoneShare : IDisposable
 {
     public const int DefaultPort = 8766;
 
-    private sealed record Item(ShareKind Kind, string Value, string Label, DateTime Expires, int Left, long BytesLeft = 0);
+    private sealed record Item(ShareKind Kind, string Value, string Label, DateTime Expires, int Left, long BytesLeft = 0, long MaxFile = 0);
 
     private readonly Dictionary<string, Item> _items = new(StringComparer.Ordinal);
     private readonly Lock _gate = new();
@@ -66,7 +66,7 @@ public sealed class PhoneShare : IDisposable
     /// Paylaşımı kaydeder ve (kapalıysa) dinleyiciyi açar. Telefonun açacağı adresi döndürür; bilgisayar bir ev ağına bağlı
     /// değilse null.
     /// </summary>
-    public PhoneShareOffer? Share(ShareKind kind, string value, string label, IPAddress? address = null)
+    public PhoneShareOffer? Share(ShareKind kind, string value, string label, IPAddress? address = null, TimeSpan? life = null, long? maxFile = null)
     {
         var host = address ?? (LocalAddresses() is { Count: > 0 } found ? found[0] : null);
         if (host is null)
@@ -75,13 +75,13 @@ public sealed class PhoneShare : IDisposable
         }
 
         var token = PhoneShareText.NewToken();
-        var expires = _clock() + PhoneShareText.Life;
+        var expires = _clock() + (life ?? PhoneShareText.Life);
         lock (_gate)
         {
             _items[token] = kind switch
             {
                 ShareKind.File => new Item(kind, value, label, expires, PhoneShareText.FileDownloads),
-                ShareKind.Upload => new Item(kind, value, label, expires, PhoneShareText.MaxUploadFiles, PhoneShareText.MaxUploadTotal),
+                ShareKind.Upload => new Item(kind, value, label, expires, PhoneShareText.MaxUploadFiles, PhoneShareText.MaxUploadTotal, maxFile ?? _maxUpload),
                 _ => new Item(kind, value, label, expires, PhoneShareText.PageViews)
             };
         }
@@ -157,7 +157,7 @@ public sealed class PhoneShare : IDisposable
                 return (null, "404 Not Found");
             }
 
-            if (size <= 0 || size > _maxUpload || item.Left <= 0 || size > item.BytesLeft)
+            if (size <= 0 || size > (item.MaxFile > 0 ? item.MaxFile : _maxUpload) || item.Left <= 0 || size > item.BytesLeft)
             {
                 return (null, "413 Content Too Large");
             }

@@ -17,6 +17,31 @@ public sealed partial class AssistantTools
     /// <summary>Telefondan gelenlerin ineceği klasör (testlerde geçici bir klasör).</summary>
     internal string? PhoneInbox { get; set; }
 
+    /// <summary>Gelen dosyaların klasörünü açan iş (testlerde Gezgin açılmasın diye değiştirilir).</summary>
+    internal Action<string>? OpenArrivalFolder { get; set; }
+
+    /// <summary>"İndirilenler › Telefondan" ya da seçilen klasörün adı.</summary>
+    private static string InboxName(string inbox) =>
+        string.Equals(inbox, Path.Combine(WatchService.DownloadsFolder(), "Telefondan"), StringComparison.OrdinalIgnoreCase)
+            ? "İndirilenler › Telefondan"
+            : Path.GetFileName(inbox.TrimEnd(Path.DirectorySeparatorChar)) is { Length: > 0 } name ? name : inbox;
+
+    private int PhoneLinkMinutes => Math.Clamp(Settings.PhoneLinkMinutes, 1, 60);
+
+    private TimeSpan PhoneLinkLife => TimeSpan.FromMinutes(PhoneLinkMinutes);
+
+    /// <summary>Gelenlerin klasörü: ayarlarda tam bir yol yazılıysa o, yoksa İndirilenler › Telefondan.</summary>
+    private string PhoneInboxFolder()
+    {
+        if (PhoneInbox is { } inbox)
+        {
+            return inbox;
+        }
+
+        var chosen = Environment.ExpandEnvironmentVariables(Settings.PhoneInboxFolder.Trim().Trim('"'));
+        return chosen.Length > 0 && Path.IsPathFullyQualified(chosen) ? chosen : Path.Combine(WatchService.DownloadsFolder(), "Telefondan");
+    }
+
     private readonly List<PhoneUpload> _arrivals = [];
     private Timer? _arrivalTimer;
 
@@ -35,11 +60,12 @@ public sealed partial class AssistantTools
 
         phone.Received -= OnPhoneUpload;
         phone.Received += OnPhoneUpload;
-        var inbox = PhoneInbox ?? Path.Combine(WatchService.DownloadsFolder(), "Telefondan");
+        var inbox = PhoneInboxFolder();
         PhoneShareOffer? offer;
         try
         {
-            offer = phone.Share(ShareKind.Upload, inbox, PhoneShareText.Label(ShareKind.Upload, inbox));
+            offer = phone.Share(ShareKind.Upload, inbox, PhoneShareText.Label(ShareKind.Upload, inbox), life: PhoneLinkLife,
+                maxFile: Math.Clamp(Settings.PhoneMaxFileGb, 1, 50) * (1L << 30));
         }
         catch (System.Net.Sockets.SocketException exception)
         {
@@ -52,9 +78,9 @@ public sealed partial class AssistantTools
             return new QuickReply("Bilgisayar bir ev ağına (Wi-Fi ya da kablo) bağlı görünmüyor; telefondan dosya alamam.");
         }
 
-        ledger.Record(DataFlow.Local, "Telefondan al", "Ev ağında 10 dakikalık yükleme adresi açıldı (bulut yok)");
+        ledger.Record(DataFlow.Local, "Telefondan al", $"Ev ağında {PhoneLinkMinutes} dakikalık yükleme adresi açıldı (bulut yok)");
         ShareReady?.Invoke(this, offer);
-        return new QuickReply("Ekrandaki QR kodu telefonla okut, açılan sayfadan fotoğraf ya da dosya seç. İndirilenler › Telefondan klasörüne inecek; bağlantı 10 dakika açık.");
+        return new QuickReply($"Ekrandaki QR kodu telefonla okut, açılan sayfadan fotoğraf ya da dosya seç. {InboxName(inbox)} klasörüne inecek; bağlantı {PhoneLinkMinutes} dakika açık.");
     }
 
     /// <summary>Bir dosya geldi: kart güncellenir; 4 saniye başka dosya gelmezse hepsi için tek cümle söylenir.</summary>
@@ -87,10 +113,23 @@ public sealed partial class AssistantTools
 
         var folder = Path.GetDirectoryName(batch[0].Path)!;
         var what = batch.Count == 1 ? Path.GetFileName(batch[0].Path) : $"{batch.Count} dosya";
-        var question = $"Telefondan {what} geldi ({FileHistory.Size(batch.Sum(item => item.Size))}). Klasörü açayım mı?";
+        var arrived = $"Telefondan {what} geldi ({FileHistory.Size(batch.Sum(item => item.Size))})";
+        var open = OpenArrivalFolder ?? Launch;
+        switch (Settings.PhoneArrival)
+        {
+            case "sessiz":
+                // Ayarlarda "Sessiz": yalnızca QR kartındaki sayı güncellenir.
+                return;
+            case "ac":
+                open(folder);
+                TimerElapsed?.Invoke(this, arrived + ", klasörü açtım.");
+                return;
+        }
+
+        var question = arrived + ". Klasörü açayım mı?";
         Ask("telefondan_al", _ =>
         {
-            Launch(folder);
+            open(folder);
             return Task.FromResult(new QuickReply("Açtım.", Silent: true));
         });
         if (ReminderQuestion is { } handler)
@@ -173,7 +212,7 @@ public sealed partial class AssistantTools
         PhoneShareOffer? offer;
         try
         {
-            offer = phone.Share(kind, value, label);
+            offer = phone.Share(kind, value, label, life: PhoneLinkLife);
         }
         catch (System.Net.Sockets.SocketException exception)
         {
@@ -186,9 +225,9 @@ public sealed partial class AssistantTools
             return new QuickReply("Bilgisayar bir ev ağına (Wi-Fi ya da kablo) bağlı görünmüyor; telefona gönderemem.");
         }
 
-        ledger.Record(DataFlow.Local, "Telefona gönder", $"{label} ev ağında 10 dakikalığına paylaşıldı (bulut yok)");
+        ledger.Record(DataFlow.Local, "Telefona gönder", $"{label} ev ağında {PhoneLinkMinutes} dakikalığına paylaşıldı (bulut yok)");
         ShareReady?.Invoke(this, offer);
-        return new QuickReply($"{label} hazır. Ekrandaki QR kodu telefonun kamerasıyla okut; bağlantı 10 dakika geçerli ve yalnızca aynı Wi-Fi'dan açılır.");
+        return new QuickReply($"{label} hazır. Ekrandaki QR kodu telefonun kamerasıyla okut; bağlantı {PhoneLinkMinutes} dakika geçerli ve yalnızca aynı Wi-Fi'dan açılır.");
     }
 
     private static string? LatestDownload()

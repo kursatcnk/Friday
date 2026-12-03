@@ -24,6 +24,9 @@ public sealed class FileTimeMachine : IDisposable
     private IReadOnlyList<string> _folders = [];
     private DateTime _lastPrune;
 
+    /// <summary>Ayarlardaki sınırlar (en büyük dosya, toplam yer, saklama süresi, hariç uzantılar).</summary>
+    public FileHistoryLimits Limits { get; set; } = FileHistoryLimits.Default;
+
     public FileTimeMachine(string store, Func<DateTime>? clock = null)
     {
         _store = store;
@@ -193,7 +196,7 @@ public sealed class FileTimeMachine : IDisposable
         {
             var info = new FileInfo(path);
             if (!info.Exists || IsInsideStore(path) || (info.Attributes & (FileAttributes.Hidden | FileAttributes.System | FileAttributes.Temporary)) != 0
-                || !FileHistory.ShouldKeep(RelativeToWatched(info.FullName), info.Length) || VersionFolder(path) is not { } folder)
+                || !FileHistory.ShouldKeep(RelativeToWatched(info.FullName), info.Length, Limits) || VersionFolder(path) is not { } folder)
             {
                 return null;
             }
@@ -242,7 +245,7 @@ public sealed class FileTimeMachine : IDisposable
                 _lastHash[path] = hash;
             }
 
-            foreach (var old in FileHistory.Thin(Versions(path), when))
+            foreach (var old in FileHistory.Thin(Versions(path), when, Limits.KeepDays))
             {
                 File.Delete(old.Path);
             }
@@ -344,8 +347,9 @@ public sealed class FileTimeMachine : IDisposable
     }
 
     /// <summary>Toplam boyut sınırı aşıldıysa en eski sürümleri siler (her dosyanın en yeni sürümü kalır).</summary>
-    internal void Prune(long limit = FileHistory.MaxTotalBytes)
+    internal void Prune(long? limit = null)
     {
+        var cap = limit ?? Limits.MaxTotalBytes;
         if (!Directory.Exists(_store))
         {
             return;
@@ -356,7 +360,7 @@ public sealed class FileTimeMachine : IDisposable
             .Where(item => item.parsed is not null)
             .ToList();
         var total = all.Sum(item => item.size);
-        if (total <= limit)
+        if (total <= cap)
         {
             return;
         }
@@ -366,7 +370,7 @@ public sealed class FileTimeMachine : IDisposable
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var item in all.Where(item => !newest.Contains(item.path)).OrderBy(item => item.parsed!.Value.At))
         {
-            if (total <= limit)
+            if (total <= cap)
             {
                 break;
             }

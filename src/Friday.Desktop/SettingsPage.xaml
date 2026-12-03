@@ -371,21 +371,89 @@
                             <StackPanel>
                                 <TextBlock Text="Dosya zaman makinesi" FontWeight="SemiBold"/>
                                 <TextBlock Style="{StaticResource Hint}"
-                                           Text="Aşağıdaki klasörlerdeki dosyalar değiştikçe bir kopyasını D: sürücüsündeki Friday veri klasörüne sürüm olarak koyar. &quot;Raporun dünkü halini getir&quot;, &quot;bunun 2 saat önceki halini getir&quot; dersen eski hâli asıl dosyanın yanına ayrı adla koyar; asıl dosyaya dokunmaz. Geçici dosyalar, .git, node_modules ve 200 MB'tan büyük dosyalar saklanmaz; eski sürümler seyreltilir, toplam 10 GB'ı geçmez."/>
+                                           Text="Aşağıdaki klasörlerdeki dosyalar değiştikçe bir kopyasını D: sürücüsündeki Friday veri klasörüne sürüm olarak koyar. &quot;Raporun dünkü halini getir&quot;, &quot;bunun 2 saat önceki halini getir&quot; dersen eski hâli asıl dosyanın yanına ayrı adla koyar; asıl dosyaya dokunmaz. Geçici dosyalar, .git ve node_modules saklanmaz; eski sürümler seyreltilir. Sınırları aşağıdan seçebilirsin."/>
                             </StackPanel>
                         </CheckBox>
                         <StackPanel Margin="46,0,0,14" Visibility="{Binding FileHistory, Converter={StaticResource Visible}}">
                             <TextBlock Text="İzlenecek klasörler (her satıra bir tane)" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6"/>
                             <TextBox Text="{Binding FileHistoryFoldersText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="46" TextWrapping="NoWrap"
                                      AutomationProperties.Name="Zaman makinesinin izleyeceği klasörler"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,10">
+                                <TextBlock Text="Toplam yer" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                                <Border Style="{StaticResource SegmentTrack}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="5 GB" IsChecked="{Binding HistorySpace5}"/>
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="10 GB" IsChecked="{Binding HistorySpace10}"/>
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="25 GB" IsChecked="{Binding HistorySpace25}"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="Saklama süresi" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                                <Border Style="{StaticResource SegmentTrack}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="30 gün" IsChecked="{Binding HistoryKeep30}"/>
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="90 gün" IsChecked="{Binding HistoryKeep90}"/>
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="180 gün" IsChecked="{Binding HistoryKeep180}"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="En büyük dosya" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                                <Border Style="{StaticResource SegmentTrack}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="50 MB" IsChecked="{Binding HistoryFile50}"/>
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="200 MB" IsChecked="{Binding HistoryFile200}"/>
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="500 MB" IsChecked="{Binding HistoryFile500}"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Saklanmayacak uzantılar (örnek: .psd, .zip)" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6"/>
+                            <TextBox Text="{Binding FileHistoryExcludedText, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Zaman makinesinin saklamayacağı uzantılar"/>
                         </StackPanel>
-                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding PhoneSend}" Margin="0,0,0,14">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding PhoneSend}" Margin="0,0,0,8">
                             <StackPanel>
                                 <TextBlock Text="Telefonla dosya alışverişi" FontWeight="SemiBold"/>
                                 <TextBlock Style="{StaticResource Hint}"
-                                           Text="&quot;Bunu telefonuma gönder&quot; dersen öndeki dosya ya da sayfa için bir QR kod gösterir; telefonun kamerasıyla okutunca doğrudan bu bilgisayardan iner, buluta gitmez. &quot;Telefondan dosya al&quot; dersen tersi olur: telefonda açılan sayfadan seçtiğin dosyalar İndirilenler › Telefondan klasörüne iner. Bağlantı 10 dakika geçerlidir ve yalnızca aynı Wi-Fi'daki cihazlar açabilir. İlk kullanımda Windows güvenlik duvarı bir kez izin isteyebilir; &quot;Özel ağlar&quot;a izin vermen yeterli."/>
+                                           Text="&quot;Bunu telefonuma gönder&quot; dersen öndeki dosya ya da sayfa için bir QR kod gösterir; telefonun kamerasıyla okutunca doğrudan bu bilgisayardan iner, buluta gitmez. &quot;Telefondan dosya al&quot; dersen tersi olur: telefonda açılan sayfadan seçtiğin dosyalar aşağıdaki klasöre iner. Bağlantıyı yalnızca aynı Wi-Fi'daki cihazlar açabilir. İlk kullanımda Windows güvenlik duvarı bir kez izin isteyebilir; &quot;Özel ağlar&quot;a izin vermen yeterli."/>
                             </StackPanel>
                         </CheckBox>
+                        <StackPanel Margin="46,0,0,14" Visibility="{Binding PhoneSend, Converter={StaticResource Visible}}">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="Bağlantı süresi" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                                <Border Style="{StaticResource SegmentTrack}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="5 dk" IsChecked="{Binding PhoneLink5}"/>
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="10 dk" IsChecked="{Binding PhoneLink10}"/>
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="30 dk" IsChecked="{Binding PhoneLink30}"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="Dosya gelince" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                                <Border Style="{StaticResource SegmentTrack}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="Sorsun" IsChecked="{Binding PhoneArriveAsk}"/>
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="Klasörü açsın" IsChecked="{Binding PhoneArriveOpen}"/>
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="Sessiz" IsChecked="{Binding PhoneArriveQuiet}"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="Dosya başına en çok" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                                <Border Style="{StaticResource SegmentTrack}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="1 GB" IsChecked="{Binding PhoneMax1}"/>
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="4 GB" IsChecked="{Binding PhoneMax4}"/>
+                                        <RadioButton Style="{StaticResource SegmentOption}" Content="10 GB" IsChecked="{Binding PhoneMax10}"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Gelen dosyaların klasörü (boş bırakırsan İndirilenler › Telefondan)" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6"/>
+                            <TextBox Text="{Binding PhoneInboxText, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Telefondan gelen dosyaların klasörü"/>
+                        </StackPanel>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ContextReminders}" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="Bağlamlı hatırlatma" FontWeight="SemiBold"/>

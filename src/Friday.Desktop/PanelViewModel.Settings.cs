@@ -163,6 +163,66 @@ public sealed partial class PanelViewModel
     private bool _contextReminders = true;
 
     [ObservableProperty]
+    private bool _historySpace5;
+
+    [ObservableProperty]
+    private bool _historySpace10 = true;
+
+    [ObservableProperty]
+    private bool _historySpace25;
+
+    [ObservableProperty]
+    private bool _historyKeep30;
+
+    [ObservableProperty]
+    private bool _historyKeep90;
+
+    [ObservableProperty]
+    private bool _historyKeep180 = true;
+
+    [ObservableProperty]
+    private bool _historyFile50;
+
+    [ObservableProperty]
+    private bool _historyFile200 = true;
+
+    [ObservableProperty]
+    private bool _historyFile500;
+
+    [ObservableProperty]
+    private string _fileHistoryExcludedText = "";
+
+    [ObservableProperty]
+    private bool _phoneLink5;
+
+    [ObservableProperty]
+    private bool _phoneLink10 = true;
+
+    [ObservableProperty]
+    private bool _phoneLink30;
+
+    [ObservableProperty]
+    private string _phoneInboxText = "";
+
+    [ObservableProperty]
+    private bool _phoneArriveAsk = true;
+
+    [ObservableProperty]
+    private bool _phoneArriveOpen;
+
+    [ObservableProperty]
+    private bool _phoneArriveQuiet;
+
+    [ObservableProperty]
+    private bool _phoneMax1;
+
+    [ObservableProperty]
+    private bool _phoneMax4 = true;
+
+    [ObservableProperty]
+    private bool _phoneMax10;
+
+    [ObservableProperty]
     private bool _journalPrompt = true;
 
     [ObservableProperty]
@@ -528,6 +588,14 @@ public sealed partial class PanelViewModel
         _settings.FileHistoryFolders = historyFolders.SequenceEqual(Friday.Infrastructure.FileTimeMachine.DefaultFolders(), StringComparer.OrdinalIgnoreCase) ? [] : historyFolders;
         _settings.PhoneSend = PhoneSend;
         _settings.ContextReminders = ContextReminders;
+        _settings.FileHistoryMaxTotalGb = HistorySpace5 ? 5 : HistorySpace25 ? 25 : 10;
+        _settings.FileHistoryKeepDays = HistoryKeep30 ? 30 : HistoryKeep90 ? 90 : 180;
+        _settings.FileHistoryMaxFileMb = HistoryFile50 ? 50 : HistoryFile500 ? 500 : 200;
+        _settings.FileHistoryExcluded = string.Join(", ", Friday.Core.FileHistory.ParseExtensions(FileHistoryExcludedText));
+        _settings.PhoneLinkMinutes = PhoneLink5 ? 5 : PhoneLink30 ? 30 : 10;
+        _settings.PhoneInboxFolder = PhoneInboxText.Trim().Trim('"');
+        _settings.PhoneArrival = PhoneArriveOpen ? "ac" : PhoneArriveQuiet ? "sessiz" : "sor";
+        _settings.PhoneMaxFileGb = PhoneMax1 ? 1 : PhoneMax10 ? 10 : 4;
         _settings.Snippets = ParseSnippets();
         _settings.AmbientVolume = AmbientLow ? 0.12 : AmbientHigh ? 0.45 : 0.25;
 
@@ -667,6 +735,26 @@ public sealed partial class PanelViewModel
         FileHistoryFoldersText = string.Join("\n", _settings.FileHistoryFolders.Count > 0 ? _settings.FileHistoryFolders : Friday.Infrastructure.FileTimeMachine.DefaultFolders());
         PhoneSend = _settings.PhoneSend;
         ContextReminders = _settings.ContextReminders;
+        HistorySpace5 = _settings.FileHistoryMaxTotalGb <= 7;
+        HistorySpace25 = _settings.FileHistoryMaxTotalGb >= 18;
+        HistorySpace10 = !HistorySpace5 && !HistorySpace25;
+        HistoryKeep30 = _settings.FileHistoryKeepDays <= 60;
+        HistoryKeep90 = _settings.FileHistoryKeepDays is > 60 and <= 135;
+        HistoryKeep180 = !HistoryKeep30 && !HistoryKeep90;
+        HistoryFile50 = _settings.FileHistoryMaxFileMb <= 100;
+        HistoryFile500 = _settings.FileHistoryMaxFileMb >= 350;
+        HistoryFile200 = !HistoryFile50 && !HistoryFile500;
+        FileHistoryExcludedText = _settings.FileHistoryExcluded;
+        PhoneLink5 = _settings.PhoneLinkMinutes <= 7;
+        PhoneLink30 = _settings.PhoneLinkMinutes >= 20;
+        PhoneLink10 = !PhoneLink5 && !PhoneLink30;
+        PhoneInboxText = _settings.PhoneInboxFolder;
+        PhoneArriveOpen = _settings.PhoneArrival == "ac";
+        PhoneArriveQuiet = _settings.PhoneArrival == "sessiz";
+        PhoneArriveAsk = !PhoneArriveOpen && !PhoneArriveQuiet;
+        PhoneMax1 = _settings.PhoneMaxFileGb <= 2;
+        PhoneMax10 = _settings.PhoneMaxFileGb >= 7;
+        PhoneMax4 = !PhoneMax1 && !PhoneMax10;
         ReloadSnippets();
         AmbientLow = _settings.AmbientVolume < 0.18;
         AmbientHigh = _settings.AmbientVolume > 0.35;
