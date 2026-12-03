@@ -151,6 +151,24 @@ public sealed partial class PanelViewModel
     private bool _captionTranslate = true;
 
     [ObservableProperty]
+    private bool _interpreter = true;
+
+    [ObservableProperty]
+    private bool _interpreterEn = true;
+
+    [ObservableProperty]
+    private bool _interpreterDe;
+
+    [ObservableProperty]
+    private bool _interpreterRu;
+
+    [ObservableProperty]
+    private bool _interpreterAr;
+
+    [ObservableProperty]
+    private bool _screenLookCard = true;
+
+    [ObservableProperty]
     private bool _fileHistory;
 
     [ObservableProperty]
@@ -588,6 +606,9 @@ public sealed partial class PanelViewModel
         _settings.FileHistoryFolders = historyFolders.SequenceEqual(Friday.Infrastructure.FileTimeMachine.DefaultFolders(), StringComparer.OrdinalIgnoreCase) ? [] : historyFolders;
         _settings.PhoneSend = PhoneSend;
         _settings.ContextReminders = ContextReminders;
+        _settings.Interpreter = Interpreter;
+        _settings.InterpreterLanguage = InterpreterEn ? "en" : InterpreterDe ? "de" : InterpreterRu ? "ru" : InterpreterAr ? "ar" : _settings.InterpreterLanguage;
+        _settings.ScreenLookCard = ScreenLookCard;
         _settings.FileHistoryMaxTotalGb = HistorySpace5 ? 5 : HistorySpace25 ? 25 : 10;
         _settings.FileHistoryKeepDays = HistoryKeep30 ? 30 : HistoryKeep90 ? 90 : 180;
         _settings.FileHistoryMaxFileMb = HistoryFile50 ? 50 : HistoryFile500 ? 500 : 200;
@@ -735,6 +756,12 @@ public sealed partial class PanelViewModel
         FileHistoryFoldersText = string.Join("\n", _settings.FileHistoryFolders.Count > 0 ? _settings.FileHistoryFolders : Friday.Infrastructure.FileTimeMachine.DefaultFolders());
         PhoneSend = _settings.PhoneSend;
         ContextReminders = _settings.ContextReminders;
+        Interpreter = _settings.Interpreter;
+        InterpreterEn = _settings.InterpreterLanguage == "en";
+        InterpreterDe = _settings.InterpreterLanguage == "de";
+        InterpreterRu = _settings.InterpreterLanguage == "ru";
+        InterpreterAr = _settings.InterpreterLanguage == "ar";
+        ScreenLookCard = _settings.ScreenLookCard;
         HistorySpace5 = _settings.FileHistoryMaxTotalGb <= 7;
         HistorySpace25 = _settings.FileHistoryMaxTotalGb >= 18;
         HistorySpace10 = !HistorySpace5 && !HistorySpace25;

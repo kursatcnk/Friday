@@ -169,6 +169,7 @@ public static partial class QuickIntents
     {
         // "Bu sayfayı sesli oku" önündeki belgeyi açıklama değil, sesli okuma isteğidir; Front'tan önce bakılır.
         return ReadAloudCommand(sentence)
+            ?? Interpreter(sentence)
             ?? Captions(sentence)
             ?? FileHistoryRequest(sentence)
             ?? PhoneSend(sentence)

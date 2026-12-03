@@ -20,7 +20,38 @@ public sealed partial class AssistantTools
         "Soru adları ya da bir liste istiyorsa (hangi oyunlar, hangi dosyalar, kimler, neler) gördüğün adları tek tek say. " +
         "Kullanıcıya \"kendin bak\", \"tıklaman yeterli\" gibi şeyler söyleme; cevabı sen ver. Bir adı okuyamıyorsan okuyamadığını açıkça söyle.";
 
+    /// <summary>Ekrana bakış başlıyor: App önceki kartı hemen gizler (yeni ekran görüntüsüne girmesin).</summary>
+    public event EventHandler? ScreenLookStarting;
+
+    /// <summary>Friday ekrana bakıyor: kart neye baktığını (görüntü ya da pencere adı) ve soruyu gösterir.</summary>
+    public event EventHandler<ScreenLook>? ScreenLookStarted;
+
+    /// <summary>Ekrana bakışın cevabı hazır; kart cevabı yazar.</summary>
+    public event EventHandler<string>? ScreenLookAnswered;
+
+    /// <summary>Ekran görüntüsünü alan iş (testlerde gerçek ekran yerine örnek bir resim verir).</summary>
+    internal Func<bool, CapturedScreen> CaptureScreen { get; set; } = ScreenCapture.Capture;
+
     private async Task<string> LookAtScreenAsync(string question, bool wholeScreen, CancellationToken cancellationToken)
+    {
+        ScreenLookStarting?.Invoke(this, EventArgs.Empty);
+        var answer = "";
+        try
+        {
+            answer = await LookAsync(question, wholeScreen, cancellationToken).ConfigureAwait(false);
+            return answer;
+        }
+        finally
+        {
+            // Hata ya da iptalde kart "bakıyorum"da takılı kalmasın.
+            if (Settings.ScreenLookCard)
+            {
+                ScreenLookAnswered?.Invoke(this, answer.Trim());
+            }
+        }
+    }
+
+    private async Task<string> LookAsync(string question, bool wholeScreen, CancellationToken cancellationToken)
     {
         // Önce pencerenin yazısı (UI Automation, ~1 sn): yeterliyse görme modeli hiç yüklenmez. Eskiden her "bu ne diyor"
         // görme modelini yükleyip ekran görüntüsünü okutuyordu (~1 dakika).
@@ -28,6 +59,11 @@ public sealed partial class AssistantTools
         {
             ledger.Record(DataFlow.Local, "Pencere metni", $"{title} · yazı olarak okundu, ekran görüntüsü alınmadı");
             FridayLog.Info("Ekrana bakış pencere yazısından cevaplandı (görme modeli yüklenmedi)");
+            if (Settings.ScreenLookCard)
+            {
+                ScreenLookStarted?.Invoke(this, new ScreenLook(null, title, question));
+            }
+
             return (await chat.CompleteAsync(
                 Settings.OllamaModel,
                 "Kullanıcının bilgisayarında öndeki pencerenin yazılarını okuyorsun (ekran görüntüsü değil, pencerenin metni). Soruyu " +
@@ -39,7 +75,12 @@ public sealed partial class AssistantTools
                 cancellationToken).ConfigureAwait(false)).Trim();
         }
 
-        var screen = ScreenCapture.Capture(wholeScreen);
+        var screen = CaptureScreen(wholeScreen);
+        if (Settings.ScreenLookCard)
+        {
+            ScreenLookStarted?.Invoke(this, new ScreenLook(screen.Jpeg, screen.Title, question));
+        }
+
         ledger.Record(DataFlow.Local, "Ekran görüntüsü",
             $"{screen.Title} · bellekte işlendi, kaydedilmedi, yerel modele verildi");
         // Görme modeli yalnızca bu istek için yüklenir ve hemen boşaltılır (keep_alive 0); sohbet modeli görme

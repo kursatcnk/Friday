@@ -23,7 +23,10 @@ public enum CaptionTranslation
     ToTurkish,
 
     /// <summary>İngilizce olmayan konuşma İngilizceye çevrilir.</summary>
-    ToEnglish
+    ToEnglish,
+
+    /// <summary>Tercüman: Türkçe konuşma karşı tarafın diline, diğerleri Türkçeye çevrilip sesli söylenir.</summary>
+    Interpret
 }
 
 /// <summary>Altyazının bir satırı: duyulan söz, dili ve (geldiyse) çevirisi.</summary>
@@ -256,11 +259,12 @@ public static partial class CaptionText
     }
 
     /// <summary>Satır hangi dile çevrilecek ("tr", "en"); çevrilmeyecekse null. Dili bilinmeyen ses çevrilmeye çalışılır.</summary>
-    public static string? Target(CaptionTranslation mode, string detected)
+    public static string? Target(CaptionTranslation mode, string detected, string partner = "en")
     {
         var language = detected.Trim().ToLowerInvariant();
         return mode switch
         {
+            CaptionTranslation.Interpret => Interpreting.Target(language, partner),
             CaptionTranslation.ToTurkish when language != "tr" => "tr",
             CaptionTranslation.ToEnglish when language != "en" => "en",
             _ => null

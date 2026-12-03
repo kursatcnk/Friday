@@ -56,6 +56,15 @@ public sealed class FridaySettings
     /// <summary>Altyazıyı çevir: Türkçe olmayan konuşmayı yerel dil modeliyle Türkçeye çevirip altyazının altında gösterir.</summary>
     public bool CaptionTranslate { get; set; } = true;
 
+    /// <summary>Tercüman modu: "tercüman modunu aç" deyince mikrofondaki konuşma iki yönlü çevrilip sesli söylenir.</summary>
+    public bool Interpreter { get; set; } = true;
+
+    /// <summary>Tercümanda karşı tarafın dili (Whisper kodu: en, de, ru, ar…); sesle başka dil söylenirse o kullanılır.</summary>
+    public string InterpreterLanguage { get; set; } = "en";
+
+    /// <summary>"Ekrana bak" kartı: Friday'in baktığı görüntüyü ve cevabını kendi penceresinde kısa süre gösterir.</summary>
+    public bool ScreenLookCard { get; set; } = true;
+
     /// <summary>Dosya zaman makinesi: seçilen klasörlerdeki dosyalar değiştikçe bir kopyası D: sürücüsündeki veri klasörüne sürüm olarak konur; "raporun dünkü halini getir" eski hâli asılın yanına koyar.</summary>
     public bool FileHistory { get; set; }
 

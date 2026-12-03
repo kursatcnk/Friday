@@ -367,6 +367,31 @@
                                            Text="Türkçe olmayan konuşmayı yerel dil modeliyle Türkçeye çevirip altyazının altında gösterir. &quot;İngilizce altyazı aç&quot; dersen Türkçe konuşmayı İngilizceye, &quot;çevirmeden altyazı aç&quot; dersen yalnızca yazıya döker."/>
                             </StackPanel>
                         </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Interpreter}" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="Tercüman modu" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="&quot;Tercüman modunu aç&quot; dersen mikrofonu dinler: sen Türkçe konuşunca karşı tarafın dilinde, karşı taraf konuşunca Türkçe sesli söyler; konuşma sağda baloncuklarla görünür. &quot;Almanca tercüman ol&quot; diyerek başka dil de seçebilirsin. Hepsi bu bilgisayarda çalışır. Başka dilde konuşma için XTTS sesi gerekir."/>
+                            </StackPanel>
+                        </CheckBox>
+                        <StackPanel Orientation="Horizontal" Margin="46,0,0,14" Visibility="{Binding Interpreter, Converter={StaticResource Visible}}">
+                            <TextBlock Text="Karşı tarafın dili" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                            <Border Style="{StaticResource SegmentTrack}">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource SegmentOption}" Content="İngilizce" IsChecked="{Binding InterpreterEn}"/>
+                                    <RadioButton Style="{StaticResource SegmentOption}" Content="Almanca" IsChecked="{Binding InterpreterDe}"/>
+                                    <RadioButton Style="{StaticResource SegmentOption}" Content="Rusça" IsChecked="{Binding InterpreterRu}"/>
+                                    <RadioButton Style="{StaticResource SegmentOption}" Content="Arapça" IsChecked="{Binding InterpreterAr}"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ScreenLookCard}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Ekrana bakarken göster" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="&quot;Bu hata ne?&quot;, &quot;ekranda ne var?&quot; dediğinde Friday'in neye baktığını, soruyu ve cevabı sağ altta küçük bir kartta gösterir. Görüntü yalnızca bu kartta, bellekte durur; kaydedilmez."/>
+                            </StackPanel>
+                        </CheckBox>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding FileHistory}" Margin="0,0,0,8">
                             <StackPanel>
                                 <TextBlock Text="Dosya zaman makinesi" FontWeight="SemiBold"/>

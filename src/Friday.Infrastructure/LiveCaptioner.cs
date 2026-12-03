@@ -24,6 +24,7 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
     private long _lastDataTicks;
     private bool _silenceFed;
     private volatile bool _muted;
+    private volatile bool _holding;
 
     /// <summary>Oturumun dökümü (bellekte).</summary>
     public CaptionTranscript Transcript { get; } = new();
@@ -43,6 +44,12 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
 
     public CaptionTranslation Translation { get; private set; }
 
+    /// <summary>Tercümanda karşı tarafın dili (Whisper kodu).</summary>
+    public string Partner { get; private set; } = "en";
+
+    /// <summary>Tercüman modunda bir sözün çevirisi hazır; FridayAssistant onu karşı tarafın diliyle sesli söyler.</summary>
+    public event EventHandler<InterpretedLine>? Interpreted;
+
     /// <summary>Yeni satır geldi ya da bir satırın çevirisi tamamlandı.</summary>
     public event EventHandler<CaptionLine>? LineChanged;
 
@@ -58,8 +65,15 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
         set => _muted = value;
     }
 
+    /// <summary>Tercüman çeviriyi okurken mikrofon dinlenmez (Friday kendi sesini çevirmesin).</summary>
+    public bool Holding
+    {
+        get => _holding;
+        set => _holding = value;
+    }
+
     /// <summary>Altyazıyı başlatır (açıksa önce kapatır); ses aygıtı açılamazsa açıklamasıyla InvalidOperationException.</summary>
-    public void Start(CaptionSource source, CaptionTranslation translation, string model, string microphone)
+    public void Start(CaptionSource source, CaptionTranslation translation, string model, string microphone, string partner = "en")
     {
         Stop(record: false);
         lock (_gate)
@@ -91,6 +105,8 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
             _stop = stop;
             Source = source;
             Translation = translation;
+            Partner = partner;
+            _holding = false;
             capture.DataAvailable += (_, e) => OnData(e.Buffer, e.BytesRecorded, format);
             capture.RecordingStopped += (_, e) =>
             {
@@ -124,6 +140,7 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
         ledger.Record(DataFlow.Local, "Canlı altyazı",
             $"{(source == CaptionSource.System ? "Bilgisayar sesi" : "Mikrofon")} bu bilgisayarda yazıya dökülüyor"
             + (translation == CaptionTranslation.None ? "" : " · çeviri yerel dil modelinde")
+            + (translation == CaptionTranslation.Interpret ? " · tercüman: çeviri yerel sesle okunuyor" : "")
             + " · ses kaydedilmiyor");
         RunningChanged?.Invoke(this, true);
     }
@@ -175,7 +192,7 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
     private void OnData(byte[] buffer, int bytes, WaveFormat format)
     {
         Interlocked.Exchange(ref _lastDataTicks, DateTime.UtcNow.Ticks);
-        if (_muted || bytes <= 0)
+        if (_muted || _holding || bytes <= 0)
         {
             return;
         }
@@ -256,7 +273,13 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
                     continue;
                 }
 
-                var target = CaptionText.Target(Translation, language);
+                if (Translation == CaptionTranslation.Interpret && Interpreting.IsForFriday(text))
+                {
+                    // "Hey Friday", "tercümanı kapat": Friday'e söylenen söz çevrilip okunmaz.
+                    continue;
+                }
+
+                var target = CaptionText.Target(Translation, language, Partner);
                 if (Transcript.Add(text, language, DateTime.Now, pending: target is not null) is not { } line)
                 {
                     continue;
@@ -288,7 +311,7 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
         {
             await foreach (var line in lines.ReadAllAsync(cancellationToken).ConfigureAwait(false))
             {
-                if (CaptionText.Target(Translation, line.Language) is not { } target)
+                if (CaptionText.Target(Translation, line.Language, Partner) is not { } target)
                 {
                     continue;
                 }
@@ -298,7 +321,7 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
                 string translation;
                 try
                 {
-                    var answer = await chat.CompleteAsync(model, CaptionText.TranslationPrompt(target),
+                    var answer = await chat.CompleteAsync(model, Translation == CaptionTranslation.Interpret ? Interpreting.TranslationPrompt(target) : CaptionText.TranslationPrompt(target),
                         CaptionText.TranslationInput(line.Text, Transcript.Before(line.Id)), null, null, timeout.Token).ConfigureAwait(false);
                     translation = CaptionText.TranslationOutput(answer);
                 }
@@ -311,6 +334,10 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
                 if (Transcript.Translate(line.Id, translation) is { } done)
                 {
                     LineChanged?.Invoke(this, done);
+                    if (Translation == CaptionTranslation.Interpret && done.Translation.Length > 0)
+                    {
+                        Interpreted?.Invoke(this, new InterpretedLine(done, target));
+                    }
                 }
             }
         }

@@ -16,7 +16,7 @@ public sealed class Speaker : IDisposable
 
     private readonly FridayPaths _paths;
     private readonly object _gate = new();
-    private readonly Channel<(long Generation, string Text)> _queue = Channel.CreateUnbounded<(long, string)>();
+    private readonly Channel<(long Generation, string Text, string Language)> _queue = Channel.CreateUnbounded<(long, string, string)>();
     private readonly CancellationTokenSource _shutdown = new();
     private BufferedWaveProvider? _buffer;
     private WaveOut? _output;
@@ -144,7 +144,8 @@ public sealed class Speaker : IDisposable
         return _xtts?.UnloadAsync() ?? Task.CompletedTask;
     }
 
-    public void Speak(string sentence)
+    /// <summary>Cümleyi sıraya koyar. Dil (XTTS kodu: tr, en, de…) yalnızca XTTS'te işe yarar; Azure ve Piper Türkçe okur.</summary>
+    public void Speak(string sentence, string language = "tr")
     {
         var text = sentence.Trim();
         if (text.Length == 0)
@@ -153,7 +154,7 @@ public sealed class Speaker : IDisposable
         }
 
         Interlocked.Increment(ref _pending);
-        _queue.Writer.TryWrite((Interlocked.Read(ref _generation), text));
+        _queue.Writer.TryWrite((Interlocked.Read(ref _generation), text, language));
     }
 
     /// <summary>Son çağrıdan bu yana Azure'a gönderilen karakter sayısı (gizlilik defteri için).</summary>
@@ -196,7 +197,7 @@ public sealed class Speaker : IDisposable
 
     private async Task WorkAsync()
     {
-        await foreach (var (generation, text) in _queue.Reader.ReadAllAsync(_shutdown.Token).ConfigureAwait(false))
+        await foreach (var (generation, text, language) in _queue.Reader.ReadAllAsync(_shutdown.Token).ConfigureAwait(false))
         {
             CancellationToken token;
             lock (_gate)
@@ -208,7 +209,7 @@ public sealed class Speaker : IDisposable
             {
                 if (generation == Interlocked.Read(ref _generation))
                 {
-                    await SynthesizeAsync(text, generation, token).ConfigureAwait(false);
+                    await SynthesizeAsync(text, language, generation, token).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException)
@@ -228,7 +229,7 @@ public sealed class Speaker : IDisposable
         }
     }
 
-    private async Task SynthesizeAsync(string text, long generation, CancellationToken cancellationToken)
+    private async Task SynthesizeAsync(string text, string language, long generation, CancellationToken cancellationToken)
     {
         void Add(byte[] pcm)
         {
@@ -247,7 +248,7 @@ public sealed class Speaker : IDisposable
             {
                 if (_xtts is not null)
                 {
-                    await _xtts.SynthesizeAsync(text, Add, cancellationToken).ConfigureAwait(false);
+                    await _xtts.SynthesizeAsync(text, Add, language, cancellationToken).ConfigureAwait(false);
                     return;
                 }
 

@@ -87,7 +87,7 @@ public sealed class XttsSynthesizer : IDisposable
         }
     }
 
-    public async Task SynthesizeAsync(string text, Action<byte[]> sink, CancellationToken cancellationToken)
+    public async Task SynthesizeAsync(string text, Action<byte[]> sink, string language, CancellationToken cancellationToken)
     {
         await EnsureServerAsync(cancellationToken).ConfigureAwait(false);
         using var request = new HttpRequestMessage(HttpMethod.Post, "tts")
@@ -95,7 +95,7 @@ public sealed class XttsSynthesizer : IDisposable
             Content = JsonContent.Create(new
             {
                 text,
-                language = "tr",
+                language = language.Length > 0 ? language : "tr",
                 speaker = _speaker,
                 speaker_wav = _speakerWav,
                 speed = _speed

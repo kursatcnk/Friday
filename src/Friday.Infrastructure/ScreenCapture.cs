@@ -159,3 +159,6 @@ public static partial class ScreenCapture
         internal static partial bool PrintWindow(IntPtr window, IntPtr hdc, uint flags);
     }
 }
+
+/// <summary>Friday'in ekrana bakışı: görüntü (pencere yazısından okunduysa null), pencere adı ve soru.</summary>
+public sealed record ScreenLook(byte[]? Jpeg, string Title, string Question);

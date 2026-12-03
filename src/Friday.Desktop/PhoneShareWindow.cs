@@ -116,7 +116,7 @@ internal sealed class PhoneShareWindow : Window
         title.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
         var label = new TextBlock
         {
-            Text = upload ? "QR'ı okut, açılan sayfadan dosya seç; İndirilenler › Telefondan klasörüne iner." : offer.Label,
+            Text = upload ? "QR'ı okut, açılan sayfadan dosya seç; doğrudan bu bilgisayara iner." : offer.Label,
             FontSize = 13,
             TextWrapping = upload ? TextWrapping.Wrap : TextWrapping.NoWrap,
             TextTrimming = TextTrimming.CharacterEllipsis,

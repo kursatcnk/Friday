@@ -319,6 +319,7 @@ public sealed class FridayAssistant : IDisposable
         _tools.QuietSchedule = SetQuietFrom;
         // Canlı altyazı sesli komutlarla aynı Whisper modelini kullanır; GPU'ya ikinci bir model yüklenmez.
         _tools.Captions = new LiveCaptioner(whisper, chat, ledger);
+        _tools.Captions.Interpreted += (_, line) => SpeakInterpretation(line);
         // Beyin sayfası: turun kararları günlükten, model ölçümleri ve araçlar kendi olaylarından, dışarı çıkan veri
         // gizlilik defterinden toplanır.
         FridayLog.Logged += line =>
@@ -3062,6 +3063,48 @@ public sealed class FridayAssistant : IDisposable
         }, CancellationToken.None);
     }
 
+    /// <summary>Tercümanın çevirileri sırayla okunur; biri bitmeden öbürü başlamaz.</summary>
+    private readonly SemaphoreSlim _interpreterVoice = new(1, 1);
+
+    /// <summary>
+    /// Tercüman: çeviriyi karşı tarafın dilinde (ya da Türkçe) sesli söyler. Okurken mikrofon dinlenmez ki Friday kendi sesini
+    /// yeniden çevirmesin. Friday başka bir işle meşgulse çeviri yalnızca ekranda kalır.
+    /// </summary>
+    private void SpeakInterpretation(InterpretedLine line)
+    {
+        if (_tools.Captions is not { } captions)
+        {
+            return;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            await _interpreterVoice.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                if (!captions.IsRunning || captions.Translation != CaptionTranslation.Interpret || State is not (AssistantState.Idle or AssistantState.Error))
+                {
+                    return;
+                }
+
+                captions.Holding = true;
+                _speaker.Speak(line.Line.Translation, Interpreting.SpeechCode(line.Target));
+                await _speaker.WaitUntilDoneAsync(CancellationToken.None).ConfigureAwait(false);
+                // Hoparlörün yankısı odada biraz sürer.
+                await Task.Delay(350).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is InvalidOperationException or IOException)
+            {
+                FridayLog.Warn($"Tercüman çeviriyi okuyamadı: {exception.Message}");
+            }
+            finally
+            {
+                captions.Holding = false;
+                _interpreterVoice.Release();
+            }
+        });
+    }
+
     /// <summary>Cümleleri sırayla okur; her cümleden sonra adımın beklemesi kadar susar (nefes al… tut… ver…).</summary>
     private async Task PlayScriptAsync(IReadOnlyList<CoachStep> script, CancellationToken cancellationToken)
     {
@@ -3142,7 +3185,9 @@ public sealed class FridayAssistant : IDisposable
         // Friday konuşurken altyazı dinlemez: kendi cevabı altyazıya düşmesin.
         if (_tools.Captions is { } captions)
         {
-            captions.Muted = state == AssistantState.Speaking;
+            // Tercümanda Friday'e verilen komut da (dinlerken, düşünürken) çevrilmez.
+            captions.Muted = state == AssistantState.Speaking
+                             || (captions.Translation == CaptionTranslation.Interpret && state is AssistantState.Listening or AssistantState.Thinking);
         }
 
         // Her boşa düşüşte uyku sayacı yeniden başlar.
@@ -3198,6 +3243,7 @@ public sealed class FridayAssistant : IDisposable
         _announcement?.Dispose();
         _rhythm.Dispose();
         _tools.Captions?.Dispose();
+        _interpreterVoice.Dispose();
         _tools.TimeMachine?.Dispose();
         _tools.Phone?.Dispose();
         _tools.Dispose();

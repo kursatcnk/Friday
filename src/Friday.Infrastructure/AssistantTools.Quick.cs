@@ -139,6 +139,7 @@ public sealed partial class AssistantTools
                 "dosya_gecmisi" => FileHistoryCommand(Arg("islem"), Arg("dosya"), Arg("zaman")),
                 "telefona_gonder" => PhoneSendCommand(Arg("ne")),
                 "telefondan_al" => PhoneReceiveCommand(),
+                "tercuman" => InterpreterCommand(Arg("islem"), Arg("dil")),
                 "uygulama_kapat" => CloseAppCommand(Arg("ad")),
                 "aliskanlik" => HabitCommand(Arg("islem"), Arg("ad")),
                 "ozel_gunler" => SpecialDaysCommand(),

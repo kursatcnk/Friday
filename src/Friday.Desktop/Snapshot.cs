@@ -55,6 +55,26 @@ internal static class Snapshot
             "Bugün fotosentezin ışığı kimyasal enerjiye nasıl çevirdiğine bakacağız."), Path.Combine(folder, "caption-strip.png"));
         Save(CaptionWindow.Sample("", "Şimdi ikinci konuya geçelim: ödev teslim tarihi cuma."), Path.Combine(folder, "caption-strip-plain.png"));
 
+        // Tercüman: senin Türkçe sözlerin sağda, karşı tarafınkiler solda; biri hâlâ çevriliyor.
+        var spoken = DateTime.Now;
+        Save(InterpreterWindow.Sample("en",
+        [
+            new CaptionLine(1, spoken, "Hi! Is this the way to the train station?", "en", "Merhaba! Tren istasyonuna bu yoldan mı gidiliyor?"),
+            new CaptionLine(2, spoken, "Evet, düz gidin, ikinci ışıktan sağa dönün.", "tr", "Yes, go straight and turn right at the second light."),
+            new CaptionLine(3, spoken, "Thank you so much. How long does it take on foot?", "en", "Çok teşekkürler. Yürüyerek ne kadar sürer?"),
+            new CaptionLine(4, spoken, "Yaklaşık on dakika.", "tr", "") { Pending = true }
+        ]), Path.Combine(folder, "interpreter.png"));
+        Save(InterpreterWindow.Sample("de", []), Path.Combine(folder, "interpreter-empty.png"));
+
+        // Ekrana bakış kartı: görüntü üstünde tarama çizgisi (bakıyor), sonra cevap; pencere yazısından okunduysa görüntüsüz.
+        var errorShot = SampleErrorScreen();
+        Save(ScreenLookWindow.Sample(new ScreenLook(errorShot, "Program.cs - Visual Studio Code", "bu hata ne"), null), Path.Combine(folder, "screen-look.png"));
+        Save(ScreenLookWindow.Sample(new ScreenLook(errorShot, "Program.cs - Visual Studio Code", "bu hata ne"),
+            "LoadAsync null döndürmüş; 12. satırda users.First() bu yüzden NullReferenceException veriyor. Yükleme sonucunu kontrol et ya da users?.FirstOrDefault() kullan."),
+            Path.Combine(folder, "screen-look-answer.png"));
+        Save(ScreenLookWindow.Sample(new ScreenLook(null, "Sözleşme taslağı.docx - Word", ""), "Kira sözleşmesi taslağı; 3. maddede depozito iki kira bedeli olarak yazıyor."),
+            Path.Combine(folder, "screen-look-text.png"));
+
         // Telefona gönder kartı: QR kod, ne gönderildiği, kalan süre ve adres.
         var share = new PhoneShareOffer("http://192.168.1.20:8766/al/3f9a0c55e1d24b7f8a6c0d1e2f304152", ShareKind.File,
             "Bitirme raporu.pdf (2,4 MB)", DateTime.Now.AddMinutes(10).AddSeconds(1));
@@ -409,6 +429,37 @@ internal static class Snapshot
         public DateTime Now { get; set; } = now;
 
         public override DateTimeOffset GetUtcNow() => new DateTimeOffset(Now).ToUniversalTime();
+    }
+
+    /// <summary>Örnek ekran: kod düzenleyicide bir hata (gerçek ekran görüntüsü alınmaz).</summary>
+    private static byte[] SampleErrorScreen()
+    {
+        var lines = new StackPanel { Margin = new Thickness(28, 22, 28, 22) };
+        foreach (var (text, color) in new[]
+                 {
+                     ("10   var users = await repository.LoadAsync();", "#D4D4D4"),
+                     ("11   // ilk kullanıcıyı karşıla", "#6A9955"),
+                     ("12   var first = users.First();", "#D4D4D4"),
+                     ("13   Console.WriteLine($\"Merhaba {first.Name}\");", "#D4D4D4"),
+                     ("", "#D4D4D4"),
+                     ("Unhandled exception. System.NullReferenceException:", "#F48771"),
+                     ("   Object reference not set to an instance of an object.", "#F48771"),
+                     ("   at Program.<Main>$(String[] args) in Program.cs:line 12", "#F48771")
+                 })
+        {
+            lines.Children.Add(new TextBlock { Text = text, FontFamily = new FontFamily("Consolas"), FontSize = 15, Foreground = (Brush)new BrushConverter().ConvertFromString(color)!, Margin = new Thickness(0, 2, 0, 2) });
+        }
+
+        var screen = new Border { Width = 760, Height = 428, Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E)), Child = lines };
+        screen.Measure(new Size(760, 428));
+        screen.Arrange(new Rect(0, 0, 760, 428));
+        var bitmap = new RenderTargetBitmap(760, 428, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(screen);
+        var encoder = new JpegBitmapEncoder { QualityLevel = 85 };
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = new MemoryStream();
+        encoder.Save(stream);
+        return stream.ToArray();
     }
 
     private static void RenderPanel(PanelViewModel viewModel, string folder, string name, double height = 660)

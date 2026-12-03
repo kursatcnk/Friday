@@ -626,19 +626,42 @@ public sealed partial class App : Application, IDisposable
         // Canlı altyazı şeridi: altyazı açıkken ekranın altında, tıklamaları geçirerek.
         if (tools.Captions is { } captions)
         {
+            // Tercüman modunda şerit yerine sağda iki taraflı konuşma ekranı açılır.
             captions.RunningChanged += (_, running) => Ui(() =>
             {
-                if (running)
+                CaptionWindow.CloseStrip();
+                InterpreterWindow.CloseWindow();
+                if (!running)
                 {
-                    CaptionWindow.Open(captions.Translation == CaptionTranslation.None ? "Altyazı açık · dinliyorum…" : "Altyazı ve çeviri açık · dinliyorum…");
+                    return;
+                }
+
+                if (captions.Translation == CaptionTranslation.Interpret)
+                {
+                    InterpreterWindow.Open(captions.Partner);
                 }
                 else
                 {
-                    CaptionWindow.CloseStrip();
+                    CaptionWindow.Open(captions.Translation == CaptionTranslation.None ? "Altyazı açık · dinliyorum…" : "Altyazı ve çeviri açık · dinliyorum…");
                 }
             });
-            captions.LineChanged += (_, line) => Ui(() => CaptionWindow.Show(line));
+            captions.LineChanged += (_, line) => Ui(() =>
+            {
+                if (captions.Translation == CaptionTranslation.Interpret)
+                {
+                    InterpreterWindow.Show(line);
+                }
+                else
+                {
+                    CaptionWindow.Show(line);
+                }
+            });
         }
+
+        // Ekrana bakış kartı: yeni görüntü alınmadan önceki kart hemen kapanır (bekleyerek), sonra görüntü ve cevap.
+        tools.ScreenLookStarting += (_, _) => Dispatcher.Invoke(ScreenLookWindow.HideCard);
+        tools.ScreenLookStarted += (_, look) => Ui(() => ScreenLookWindow.Open(look));
+        tools.ScreenLookAnswered += (_, answer) => Ui(() => ScreenLookWindow.Answered(answer));
         tools.SettingsChanged += (_, _) => Ui(() =>
         {
             panel.ReloadRoutines();
