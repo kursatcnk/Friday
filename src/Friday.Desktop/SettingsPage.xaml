@@ -381,9 +381,9 @@
                         </StackPanel>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding PhoneSend}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="Telefona gönder" FontWeight="SemiBold"/>
+                                <TextBlock Text="Telefonla dosya alışverişi" FontWeight="SemiBold"/>
                                 <TextBlock Style="{StaticResource Hint}"
-                                           Text="&quot;Bunu telefonuma gönder&quot; dersen öndeki dosya ya da sayfa için bir QR kod gösterir; telefonun kamerasıyla okutunca doğrudan bu bilgisayardan iner, buluta gitmez. Bağlantı 10 dakika geçerlidir ve yalnızca aynı Wi-Fi'daki cihazlar açabilir. İlk kullanımda Windows güvenlik duvarı bir kez izin isteyebilir; &quot;Özel ağlar&quot;a izin vermen yeterli."/>
+                                           Text="&quot;Bunu telefonuma gönder&quot; dersen öndeki dosya ya da sayfa için bir QR kod gösterir; telefonun kamerasıyla okutunca doğrudan bu bilgisayardan iner, buluta gitmez. &quot;Telefondan dosya al&quot; dersen tersi olur: telefonda açılan sayfadan seçtiğin dosyalar İndirilenler › Telefondan klasörüne iner. Bağlantı 10 dakika geçerlidir ve yalnızca aynı Wi-Fi'daki cihazlar açabilir. İlk kullanımda Windows güvenlik duvarı bir kez izin isteyebilir; &quot;Özel ağlar&quot;a izin vermen yeterli."/>
                             </StackPanel>
                         </CheckBox>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ContextReminders}" Margin="0,0,0,14">
