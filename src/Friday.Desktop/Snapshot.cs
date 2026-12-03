@@ -61,6 +61,10 @@ internal static class Snapshot
         var shareCard = new Border { Width = 344, Height = 450, Child = PhoneShareWindow.Card(share, DateTime.Now).Card };
         shareCard.SetResourceReference(Border.BackgroundProperty, "AppBackgroundBrush");
         Save(shareCard, Path.Combine(folder, "phone-share.png"));
+        var receive = new PhoneShareOffer("http://192.168.1.20:8766/al/9c1e2f30415253a6b7c8d9e0f1a2b3c4", ShareKind.Upload, "Telefondan bilgisayara", DateTime.Now.AddMinutes(10).AddSeconds(1));
+        var receiveCard = new Border { Width = 344, Height = 470, Child = PhoneShareWindow.Card(receive, DateTime.Now).Card };
+        receiveCard.SetResourceReference(Border.BackgroundProperty, "AppBackgroundBrush");
+        Save(receiveCard, Path.Combine(folder, "phone-receive.png"));
 
         // Görsel kartlı cevaplar.
         foreach (var (name, question, reply, card) in new (string, string, string, AnswerCard)[]

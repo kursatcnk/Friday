@@ -11,6 +11,98 @@ public sealed partial class AssistantTools
     /// <summary>Paylaşım hazır; App QR kodunu Friday'in kendi penceresinde gösterir.</summary>
     public event EventHandler<PhoneShareOffer>? ShareReady;
 
+    /// <summary>Telefondan gelen dosyalar (yeri İndirilenler › Telefondan); App QR kartındaki sayıyı günceller.</summary>
+    public event EventHandler<PhoneUpload>? PhoneFileArrived;
+
+    /// <summary>Telefondan gelenlerin ineceği klasör (testlerde geçici bir klasör).</summary>
+    internal string? PhoneInbox { get; set; }
+
+    private readonly List<PhoneUpload> _arrivals = [];
+    private Timer? _arrivalTimer;
+
+    /// <summary>"Telefondan dosya al": yükleme sayfasının QR kodu gösterilir; dosyalar geldikçe toplu haber verilir.</summary>
+    private QuickReply PhoneReceiveCommand()
+    {
+        if (!Settings.PhoneSend)
+        {
+            return new QuickReply("Telefonla dosya alıp verme kapalı. Ayarlar › Akıllı yardımcılar bölümünden açabilirsin.");
+        }
+
+        if (Phone is not { } phone)
+        {
+            return new QuickReply("Telefondan dosya alma şu an kullanılamıyor.");
+        }
+
+        phone.Received -= OnPhoneUpload;
+        phone.Received += OnPhoneUpload;
+        var inbox = PhoneInbox ?? Path.Combine(WatchService.DownloadsFolder(), "Telefondan");
+        PhoneShareOffer? offer;
+        try
+        {
+            offer = phone.Share(ShareKind.Upload, inbox, PhoneShareText.Label(ShareKind.Upload, inbox));
+        }
+        catch (System.Net.Sockets.SocketException exception)
+        {
+            FridayLog.Warn($"Telefondan alma açılamadı: {exception.Message}");
+            return new QuickReply($"Alma adresini açamadım ({PhoneShare.DefaultPort} numaralı kapı başka bir uygulamada olabilir).");
+        }
+
+        if (offer is null)
+        {
+            return new QuickReply("Bilgisayar bir ev ağına (Wi-Fi ya da kablo) bağlı görünmüyor; telefondan dosya alamam.");
+        }
+
+        ledger.Record(DataFlow.Local, "Telefondan al", "Ev ağında 10 dakikalık yükleme adresi açıldı (bulut yok)");
+        ShareReady?.Invoke(this, offer);
+        return new QuickReply("Ekrandaki QR kodu telefonla okut, açılan sayfadan fotoğraf ya da dosya seç. İndirilenler › Telefondan klasörüne inecek; bağlantı 10 dakika açık.");
+    }
+
+    /// <summary>Bir dosya geldi: kart güncellenir; 4 saniye başka dosya gelmezse hepsi için tek cümle söylenir.</summary>
+    internal void OnPhoneUpload(object? sender, PhoneUpload upload)
+    {
+        ledger.Record(DataFlow.Local, "Telefondan al", $"{Path.GetFileName(upload.Path)} ({FileHistory.Size(upload.Size)}) geldi");
+        PhoneFileArrived?.Invoke(this, upload);
+        lock (_arrivals)
+        {
+            _arrivals.Add(upload);
+            _arrivalTimer ??= new Timer(_ => AnnounceArrivals(), null, Timeout.Infinite, Timeout.Infinite);
+            _arrivalTimer.Change(TimeSpan.FromSeconds(4), Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    /// <summary>"Telefondan 3 dosya geldi (12,4 MB). Klasörü açayım mı?"</summary>
+    internal void AnnounceArrivals()
+    {
+        List<PhoneUpload> batch;
+        lock (_arrivals)
+        {
+            batch = [.. _arrivals];
+            _arrivals.Clear();
+        }
+
+        if (batch.Count == 0)
+        {
+            return;
+        }
+
+        var folder = Path.GetDirectoryName(batch[0].Path)!;
+        var what = batch.Count == 1 ? Path.GetFileName(batch[0].Path) : $"{batch.Count} dosya";
+        var question = $"Telefondan {what} geldi ({FileHistory.Size(batch.Sum(item => item.Size))}). Klasörü açayım mı?";
+        Ask("telefondan_al", _ =>
+        {
+            Launch(folder);
+            return Task.FromResult(new QuickReply("Açtım.", Silent: true));
+        });
+        if (ReminderQuestion is { } handler)
+        {
+            handler(this, question);
+        }
+        else
+        {
+            TimerElapsed?.Invoke(this, question);
+        }
+    }
+
     /// <summary>Pano sayfasındaki "Telefona gönder" düğmesi: kayıttaki bağlantıyı ya da metni gönderir.</summary>
     public string ShareToPhone(string text) => ShareValue(text).Text;
 

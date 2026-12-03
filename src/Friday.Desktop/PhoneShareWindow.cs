@@ -17,11 +17,16 @@ internal sealed class PhoneShareWindow : Window
 
     private readonly DispatcherTimer _tick;
     private readonly TextBlock _left;
+    private readonly TextBlock _label;
     private readonly DateTime _expires;
+    private readonly bool _upload;
+    private int _count;
+    private long _bytes;
 
     private PhoneShareWindow(PhoneShareOffer offer)
     {
-        Title = "Friday · Telefona gönder";
+        _upload = offer.Kind == ShareKind.Upload;
+        Title = _upload ? "Friday · Telefondan al" : "Friday · Telefona gönder";
         WindowStyle = WindowStyle.ToolWindow;
         ResizeMode = ResizeMode.NoResize;
         SizeToContent = SizeToContent.WidthAndHeight;
@@ -30,8 +35,8 @@ internal sealed class PhoneShareWindow : Window
         ShowInTaskbar = false;
         SetResourceReference(BackgroundProperty, "AppBackgroundBrush");
         _expires = offer.Expires;
-        var (card, left) = Card(offer, DateTime.Now);
-        _left = left;
+        var (card, left, label) = Card(offer, DateTime.Now);
+        (_left, _label) = (left, label);
         Content = card;
         _tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _tick.Tick += (_, _) => Refresh();
@@ -71,6 +76,22 @@ internal sealed class PhoneShareWindow : Window
         }
     }
 
+    /// <summary>Telefondan bir dosya geldi: kart açık kalır, gelenlerin sayısı ve boyutu yazılır.</summary>
+    public static void Arrived(PhoneUpload upload)
+    {
+        if (_current is not { _upload: true } window)
+        {
+            return;
+        }
+
+        window._count++;
+        window._bytes += upload.Size;
+        window._label.Text = window._count == 1
+            ? $"Geldi: {System.IO.Path.GetFileName(upload.Path)} ({FileHistory.Size(upload.Size)}) ✓"
+            : $"{window._count} dosya geldi ({FileHistory.Size(window._bytes)}) ✓";
+        window._label.SetResourceReference(TextBlock.ForegroundProperty, "CalmBrush");
+    }
+
     private void Refresh()
     {
         var left = _expires - DateTime.Now;
@@ -87,12 +108,20 @@ internal sealed class PhoneShareWindow : Window
         $"{(int)left.TotalMinutes}:{left.Seconds.ToString("00", CultureInfo.InvariantCulture)} geçerli · aynı Wi-Fi'daki telefon için";
 
     /// <summary>Kartın kendisi (anlık görüntüde de kullanılır).</summary>
-    internal static (FrameworkElement Card, TextBlock Left) Card(PhoneShareOffer offer, DateTime now)
+    internal static (FrameworkElement Card, TextBlock Left, TextBlock Label) Card(PhoneShareOffer offer, DateTime now)
     {
         var stack = new StackPanel { Margin = new Thickness(22, 18, 22, 18), Width = 300 };
-        var title = new TextBlock { Text = "Telefonla okut", FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 2) };
+        var upload = offer.Kind == ShareKind.Upload;
+        var title = new TextBlock { Text = upload ? "Telefondan gönder" : "Telefonla okut", FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 2) };
         title.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-        var label = new TextBlock { Text = offer.Label, FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 0, 14) };
+        var label = new TextBlock
+        {
+            Text = upload ? "QR'ı okut, açılan sayfadan dosya seç; İndirilenler › Telefondan klasörüne iner." : offer.Label,
+            FontSize = 13,
+            TextWrapping = upload ? TextWrapping.Wrap : TextWrapping.NoWrap,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            Margin = new Thickness(0, 0, 0, 14)
+        };
         label.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
         var image = new Image { Source = QrImage(QrCode.Encode(offer.Url)), Width = 236, Height = 236, SnapsToDevicePixels = true };
         RenderOptions.SetEdgeMode(image, EdgeMode.Aliased);
@@ -123,7 +152,7 @@ internal sealed class PhoneShareWindow : Window
         stack.Children.Add(frame);
         stack.Children.Add(left);
         stack.Children.Add(address);
-        return (stack, left);
+        return (stack, left, label);
     }
 
     /// <summary>QR modülleri vektör olarak: koyu modüller tek bir geometri, etrafta 4 modüllük boşluk.</summary>

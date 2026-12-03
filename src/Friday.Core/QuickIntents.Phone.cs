@@ -10,6 +10,11 @@ public static partial class QuickIntents
 {
     private static QuickCommand? PhoneSend(string sentence)
     {
+        if (FromPhone().IsMatch(sentence))
+        {
+            return Command("telefondan_al");
+        }
+
         if (ToPhone().Match(sentence) is not { Success: true } match)
         {
             return null;
@@ -25,6 +30,13 @@ public static partial class QuickIntents
 
     [GeneratedRegex(@"^(?<x>.*?) ?telefon(?:a|uma|umuza|uma bir)? (?:gönder|at|yolla|aktar|ilet|geçir|paylaş|ver)\w*$")]
     private static partial Regex ToPhone();
+
+    /// <summary>
+    /// "Telefondan dosya al", "telefondaki fotoğrafları bilgisayara at", "telefonumdan bilgisayara dosya göndereceğim",
+    /// "telefondan foto aktar".
+    /// </summary>
+    [GeneratedRegex(@"^(?:bana )?(?:bir )?telefon(?:dan|umdan|daki|umdaki) (?:(?:bilgisayara|buraya|pc'ye) )?(?:\p{L}+ ){0,3}(?:(?:bilgisayara|buraya|pc'ye) )?(?:al|aktar|at|gönder|yolla|geçir|yükle|çek)\w*(?: istiyorum| isterim| lazım| gerek| edeceğim)?$")]
+    private static partial Regex FromPhone();
 
     [GeneratedRegex(@"\b(?:kopyala\w*|pano\w*)\b")]
     private static partial Regex PhoneClipboard();

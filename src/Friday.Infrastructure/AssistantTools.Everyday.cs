@@ -222,6 +222,7 @@ public sealed partial class AssistantTools
         }
 
         _watches?.Dispose();
+        _arrivalTimer?.Dispose();
         _ambient?.Dispose();
         _clipboard?.Dispose();
         _calendar?.Dispose();

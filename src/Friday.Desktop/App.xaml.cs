@@ -612,6 +612,7 @@ public sealed partial class App : Application, IDisposable
         tools.Clipboard.Changed += (_, _) => Ui(panel.RefreshClips);
         // Telefona gönder: QR kodu Friday'in kendi küçük penceresinde; telefon indirince kart kapanır.
         tools.ShareReady += (_, offer) => Ui(() => PhoneShareWindow.Open(offer));
+        tools.PhoneFileArrived += (_, upload) => Ui(() => PhoneShareWindow.Arrived(upload));
         if (tools.Phone is { } phone)
         {
             phone.Delivered += (_, _) => Ui(PhoneShareWindow.Delivered);
