@@ -507,6 +507,7 @@ public sealed partial class App : Application, IDisposable
             Clips = () => tools.Clipboard.IsRunning ? tools.Clipboard.Entries : [],
             CopyClip = ClipboardText.Set,
             OpenClipLink = tools.OpenClipLink,
+            ShareToPhone = tools.ShareToPhone,
             RemoveClip = text => tools.Clipboard.Remove(text),
             ClearClips = () => tools.Clipboard.Clear(),
             ForgetLearned = (group, key) => RecordedValue("öğrenilen bir şeyi unutma", () => tools.ForgetLearned(group, key)),
@@ -609,6 +610,13 @@ public sealed partial class App : Application, IDisposable
         tools.SpotRequested += (_, spot) => Ui(() => HighlightWindow.Flash(spot));
         // Pano geçmişi değişince Pano sayfası (açıksa) yenilenir; "pano geçmişini göster" sayfayı açar.
         tools.Clipboard.Changed += (_, _) => Ui(panel.RefreshClips);
+        // Telefona gönder: QR kodu Friday'in kendi küçük penceresinde; telefon indirince kart kapanır.
+        tools.ShareReady += (_, offer) => Ui(() => PhoneShareWindow.Open(offer));
+        if (tools.Phone is { } phone)
+        {
+            phone.Delivered += (_, _) => Ui(PhoneShareWindow.Delivered);
+        }
+
         tools.PageRequested += (_, page) => Ui(() =>
         {
             panel.GoToCommand.Execute(page);

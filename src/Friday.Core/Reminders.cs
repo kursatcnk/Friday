@@ -28,6 +28,9 @@ public sealed record Reminder(string Id, DateTime Due, string Text, DateTime Cre
         "donus" => "Bilgisayara dönünce",
         var app => $"{TurkishGrammar.Capitalize(app["uygulama:".Length..])} açılınca"
     };
+
+    /// <summary>"Buna yarın tekrar bakmamı hatırlat" denince öndeki dosya, sayfa ya da pencere; vakti gelince yeniden açılır.</summary>
+    public ReminderContext? Context { get; init; }
 }
 
 /// <summary>Tekrarlayan hatırlatmaların kuralları: her gün, hafta içi, hafta sonu, her hafta, her ay.</summary>
@@ -265,12 +268,13 @@ public sealed partial class ReminderStore : IRestorableStore
         }
     }
 
-    public Reminder Add(DateTime due, string text, DateTime now, string? repeat = null, bool timer = false)
+    public Reminder Add(DateTime due, string text, DateTime now, string? repeat = null, bool timer = false, ReminderContext? context = null)
     {
         var reminder = new Reminder(Guid.NewGuid().ToString("N")[..8], repeat is null ? due : RepeatRule.First(due, repeat), text.Trim(), now)
         {
             Repeat = repeat,
-            IsTimer = timer
+            IsTimer = timer,
+            Context = context
         };
         lock (_gate)
         {

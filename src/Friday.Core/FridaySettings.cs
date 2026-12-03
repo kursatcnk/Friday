@@ -56,6 +56,18 @@ public sealed class FridaySettings
     /// <summary>Altyazıyı çevir: Türkçe olmayan konuşmayı yerel dil modeliyle Türkçeye çevirip altyazının altında gösterir.</summary>
     public bool CaptionTranslate { get; set; } = true;
 
+    /// <summary>Dosya zaman makinesi: seçilen klasörlerdeki dosyalar değiştikçe bir kopyası D: sürücüsündeki veri klasörüne sürüm olarak konur; "raporun dünkü halini getir" eski hâli asılın yanına koyar.</summary>
+    public bool FileHistory { get; set; }
+
+    /// <summary>Zaman makinesinin izlediği klasörler; boşsa Belgeler ve Masaüstü.</summary>
+    public List<string> FileHistoryFolders { get; set; } = [];
+
+    /// <summary>Telefona gönder: dosya, bağlantı ya da metin için aynı Wi-Fi'daki telefonun okutacağı tek kullanımlık, 10 dakikalık bir QR bağlantısı.</summary>
+    public bool PhoneSend { get; set; } = true;
+
+    /// <summary>Bağlamlı hatırlatma: "buna yarın tekrar bakmamı hatırlat" denince öndeki dosya, sayfa ya da pencere de saklanır; vakti gelince "Açayım mı?" diye sorulur.</summary>
+    public bool ContextReminders { get; set; } = true;
+
     /// <summary>Metin kısaltmaları: ad → metin ("imza" → "Saygılarımla, …"); "imzamı yaz" deyince açık pencereye yazılır.</summary>
     public Dictionary<string, string> Snippets { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 

@@ -347,6 +347,7 @@ public sealed class FridayAssistant : IDisposable
         _rhythm.Changed += (_, _) => FollowFocusSound();
         _rhythm.MorningGreeting += (_, _) => _ = GreetAsync();
         _tools.TimerElapsed += (_, message) => Announce(message);
+        _tools.ReminderQuestion += (_, message) => Announce([new CoachStep(message)], listenAfter: true);
         _tools.CaptureFolder = Path.Combine(paths.Data, "captures");
         _tools.SaveFolder = Path.Combine(paths.Home, "Kaydedilenler");
         _tools.Workspaces = new WorkspaceStore(Path.Combine(paths.Data, "workspaces.json"));
@@ -357,6 +358,8 @@ public sealed class FridayAssistant : IDisposable
         _tools.Style = new ReplyStyle(Path.Combine(paths.Data, "reply-style.json"));
         _tools.Shortcuts = new LearnedShortcuts(Path.Combine(paths.Data, "shortcuts.json"));
         _tools.FocusFile = Path.Combine(paths.Data, "last-focus.txt");
+        _tools.TimeMachine = new FileTimeMachine(Path.Combine(paths.Data, "file-history"));
+        _tools.Phone = new PhoneShare();
         _issues = new IssueLog(Path.Combine(paths.Data, "issues.jsonl"));
         _tools.SettingsChanged += (_, _) => ScheduleRoutines();
         _tools.ReportFolder = Path.Combine(paths.Data, "reports");
@@ -388,6 +391,7 @@ public sealed class FridayAssistant : IDisposable
         _memory.Expiry = TimeSpan.FromMinutes(Math.Max(1, _settings.ConversationMemoryMinutes));
         _tools.Calendar.Configure(_settings.CalendarUrl);
         _tools.Clipboard.Enable(_settings.ClipboardHistory);
+        _tools.ApplyFileHistory(_settings);
         _chat.KeepAlive = $"{Math.Max(1, _settings.GpuIdleMinutes)}m";
         ReconfigureVoice();
         StartWakeWord();
@@ -536,6 +540,7 @@ public sealed class FridayAssistant : IDisposable
         UpdateDocuments();
         UpdateRemote();
         _tools.Clipboard.Enable(settings.ClipboardHistory);
+        _tools.ApplyFileHistory(settings);
         StartWakeWord();
         _rhythm.Apply(settings);
         _tools.StartReminders();
@@ -3193,6 +3198,8 @@ public sealed class FridayAssistant : IDisposable
         _announcement?.Dispose();
         _rhythm.Dispose();
         _tools.Captions?.Dispose();
+        _tools.TimeMachine?.Dispose();
+        _tools.Phone?.Dispose();
         _tools.Dispose();
         _wakeWord.Dispose();
         _turn?.Cancel();

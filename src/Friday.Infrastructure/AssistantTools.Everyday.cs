@@ -44,11 +44,17 @@ public sealed partial class AssistantTools
         }
     }
 
-    private void CheckReminders()
+    internal void CheckReminders()
     {
         foreach (var reminder in reminders.TakeDue(DateTime.Now))
         {
             RememberFired(reminder);
+            if (reminder.Context is { } context && Settings.ContextReminders)
+            {
+                AskToReopen(reminder, context);
+                continue;
+            }
+
             TimerElapsed?.Invoke(this, ReminderStore.Announcement(reminder) + (MomentNote(reminder.Text) is { } related ? " " + related : ""));
         }
 
@@ -132,14 +138,16 @@ public sealed partial class AssistantTools
                 var due = parsed - lead;
 
                 var rule = RepeatRule.IsKnown(repeat) ? repeat : null;
-                var added = reminders.Add(rule is null || RepeatRule.Interval(rule) is not null ? due : RepeatRule.Start(due, when, rule, now), text, now, rule);
+                var context = ReminderContextFor(text);
+                var added = reminders.Add(rule is null || RepeatRule.Interval(rule) is not null ? due : RepeatRule.Start(due, when, rule, now), text, now, rule, context: context);
+                var keptContext = context is null ? "" : $" Vakti gelince {ReminderContexts.Describe(context)} için \"açayım mı?\" diye sorarım.";
                 EnsureReminderClock();
                 ledger.Record(DataFlow.Local, "Hatırlatma", rule is null ? $"{TurkishTime.Describe(due, now)} için kuruldu" : $"{RepeatRule.Describe(added.Due, rule)} için kuruldu");
                 // Kullanıcının "aramamı" dediği şey Friday'in ağzından "aramanı" olur.
                 var subject = TurkishGrammar.ToYou(text.Trim());
                 if (rule is not null)
                 {
-                    return TurkishGrammar.RemindSentence(WithTimeSuffix(RepeatRule.Describe(added.Due, rule), added.Due), subject);
+                    return TurkishGrammar.RemindSentence(WithTimeSuffix(RepeatRule.Describe(added.Due, rule), added.Due), subject) + keptContext;
                 }
 
                 // Aynı saate yakın başka bir hatırlatma varsa kurarken söylenir.
@@ -148,7 +156,7 @@ public sealed partial class AssistantTools
                 {
                     clash = $" ({TurkishGrammar.Duration(lead.TotalMinutes)} önce)" + clash;
                 }
-                return TurkishGrammar.RemindSentence(WithTimeSuffix(TurkishTime.Describe(due, now), due), subject) + clash;
+                return TurkishGrammar.RemindSentence(WithTimeSuffix(TurkishTime.Describe(due, now), due), subject) + clash + keptContext;
         }
     }
 

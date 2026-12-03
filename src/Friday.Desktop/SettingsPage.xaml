@@ -367,6 +367,32 @@
                                            Text="Türkçe olmayan konuşmayı yerel dil modeliyle Türkçeye çevirip altyazının altında gösterir. &quot;İngilizce altyazı aç&quot; dersen Türkçe konuşmayı İngilizceye, &quot;çevirmeden altyazı aç&quot; dersen yalnızca yazıya döker."/>
                             </StackPanel>
                         </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding FileHistory}" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="Dosya zaman makinesi" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="Aşağıdaki klasörlerdeki dosyalar değiştikçe bir kopyasını D: sürücüsündeki Friday veri klasörüne sürüm olarak koyar. &quot;Raporun dünkü halini getir&quot;, &quot;bunun 2 saat önceki halini getir&quot; dersen eski hâli asıl dosyanın yanına ayrı adla koyar; asıl dosyaya dokunmaz. Geçici dosyalar, .git, node_modules ve 200 MB'tan büyük dosyalar saklanmaz; eski sürümler seyreltilir, toplam 10 GB'ı geçmez."/>
+                            </StackPanel>
+                        </CheckBox>
+                        <StackPanel Margin="46,0,0,14" Visibility="{Binding FileHistory, Converter={StaticResource Visible}}">
+                            <TextBlock Text="İzlenecek klasörler (her satıra bir tane)" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6"/>
+                            <TextBox Text="{Binding FileHistoryFoldersText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="46" TextWrapping="NoWrap"
+                                     AutomationProperties.Name="Zaman makinesinin izleyeceği klasörler"/>
+                        </StackPanel>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding PhoneSend}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Telefona gönder" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="&quot;Bunu telefonuma gönder&quot; dersen öndeki dosya ya da sayfa için bir QR kod gösterir; telefonun kamerasıyla okutunca doğrudan bu bilgisayardan iner, buluta gitmez. Bağlantı 10 dakika geçerlidir ve yalnızca aynı Wi-Fi'daki cihazlar açabilir. İlk kullanımda Windows güvenlik duvarı bir kez izin isteyebilir; &quot;Özel ağlar&quot;a izin vermen yeterli."/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ContextReminders}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Bağlamlı hatırlatma" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="&quot;Buna yarın akşam tekrar bakmamı hatırlat&quot; dersen o sırada önündeki dosyayı, sayfayı ya da pencereyi de hatırlatmayla saklar; vakti gelince &quot;açayım mı?&quot; diye sorar. Yalnızca &quot;bu, buna, bu sayfa&quot; gibi bir şeyi gösterdiğinde bakar."/>
+                            </StackPanel>
+                        </CheckBox>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HabitSuggestionsEnabled}" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="Rutin ve uygulama önerileri" FontWeight="SemiBold"/>

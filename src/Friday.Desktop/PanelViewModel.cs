@@ -139,6 +139,9 @@ public sealed class PanelActions
     /// <summary>Kayıttaki web bağlantısını tarayıcıda açar; bağlantı yoksa false.</summary>
     public Func<string, bool> OpenClipLink { get; init; } = _ => false;
 
+    /// <summary>Kaydı telefona gönderir (QR kartı açılır); sonucu anlatan cümle.</summary>
+    public Func<string, string> ShareToPhone { get; init; } = _ => "";
+
     public Action<string> RemoveClip { get; init; } = _ => { };
 
     /// <summary>Pano geçmişini temizler; silinen sayı.</summary>

@@ -69,6 +69,11 @@
                                                     CommandParameter="{Binding Text}">
                                                 <TextBlock Style="{StaticResource Icon}" Text="&#xE8C8;" FontSize="12"/>
                                             </Button>
+                                            <Button Style="{StaticResource IconButton}" ToolTip="Telefona gönder (QR)" Width="28" Height="28"
+                                                    Command="{Binding DataContext.PhoneClipCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding Text}">
+                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE8EA;" FontSize="12"/>
+                                            </Button>
                                             <Button Style="{StaticResource IconButton}" ToolTip="Not al" Width="28" Height="28"
                                                     Command="{Binding DataContext.NoteClipCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding Text}">

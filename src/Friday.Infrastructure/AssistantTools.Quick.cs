@@ -136,6 +136,8 @@ public sealed partial class AssistantTools
                 "ortam" => AmbientCommand(Arg("islem"), Arg("tur"), Arg("dakika")),
                 "pano_gecmisi" => ClipboardHistoryCommand(Arg("islem"), Arg("sira"), Arg("tur")),
                 "canli_altyazi" => CaptionsCommand(Arg("islem"), Arg("kaynak"), Arg("ceviri")),
+                "dosya_gecmisi" => FileHistoryCommand(Arg("islem"), Arg("dosya"), Arg("zaman")),
+                "telefona_gonder" => PhoneSendCommand(Arg("ne")),
                 "uygulama_kapat" => CloseAppCommand(Arg("ad")),
                 "aliskanlik" => HabitCommand(Arg("islem"), Arg("ad")),
                 "ozel_gunler" => SpecialDaysCommand(),

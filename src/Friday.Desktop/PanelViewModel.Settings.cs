@@ -151,6 +151,18 @@ public sealed partial class PanelViewModel
     private bool _captionTranslate = true;
 
     [ObservableProperty]
+    private bool _fileHistory;
+
+    [ObservableProperty]
+    private string _fileHistoryFoldersText = "";
+
+    [ObservableProperty]
+    private bool _phoneSend = true;
+
+    [ObservableProperty]
+    private bool _contextReminders = true;
+
+    [ObservableProperty]
     private bool _journalPrompt = true;
 
     [ObservableProperty]
@@ -511,6 +523,11 @@ public sealed partial class PanelViewModel
         _settings.TomorrowPrep = TomorrowPrep;
         _settings.LiveCaptions = LiveCaptions;
         _settings.CaptionTranslate = CaptionTranslate;
+        _settings.FileHistory = FileHistory;
+        var historyFolders = FileHistoryFoldersText.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        _settings.FileHistoryFolders = historyFolders.SequenceEqual(Friday.Infrastructure.FileTimeMachine.DefaultFolders(), StringComparer.OrdinalIgnoreCase) ? [] : historyFolders;
+        _settings.PhoneSend = PhoneSend;
+        _settings.ContextReminders = ContextReminders;
         _settings.Snippets = ParseSnippets();
         _settings.AmbientVolume = AmbientLow ? 0.12 : AmbientHigh ? 0.45 : 0.25;
 
@@ -646,6 +663,10 @@ public sealed partial class PanelViewModel
         TomorrowPrep = _settings.TomorrowPrep;
         LiveCaptions = _settings.LiveCaptions;
         CaptionTranslate = _settings.CaptionTranslate;
+        FileHistory = _settings.FileHistory;
+        FileHistoryFoldersText = string.Join("\n", _settings.FileHistoryFolders.Count > 0 ? _settings.FileHistoryFolders : Friday.Infrastructure.FileTimeMachine.DefaultFolders());
+        PhoneSend = _settings.PhoneSend;
+        ContextReminders = _settings.ContextReminders;
         ReloadSnippets();
         AmbientLow = _settings.AmbientVolume < 0.18;
         AmbientHigh = _settings.AmbientVolume > 0.35;

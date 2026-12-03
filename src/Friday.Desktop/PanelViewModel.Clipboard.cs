@@ -76,6 +76,12 @@ public sealed partial class PanelViewModel
     }
 
     [RelayCommand]
+    private void PhoneClip(string text)
+    {
+        ClipMessage = _actions.ShareToPhone(text);
+    }
+
+    [RelayCommand]
     private void OpenClip(string text)
     {
         ClipMessage = _actions.OpenClipLink(text) ? "Bağlantı tarayıcıda açıldı." : "Bu kayıtta açılacak bir web bağlantısı yok.";

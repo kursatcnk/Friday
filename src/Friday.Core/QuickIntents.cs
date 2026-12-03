@@ -170,6 +170,8 @@ public static partial class QuickIntents
         // "Bu sayfayı sesli oku" önündeki belgeyi açıklama değil, sesli okuma isteğidir; Front'tan önce bakılır.
         return ReadAloudCommand(sentence)
             ?? Captions(sentence)
+            ?? FileHistoryRequest(sentence)
+            ?? PhoneSend(sentence)
             ?? Chat(sentence)
             ?? Front(sentence)
             ?? WindowsSetting(sentence)
@@ -589,13 +591,23 @@ public static partial class QuickIntents
             match = ReminderNoteFirst().Match(spoken);
         }
 
+        // "Buna yarın akşam tekrar bakmamı hatırlat": gösterme sözü başta, zaman ortada. Söz ayrılıp kalan cümle zamanla
+        // başlayan kalıba uydurulur; not "buna tekrar bakmamı" olur (öndeki şey bağlam olarak saklanır).
+        var lead = "";
+        if ((!match.Success || match.Groups["when"].Value.Trim().Length == 0 || TurkishTime.Parse(match.Groups["when"].Value, DateTime.Now) is null)
+            && PointingLead().Match(spoken) is { Success: true } pointing)
+        {
+            match = ReminderRequest().Match(pointing.Groups["r"].Value);
+            lead = pointing.Groups["d"].Value + " ";
+        }
+
         if (!match.Success || match.Groups["when"].Value.Trim().Length == 0 || TurkishTime.Parse(match.Groups["when"].Value, DateTime.Now) is null)
         {
             return null;
         }
 
         // "Bunu yarın hatırlat": neyin kastedildiğini sohbetten dil modeli bilir; hızlı yol "bunu" diye kurmaz.
-        var note = match.Groups["note"].Value.Trim();
+        var note = lead + match.Groups["note"].Value.Trim();
         // "Bana yarın için bir plan yap ve sınavı hatırlat": "yarın için" bir zaman değildir.
         return note is "bunu" or "şunu" or "onu" or "bunları" or "şunları" or "onları" or "bunu da" or "onu da"
                || note.StartsWith("için ", StringComparison.Ordinal)

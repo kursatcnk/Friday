@@ -55,6 +55,13 @@ internal static class Snapshot
             "Bugün fotosentezin ışığı kimyasal enerjiye nasıl çevirdiğine bakacağız."), Path.Combine(folder, "caption-strip.png"));
         Save(CaptionWindow.Sample("", "Şimdi ikinci konuya geçelim: ödev teslim tarihi cuma."), Path.Combine(folder, "caption-strip-plain.png"));
 
+        // Telefona gönder kartı: QR kod, ne gönderildiği, kalan süre ve adres.
+        var share = new PhoneShareOffer("http://192.168.1.20:8766/al/3f9a0c55e1d24b7f8a6c0d1e2f304152", ShareKind.File,
+            "Bitirme raporu.pdf (2,4 MB)", DateTime.Now.AddMinutes(10).AddSeconds(1));
+        var shareCard = new Border { Width = 344, Height = 450, Child = PhoneShareWindow.Card(share, DateTime.Now).Card };
+        shareCard.SetResourceReference(Border.BackgroundProperty, "AppBackgroundBrush");
+        Save(shareCard, Path.Combine(folder, "phone-share.png"));
+
         // Görsel kartlı cevaplar.
         foreach (var (name, question, reply, card) in new (string, string, string, AnswerCard)[]
                  {
