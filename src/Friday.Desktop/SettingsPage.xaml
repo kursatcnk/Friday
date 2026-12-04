@@ -371,7 +371,7 @@
                             <StackPanel>
                                 <TextBlock Text="Tercüman modu" FontWeight="SemiBold"/>
                                 <TextBlock Style="{StaticResource Hint}"
-                                           Text="&quot;Tercüman modunu aç&quot; dersen mikrofonu dinler: sen Türkçe konuşunca karşı tarafın dilinde, karşı taraf konuşunca Türkçe sesli söyler; konuşma sağda baloncuklarla görünür. &quot;Almanca tercüman ol&quot; diyerek başka dil de seçebilirsin. Hepsi bu bilgisayarda çalışır. Başka dilde konuşma için XTTS sesi gerekir."/>
+                                           Text="&quot;Tercüman modunu aç&quot; dersen mikrofonu dinler: sen Türkçe konuşunca karşı tarafın dilinde, karşı taraf konuşunca Türkçe sesli söyler; konuşma sağda baloncuklarla görünür. &quot;Almanca tercüman ol&quot; diyerek başka dil de seçebilirsin. Hepsi bu bilgisayarda çalışır. Ses motoru Piper olsa da yabancı cümleleri XTTS o dilde okur (XTTS kurulu olmalı)."/>
                             </StackPanel>
                         </CheckBox>
                         <StackPanel Orientation="Horizontal" Margin="46,0,0,14" Visibility="{Binding Interpreter, Converter={StaticResource Visible}}">

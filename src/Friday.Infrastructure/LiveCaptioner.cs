@@ -100,7 +100,7 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
             var chunks = Channel.CreateBounded<float[]>(new BoundedChannelOptions(3) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
             var lines = Channel.CreateBounded<CaptionLine>(new BoundedChannelOptions(6) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
             _resampler = new AudioResampler(format.SampleRate, format.Channels);
-            _segmenter = new CaptionSegmenter();
+            _segmenter = new CaptionSegmenter(silenceToCut: translation == CaptionTranslation.Interpret ? CaptionSegmenter.ConversationSilenceToCut : CaptionSegmenter.SilenceToCut);
             _chunks = chunks;
             _stop = stop;
             Source = source;
@@ -135,6 +135,11 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
             _silenceTimer = new Timer(_ => FeedSilence(), null, TimeSpan.FromMilliseconds(400), TimeSpan.FromMilliseconds(400));
             _ = Task.Run(() => TranscribeLoopAsync(chunks.Reader, lines.Writer, stop.Token));
             _ = Task.Run(() => TranslateLoopAsync(lines.Reader, model, stop.Token));
+            if (translation == CaptionTranslation.Interpret)
+            {
+                // Çeviri yönergesi önceden bir kez işlenir: ölçümde ilk çeviri 18 sn, sonrakiler ~0,2 sn sürüyordu.
+                _ = Task.Run(() => WarmTranslationAsync(model, partner, stop.Token));
+            }
         }
 
         ledger.Record(DataFlow.Local, "Canlı altyazı",
@@ -343,6 +348,18 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
         }
         catch (OperationCanceledException)
         {
+        }
+    }
+
+    private async Task WarmTranslationAsync(string model, string partner, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await chat.CompleteAsync(model, Interpreting.TranslationPrompt(partner), CaptionText.TranslationInput("Merhaba.", ""), null, null, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
+        {
+            // İlk gerçek çeviri biraz bekler; o kadar.
         }
     }
 

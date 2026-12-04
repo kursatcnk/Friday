@@ -23,6 +23,10 @@ public sealed class Speaker : IDisposable
     private XttsSynthesizer? _xtts;
     private AzureSynthesizer? _azure;
     private PiperSynthesizer? _piper;
+
+    /// <summary>Asıl ses Piper ya da Azure iken yabancı dildeki cümleler (tercüman) için ayrıca açılan XTTS.</summary>
+    private XttsSynthesizer? _foreign;
+    private FridaySettings? _settings;
     private CancellationTokenSource _current = new();
     private long _generation;
     private int _pending;
@@ -46,6 +50,7 @@ public sealed class Speaker : IDisposable
     {
         lock (_gate)
         {
+            _settings = settings;
             _azure?.Dispose();
             _azure = null;
             _piper?.Dispose();
@@ -67,6 +72,8 @@ public sealed class Speaker : IDisposable
             {
                 // Sunucu açıksa korunur; yalnızca ses ve hız değişir (yeniden başlatma ~15 sn sürerdi).
                 _xtts ??= new XttsSynthesizer(_paths, settings);
+                _foreign?.Dispose();
+                _foreign = null;
                 _xtts.Update(settings);
                 EngineLabel = $"XTTS yerel doğal ses ({_xtts.VoiceName})";
             }
@@ -141,7 +148,48 @@ public sealed class Speaker : IDisposable
     public Task SleepAsync()
     {
         _piper?.Sleep();
-        return _xtts?.UnloadAsync() ?? Task.CompletedTask;
+        return Task.WhenAll(_xtts?.UnloadAsync() ?? Task.CompletedTask, _foreign?.UnloadAsync() ?? Task.CompletedTask);
+    }
+
+    /// <summary>
+    /// Tercüman açılınca: yabancı dili okuyacak XTTS önceden açılır (ilk çeviride ~20 sn beklenmesin). Asıl ses zaten XTTS
+    /// ise onu ısıtır; XTTS kurulu değilse bir şey yapmaz (çeviriler Türkçe sesle okunur).
+    /// </summary>
+    public async Task PrepareForeignAsync()
+    {
+        if (ForeignVoice() is not { } voice)
+        {
+            return;
+        }
+
+        try
+        {
+            await voice.LoadAsync(CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or HttpRequestException or TimeoutException)
+        {
+            FellBack?.Invoke(this, exception.Message);
+        }
+    }
+
+    /// <summary>Yabancı dil için ses: asıl XTTS, yoksa (kuruluysa) ayrıca açılan XTTS.</summary>
+    private XttsSynthesizer? ForeignVoice()
+    {
+        lock (_gate)
+        {
+            if (_xtts is not null)
+            {
+                return _xtts;
+            }
+
+            if (_settings is null || !XttsSynthesizer.IsInstalled(_paths))
+            {
+                return null;
+            }
+
+            _foreign ??= new XttsSynthesizer(_paths, _settings);
+            return _foreign;
+        }
     }
 
     /// <summary>Cümleyi sıraya koyar. Dil (XTTS kodu: tr, en, de…) yalnızca XTTS'te işe yarar; Azure ve Piper Türkçe okur.</summary>
@@ -242,6 +290,21 @@ public sealed class Speaker : IDisposable
             }
         }
 
+        // Piper ve Azure yalnızca Türkçe okur; tercümanın İngilizce, Almanca… cümleleri XTTS'le o dilde söylenir.
+        if (language != "tr" && _xtts is null && ForeignVoice() is { } foreign)
+        {
+            try
+            {
+                var rate = _outputRate;
+                await foreign.SynthesizeAsync(text, pcm => Add(rate == NeuralRate ? pcm : Resample(pcm, NeuralRate, rate)), language, cancellationToken).ConfigureAwait(false);
+                return;
+            }
+            catch (Exception exception) when (exception is InvalidOperationException or HttpRequestException or TimeoutException)
+            {
+                FellBack?.Invoke(this, exception.Message);
+            }
+        }
+
         if (DateTime.UtcNow >= _primaryRetryAfter)
         {
             try
@@ -321,6 +384,7 @@ public sealed class Speaker : IDisposable
             _current.Cancel();
             _current.Dispose();
             _xtts?.Dispose();
+            _foreign?.Dispose();
             _azure?.Dispose();
             _piper?.Dispose();
             _output?.Dispose();

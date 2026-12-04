@@ -27,6 +27,7 @@ internal sealed partial class ScreenLookWindow : Window
 
     private readonly CardParts _parts;
     private readonly DispatcherTimer _close;
+    private bool _answered;
 
     private ScreenLookWindow(ScreenLook look)
     {
@@ -56,6 +57,18 @@ internal sealed partial class ScreenLookWindow : Window
         MouseLeftButtonUp += (_, _) => Close();
         _close = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
         _close.Tick += (_, _) => Close();
+        // Görme modeli diskten ilk kez yükleniyorsa cevap uzun sürer; kart donmuş görünmesin.
+        var slow = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+        slow.Tick += (_, _) =>
+        {
+            slow.Stop();
+            if (!_answered)
+            {
+                _parts.Answer.Text = look.Jpeg is null ? "Okuyorum, birazdan söylüyorum…" : "Görme modeli yükleniyor; ilk seferde biraz sürebilir…";
+            }
+        };
+        slow.Start();
+        Closed += (_, _) => slow.Stop();
         Closed += (_, _) =>
         {
             _close.Stop();
@@ -91,6 +104,7 @@ internal sealed partial class ScreenLookWindow : Window
             return;
         }
 
+        window._answered = true;
         Fill(window._parts, answer);
         window._close.Start();
     }

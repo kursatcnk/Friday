@@ -41,12 +41,16 @@ public sealed record CaptionLine(int Id, DateTime At, string Text, string Langua
 /// konuşmada (ders, müzikli video) en çok <see cref="MaxSeconds"/> saniyede, son iki saniyenin en sessiz yerinden kesilir,
 /// böylece bir sözcük ortadan bölünmez. Hiç konuşma olmayan ses atılır; kaydedilmez.
 /// </summary>
-public sealed class CaptionSegmenter(int sampleRate = 16_000)
+public sealed class CaptionSegmenter(int sampleRate = 16_000, double silenceToCut = CaptionSegmenter.SilenceToCut)
 {
     public const double MaxSeconds = 7;
 
     private const double WindowSeconds = 0.03;
-    private const double SilenceToCut = 0.55;
+    /// <summary>Altyazıda bu kadar susulunca parça kesilir (sn).</summary>
+    public const double SilenceToCut = 0.55;
+
+    /// <summary>Tercümanda daha uzun beklenir: konuşan cümle ortasında düşünürken söz ikiye bölünüp ayrı çevrilmesin.</summary>
+    public const double ConversationSilenceToCut = 0.9;
     private const double MinSpeechSeconds = 0.35;
     private const double PreRollSeconds = 0.3;
 
@@ -115,7 +119,7 @@ public sealed class CaptionSegmenter(int sampleRate = 16_000)
         var hasSpeech = _speechSamples >= sampleRate * MinSpeechSeconds;
 
         // Konuşma bitti: sondaki uzun sessizliğin çoğu atılır.
-        if (hasSpeech && _silenceRun >= sampleRate * SilenceToCut)
+        if (hasSpeech && _silenceRun >= sampleRate * silenceToCut)
         {
             var end = Math.Max(1, length - _silenceRun + (int)(sampleRate * 0.15));
             var chunk = _buffer.GetRange(0, Math.Min(end, length)).ToArray();

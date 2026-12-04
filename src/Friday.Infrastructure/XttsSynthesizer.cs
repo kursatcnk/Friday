@@ -65,7 +65,8 @@ public sealed class XttsSynthesizer : IDisposable
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
         await EnsureServerAsync(cancellationToken).ConfigureAwait(false);
-        using var response = await _http.PostAsJsonAsync("load", new { }, cancellationToken).ConfigureAwait(false);
+        using var body = Json(new { });
+        using var response = await _http.PostAsync("load", body, cancellationToken).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
     }
 
@@ -79,7 +80,8 @@ public sealed class XttsSynthesizer : IDisposable
 
         try
         {
-            using var response = await _http.PostAsJsonAsync("unload", new { }).ConfigureAwait(false);
+            using var body = Json(new { });
+            using var response = await _http.PostAsync("unload", body).ConfigureAwait(false);
         }
         catch (HttpRequestException)
         {
@@ -87,12 +89,19 @@ public sealed class XttsSynthesizer : IDisposable
         }
     }
 
+    /// <summary>
+    /// İstek gövdesi uzunluğu belli JSON olarak gider. JsonContent gövdeyi parça parça (chunked) gönderiyordu; Python sunucusu
+    /// Content-Length'e baktığı için metni boş okuyup her cümlede "empty text" diyordu ve Friday sessizce Piper'a düşüyordu.
+    /// </summary>
+    internal static StringContent Json(object value) =>
+        new(System.Text.Json.JsonSerializer.Serialize(value), System.Text.Encoding.UTF8, "application/json");
+
     public async Task SynthesizeAsync(string text, Action<byte[]> sink, string language, CancellationToken cancellationToken)
     {
         await EnsureServerAsync(cancellationToken).ConfigureAwait(false);
         using var request = new HttpRequestMessage(HttpMethod.Post, "tts")
         {
-            Content = JsonContent.Create(new
+            Content = Json(new
             {
                 text,
                 language = language.Length > 0 ? language : "tr",

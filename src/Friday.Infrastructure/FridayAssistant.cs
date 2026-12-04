@@ -320,6 +320,14 @@ public sealed class FridayAssistant : IDisposable
         // Canlı altyazı sesli komutlarla aynı Whisper modelini kullanır; GPU'ya ikinci bir model yüklenmez.
         _tools.Captions = new LiveCaptioner(whisper, chat, ledger);
         _tools.Captions.Interpreted += (_, line) => SpeakInterpretation(line);
+        _tools.Captions.RunningChanged += (_, running) =>
+        {
+            if (running && _tools.Captions?.Translation == CaptionTranslation.Interpret)
+            {
+                // Yabancı dili okuyacak ses önceden açılır; ilk çeviride beklenmez.
+                _ = _speaker.PrepareForeignAsync();
+            }
+        };
         // Beyin sayfası: turun kararları günlükten, model ölçümleri ve araçlar kendi olaylarından, dışarı çıkan veri
         // gizlilik defterinden toplanır.
         FridayLog.Logged += line =>
@@ -590,6 +598,7 @@ public sealed class FridayAssistant : IDisposable
             await PrimeAsync(settings.OllamaModel).ConfigureAwait(false);
             _loadedModel = settings.OllamaModel;
             FridayLog.Info($"Dil modeli hazır ({clock.Elapsed.TotalSeconds:0.0} sn)");
+            PrefetchVision(settings);
             lock (_gate)
             {
                 if (State != AssistantState.Idle)
@@ -3061,6 +3070,36 @@ public sealed class FridayAssistant : IDisposable
 
             Report(AssistantState.Idle, ReadyText);
         }, CancellationToken.None);
+    }
+
+    /// <summary>
+    /// Açılıştan biraz sonra görme modelinin dosyaları bir kez okunup Windows önbelleğine alınır (bkz. <see cref="ModelPrefetch"/>):
+    /// mekanik diskte ilk "bu hata ne?" ~3,5 dakika yerine birkaç saniyede cevaplanır. Sohbet modeliyle ortak dosyalar atlanır.
+    /// </summary>
+    private void PrefetchVision(FridaySettings settings)
+    {
+        var models = _paths.OllamaModels;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(45)).ConfigureAwait(false);
+                var shared = ModelPrefetch.Blobs(models, settings.OllamaModel);
+                var files = ModelPrefetch.Blobs(models, settings.VisionModel).Except(shared, StringComparer.OrdinalIgnoreCase).ToList();
+                if (files.Count == 0)
+                {
+                    return;
+                }
+
+                var clock = Stopwatch.StartNew();
+                var bytes = await ModelPrefetch.WarmAsync(files, CancellationToken.None).ConfigureAwait(false);
+                FridayLog.Info($"Görme modeli önbelleğe alındı ({bytes / (double)(1L << 30):0.0} GB, {clock.Elapsed.TotalSeconds:0} sn)");
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                FridayLog.Warn($"Görme modeli önbelleğe alınamadı: {exception.Message}");
+            }
+        });
     }
 
     /// <summary>Tercümanın çevirileri sırayla okunur; biri bitmeden öbürü başlamaz.</summary>

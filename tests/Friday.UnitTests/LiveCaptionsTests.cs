@@ -26,6 +26,18 @@ public class LiveCaptionsTests
     }
 
     [Fact]
+    public void InterpreterWaitsLongerSoSentencesStayWhole()
+    {
+        // "Go straight… and turn left": cümle ortasındaki 0,7 sn'lik duraklama altyazıyı böler, tercümanı bölmez.
+        var captions = new CaptionSegmenter();
+        var interpreter = new CaptionSegmenter(silenceToCut: CaptionSegmenter.ConversationSilenceToCut);
+        var said = Tone(1.2).Concat(Silence(0.7)).Concat(Tone(1.2)).Concat(Silence(1.2)).ToArray();
+        Assert.Equal(2, captions.Push(said).Count);
+        var whole = Assert.Single(interpreter.Push(said));
+        Assert.True(whole.Length >= Rate * 3.0);
+    }
+
+    [Fact]
     public void IgnoresSilenceAndClicks()
     {
         var segmenter = new CaptionSegmenter();
