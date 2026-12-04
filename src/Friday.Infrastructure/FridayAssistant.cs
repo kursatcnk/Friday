@@ -29,6 +29,7 @@ public sealed class FridayAssistant : IDisposable
 
     private static readonly string[] Fillers = ["Hemen bakıyorum.", "Bir saniye, bakıyorum.", "Hemen kontrol ediyorum.", "Bakayım."];
     private static readonly TimeSpan FirstListenTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan FollowUpGap = TimeSpan.FromMilliseconds(450);
 
     private readonly FridayPaths _paths;
     private readonly MicrophoneRecorder _microphone;
@@ -926,6 +927,7 @@ public sealed class FridayAssistant : IDisposable
 
             // İlk dinlemeden sonra, ayar açıksa birkaç saniye devam sorusu beklenir; tuşa yeniden basmak gerekmez.
             var followUp = false;
+            var wakeRepeats = 0;
             while (true)
             {
                 var text = await ListenAsync(followUp, stopListening, cancellationToken).ConfigureAwait(false);
@@ -934,6 +936,22 @@ public sealed class FridayAssistant : IDisposable
                     return;
                 }
 
+                // Yalnızca "Hey Friday" duyuldu: soru henüz söylenmedi; cevap verilmez, baştan dinlenir.
+                if (FollowUpFilter.IsWakeOnly(text) && wakeRepeats++ < 2)
+                {
+                    followUp = false;
+                    continue;
+                }
+
+                // Devam dinlemesinde tek, kısa, tanınmayan sözcük ("Sald.") nefes ya da gürültüdür; konuşma biter.
+                if (followUp && !_tools.InChecklist && !_tools.AwaitsAnswer && Quick(text) is null && FollowUpFilter.IsStray(text))
+                {
+                    FridayLog.Info($"Devam dinlemesinde gürültü sayıldı: \"{text}\"");
+                    Report(AssistantState.Idle, ReadyText);
+                    return;
+                }
+
+                wakeRepeats = 0;
                 _lastHeard = text;
                 _lastHeardAt = DateTime.Now;
 
@@ -951,6 +969,9 @@ public sealed class FridayAssistant : IDisposable
                     return;
                 }
 
+                // Ses kartı ve kulaklık yazılımı (Sonar) cevabın son ~200 ms'sini tampon boşaldıktan sonra çalar; devam
+                // dinlemesi (sesli işaretiyle) cevap bitmeden başlamış gibi duyulmasın, mikrofon cevabın kuyruğunu almasın.
+                await Task.Delay(FollowUpGap, cancellationToken).ConfigureAwait(false);
                 followUp = true;
             }
         }
