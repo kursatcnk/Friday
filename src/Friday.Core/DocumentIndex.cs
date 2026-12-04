@@ -350,7 +350,9 @@ public static partial class AgentPlan
         "odağı başlattım", "odak başlattım", "odağı bitirdim", "aktif ettim", "duraklatıyorum", "bekletiyorum", "askıya alıyorum",
         "beklemeye alıyorum", "beklemeye aldım", "sürdürüyorum", "durduruyorum", "daha uzattım", "dakika uzattım",
         "işaretledim", "işaretliyorum", "siliyorum", "sildim", "iptal ettim", "iptal ediyorum", "kaldırdım", "kaldırıyorum",
-        "devam ediyoruz", "kaldığın yerden devam", "uzatıyorum", "aktarıyorum", "kaydedildi", "hafızaya alındı", "kontrol ettim", "baktım"
+        "devam ediyoruz", "kaldığın yerden devam", "uzatıyorum", "aktarıyorum", "kaydedildi", "hafızaya alındı", "kontrol ettim", "baktım",
+        // Bakacağını söyleyip bakmamak da aynı kaçamak: "Hemen kontrol ediyorum Patron." deyip tur bitiyordu.
+        "kontrol ediyorum", "kontrol edeyim", "kontrol edeceğim", "bakıyorum", "bakayım", "bakacağım"
     ];
 
     /// <summary>Kullanıcının, Friday'in daha önce yaptığı bir işi sorduğu kalıplar ("listeye ne ekledin?").</summary>
@@ -465,7 +467,7 @@ public static partial class AgentPlan
     public static string ClaimNudge(IReadOnlyList<string> tools) =>
         "\n[Az önce aşağıdaki isteğe hiçbir araç çağırmadan işi yapmış gibi cevap verdin; iş yapılmadı. "
         + (tools.Count > 0 ? $"Şimdi {tools[0]} aracını çağırarak işi gerçekten yap." : "Şimdi uygun aracı çağırarak işi gerçekten yap.")
-        + " Uygun bir araç yoksa yapamadığını açıkça söyle.]";
+        + " Bakman gereken bilgi soruda güncel olarak verildiyse (pencere, saat) sonucu doğrudan söyle; uygun bir araç yoksa yapamadığını açıkça söyle.]";
 
     public static bool IsMultiStep(string question)
     {

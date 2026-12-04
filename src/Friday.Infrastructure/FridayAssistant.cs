@@ -952,6 +952,13 @@ public sealed class FridayAssistant : IDisposable
                 }
 
                 wakeRepeats = 0;
+                // Devam sorusunda pencere yeniden okunur: "peki ya şimdi?", "emin misin?" ilk sorudaki eski pencereyle
+                // cevaplanıyor, kullanıcı başka pencereye geçmişken "hâlâ aynı videoyu izliyorsun" deniyordu.
+                if (followUp)
+                {
+                    _activeWindow = Desktop.Foreground() ?? _activeWindow;
+                }
+
                 _lastHeard = text;
                 _lastHeardAt = DateTime.Now;
 

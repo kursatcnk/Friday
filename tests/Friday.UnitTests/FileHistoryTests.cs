@@ -195,7 +195,8 @@ public sealed class FileHistoryTests : IDisposable
         File.WriteAllText(file, "dünkü metin");
         machine.Keep(file, today.Date.AddDays(-1).AddHours(18));
         File.WriteAllText(file, "bugünkü metin");
-        machine.Keep(file, today.AddMinutes(-1));
+        // Gece yarısından sonraki ilk dakikada "bir dakika önce" düne düşüyordu; bugünün sürümü bugünde kalır.
+        machine.Keep(file, today.AddMinutes(-1) < today.Date ? today.Date : today.AddMinutes(-1));
 
         using var http = new HttpClient();
         var paths = new FridayPaths(_temp.Path);

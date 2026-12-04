@@ -18,6 +18,8 @@ public class ClaimGuardTests
     [InlineData("Ela'nın yeni öğretmeninin adı Selin Hanım olarak kaydedildi.")]
     [InlineData("Bir kenara yazdım.")]
     [InlineData("E-posta taslağını hazırladım, kontrol etmen için taslak penceresi açık.")]
+    [InlineData("Hemen kontrol ediyorum Patron.")]
+    [InlineData("Bir bakayım.")]
     public void HearsAClaimedAction(string sentence) => Assert.True(AgentPlan.ClaimsAction(sentence), sentence);
 
     [Theory]
@@ -26,6 +28,7 @@ public class ClaimGuardTests
     [InlineData("İstersen hatırlatıcı kurabilirim.")]
     [InlineData("Hatırlatıcı kurmamı ister misin?")]
     [InlineData("Dune'u öneririm.")]
+    [InlineData("Şu an YouTube'da bir videoya bakıyorsun Patron.")]
     public void LeavesOtherSentencesAlone(string sentence) => Assert.False(AgentPlan.ClaimsAction(sentence), sentence);
 
     [Theory]
