@@ -124,6 +124,13 @@ public class SpokenMathTests
     [InlineData("200, 800'ün yüzde kaçı", "200, 800 sayısının yüzde 25'i eder.")]
     [InlineData("500'den 650'ye artış yüzde kaç", "500 ile 650 arasında yüzde 30 artış var.")]
     [InlineData("1200'den 900'e düşüş yüzde kaç", "1.200 ile 900 arasında yüzde 25 azalış var.")]
+    [InlineData("15'in yüzde 20'si artı 7'nin karesi kaç?", "15'in yüzde 20'si artı 7'nin karesi, 52 eder.")]
+    [InlineData("15 * 0.2 + 49", "15 çarpı 0.2 artı 49, 52 eder.")]
+    [InlineData("15 * 0.2 + 7^2", "15 * 0.2 + 7^2, 52 eder.")]
+    [InlineData("3'ün küpü eksi 2 kaç", "3'ün küpü eksi 2, 25 eder.")]
+    [InlineData("12'nin karesi kaç", "12'nin karesi, 144 eder.")]
+    [InlineData("2^10", "2^10, 1.024 eder.")]
+    [InlineData("1.250 artı 1.5", "1.250 artı 1.5, 1.251,5 eder.")]
     public void CalculatesExactly(string question, string answer) => Assert.Equal(answer, SpokenMath.Answer(question));
 
     [Theory]

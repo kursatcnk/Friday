@@ -1841,6 +1841,7 @@ public sealed class FridayAssistant : IDisposable
             + (smallTalk || backReference ? "" : _tools.AgendaContext(asked, DateTime.Now) + _tools.WeeklyContext(asked, DateTime.Now))
             + reading
             + (_tools.Style?.Hint is { } style ? "\n" + style : "")
+            + (pasted is null ? SystemPrompt.SelfContext(asked, _settings) : "")
             + (pasted?.Note ?? "");
 
         // "haberler.com.tr'deki haberi oku ve özetle": sayfa modelden önce okunur ve modelin kendi araç çağrısıymış gibi

@@ -100,6 +100,6 @@ public static partial class SpokenText
     [GeneratedRegex(@"\s+")]
     private static partial Regex WhitespacePattern();
 
-    [GeneratedRegex(@"\b[a-z]+(?:_[a-z]+)+\b")]
+    [GeneratedRegex(@"\b[A-Za-z][a-z]*(?:_[a-z]+)+\b")]
     private static partial Regex ToolNamePattern();
 }

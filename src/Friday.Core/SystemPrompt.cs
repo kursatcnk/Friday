@@ -4,7 +4,7 @@ using System.Text;
 namespace Friday.Core;
 
 /// <summary>Dil modelinin her soruda aldığı talimat: kişilik, kurallar, uzun süreli hafıza ve rutinler.</summary>
-public static class SystemPrompt
+public static partial class SystemPrompt
 {
     private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
 
@@ -83,6 +83,53 @@ public static class SystemPrompt
         prompt.Append(CultureInfo.InvariantCulture, $"Bugün: {now.ToString("d MMMM yyyy dddd", Turkish)}. Mesajdaki [Durum: …] satırı o anki saati, açık işleri, sıradaki hatırlatmayı ve odak durumunu gösterir: saat için araç çağırma, buna bak; yalnızca soruyla ilgiliyse kullan, kendiliğinden sayma.");
         return prompt.ToString();
     }
+
+    /// <summary>
+    /// Soru Friday'in kendisini ya da altyapısını soruyorsa ("sen kimsin", "hangi modelleri kullanıyorsun") o soruya
+    /// eklenecek satır; değilse boş. Talimata her soruda konunca ölçümde modelin gizlice düşünüp sustuğu turlar arttı.
+    /// </summary>
+    public static string SelfContext(string question, FridaySettings settings) =>
+        SelfQuestion().IsMatch(question.ToLower(Turkish)) ? $"\n[Kendin hakkında: {Stack(settings)}]" : "";
+
+    /// <summary>
+    /// Friday'in kendi altyapısı. Sorulunca model "hangi modelin arkamda olduğunu söylemiyorum" diye kaçıyordu; sunumda
+    /// en çok sorulan şey bu. Ayarlardan üretilir, model ya da ses değişince cevap da değişir.
+    /// </summary>
+    public static string Stack(FridaySettings settings)
+    {
+        var hearing = settings.WhisperModelPath.Trim().Length == 0 ? "OpenAI'ın açık kaynak Whisper Large v3 Turbo modeliyle" : "OpenAI'ın açık kaynak Whisper modeliyle";
+        var brain = ModelLabel(settings.TextModelSource());
+        var voice = settings.SpeechEngine.Trim().ToLowerInvariant() switch
+        {
+            "xtts" => "Coqui XTTS v2 sinir ağı sesiyle",
+            "azure" => "Microsoft Azure nöral sesiyle",
+            "piper" => "Piper sinir ağı sesiyle",
+            _ => "Coqui XTTS v2 ya da Piper sinir ağı sesiyle"
+        };
+        return $"Altyapın ya da hangi yapay zekâ modellerini kullandığın sorulursa saklamadan söyle: konuşmayı {hearing} yazıya çeviriyorsun, " +
+               $"düşünen beynin {brain} modeli, ekrana ve kameraya {ModelLabel(settings.VisionModel)} ile bakıyorsun, {voice} konuşuyorsun, " +
+               "\"Hey Friday\" sözünü openWakeWord ile dinliyorsun. Hepsi Ollama ve yerel motorlarla bu bilgisayarda, internetsiz ve verini dışarı göndermeden çalışıyor. " +
+               "Kim olduğun sorulursa bunu ve öne çıkan birkaç yeteneğini (ekranı görmek, bilgisayarı sesle yönetmek, hatırlatma ve hafıza) iki cümlede söyle.";
+    }
+
+    /// <summary>"gemma4:12b" → "Google Gemma 4 12B"; tanınmayan adlar olduğu gibi kalır.</summary>
+    public static string ModelLabel(string model)
+    {
+        var parts = model.Trim().Split(':', 2);
+        var family = parts[0].ToLowerInvariant() switch
+        {
+            "gemma4" => "Google Gemma 4",
+            "gemma3" => "Google Gemma 3",
+            "qwen3" => "Alibaba Qwen 3",
+            "gpt-oss" => "OpenAI gpt-oss",
+            var other when other.StartsWith("llama", StringComparison.Ordinal) => "Meta Llama",
+            _ => parts[0]
+        };
+        return parts.Length == 2 && parts[1] is { Length: > 0 } size && size != "latest" ? $"{family} {size.ToUpperInvariant()}" : family;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\b(?:sen kimsin|kimsin|kendini tanıt|neler yapabilirsin|ne yapabilirsin|nasıl çalışıyorsun|hangi (?:yapay zek[aâ]|model|teknoloji|altyapı)\w*|(?:yapay zek[aâ]|dil) model\w*|altyapın\w*|seni kim yaptı|neyle çalışıyorsun|whisper|gemma|ollama|xtts|piper)\b")]
+    private static partial System.Text.RegularExpressions.Regex SelfQuestion();
 
     private static string Personality(string personality) => personality.Trim().ToLowerInvariant() switch
     {

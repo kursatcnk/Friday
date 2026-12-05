@@ -56,8 +56,10 @@ public static partial class TextToolCall
     /// Yazılan adın aracı ve adın sonuna eklenmiş işlem: "not_ekle(metin=…)" → not, islem=ekle. Ölçümde "şunu bi kenara
     /// yaz" isteğinde model notu böyle yazdı ve cevap olarak okundu, not alınmadı.
     /// </summary>
-    private static (string Name, string? Action)? Named(string written, IReadOnlySet<string> names)
+    private static (string Name, string? Action)? Named(string spelled, IReadOnlySet<string> names)
     {
+        // Model cümle başı diye adı büyük harfle de yazıyor ("Kelime_cevir(islem=…)"); ölçümde bu çağrı sesli okundu.
+        var written = spelled.ToLowerInvariant();
         if (Resolve(written, names) is { } name)
         {
             return (name, null);
@@ -129,10 +131,12 @@ public static partial class TextToolCall
         return text.ToString();
     }
 
-    [GeneratedRegex(@"^(?<n>[a-z][a-z_-]{1,40}) ?[({]")]
+    [GeneratedRegex(@"^(?<n>[A-Za-z][a-z_-]{1,40}) ?[({]")]
     private static partial Regex Head();
 
-    [GeneratedRegex(@"^(?:`*|[a-z_-]*)$")]
+    // Büyük harfle başlayan bir ad da bekletilir ama yalnızca alt çizgi geldiyse: "Serendipity" gibi sıradan bir ilk sözcük
+    // ekrana gecikmeden yazılsın.
+    [GeneratedRegex(@"^(?:`*|[a-z_-]*|[A-Z][a-z-]*_[a-z_-]*)$")]
     private static partial Regex Partial();
 
     [GeneratedRegex(@"(?<k>[a-z_]+)[""']?\s*[=:]\s*(?:""(?<q>(?:[^""\\]|\\.)*)""|'(?<q>(?:[^'\\]|\\.)*)'|(?<v>[^,)}]+))")]

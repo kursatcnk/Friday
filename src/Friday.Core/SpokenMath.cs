@@ -274,12 +274,18 @@ public static partial class SpokenMath
         return $"{Format(value)} {from.Name}, {Format(result)} {to.Name} eder.";
     }
 
-    private static string? Arithmetic(string text)
+    private static string? Arithmetic(string question)
     {
+        // "15'in yüzde 20'si artı 7'nin karesi": terimler önce sayıya indirilir, işlem sırası sonra uygulanır.
+        var text = Terms(question);
         var match = Expression().Match(text);
         if (!match.Success)
         {
-            return null;
+            // Tek terim: "7'nin karesi kaç", "2^10 kaç".
+            return text != question && Asked().Replace(text, "") is var single && Token().Match(single) is { Success: true } only
+                   && only.Value == single && Number(single) is { } alone
+                ? $"{Asked().Replace(question, "")}, {Format(alone)} eder."
+                : null;
         }
 
         var expression = match.Groups["e"].Value;
@@ -299,7 +305,7 @@ public static partial class SpokenMath
         try
         {
             var value = Evaluate(tokens);
-            var spoken = Operators().Replace(expression, operation => operation.Value switch
+            var spoken = text != question ? Asked().Replace(question, "") : Operators().Replace(expression, operation => operation.Value switch
             {
                 "x" or "×" or "*" => "çarpı",
                 "/" or "÷" => "bölü",
@@ -348,9 +354,27 @@ public static partial class SpokenMath
         return result;
     }
 
+    /// <summary>
+    /// İfadenin içindeki yüzde, kare, küp ve üs terimlerini sayıya çevirir: "15'in yüzde 20'si" → 3, "7'nin karesi" → 49,
+    /// "2^10" → 1.024. Hiçbiri yoksa metin aynen döner.
+    /// </summary>
+    private static string Terms(string text)
+    {
+        string Value(double value) => double.IsFinite(value) ? Format(value) : "∞";
+        var result = PowerTerm().Replace(text, match => Number(match.Groups["a"].Value) is { } a && Number(match.Groups["b"].Value) is { } b
+            ? Value(Math.Pow(a, b)) : match.Value);
+        result = SquareTerm().Replace(result, match => Number(match.Groups["a"].Value) is { } a
+            ? Value(Math.Pow(a, match.Groups["k"].Value == "küpü" ? 3 : 2)) : match.Value);
+        return PercentTerm().Replace(result, match => Number(match.Groups["a"].Value) is { } a && Number(match.Groups["p"].Value) is { } p
+            ? Value(a * p / 100) : match.Value);
+    }
+
     private static double? Number(string text)
     {
-        var clean = text.Trim().Replace(".", "", StringComparison.Ordinal).Replace(',', '.');
+        // Türkçede nokta binlik ayırıcıdır ("1.250"); ama "0.2", "1.5" gibi üç haneli gruba uymayan nokta ondalıktır.
+        // Model hesap aracına "15 * 0.2" yazınca 0.2, 2 okunuyor ve sonuç 52 yerine 79 çıkıyordu.
+        var trimmed = text.Trim();
+        var clean = (DecimalDot().IsMatch(trimmed) ? trimmed : trimmed.Replace(".", "", StringComparison.Ordinal)).Replace(',', '.');
         if (double.TryParse(clean, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
         {
             return value;
@@ -428,6 +452,22 @@ public static partial class SpokenMath
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();
+
+    // Yalnızca tek nokta ve noktadan sonra üç hane olmayan sayı: "0.2", "1.5", "3.14" (ama "1.250" binliktir).
+    [GeneratedRegex(@"^\d+\.(?!\d{3}$)\d+$")]
+    private static partial Regex DecimalDot();
+
+    [GeneratedRegex(@"(?<a>\d[\d.,]*) ?(?:\^|\*\*) ?(?<b>\d+(?:[.,]\d+)?)")]
+    private static partial Regex PowerTerm();
+
+    [GeneratedRegex(@"(?<a>\d[\d.,]*)['’]?(?:nin|nın|nun|nün|in|ın|un|ün) (?<k>karesi|küpü)")]
+    private static partial Regex SquareTerm();
+
+    [GeneratedRegex(@"(?<a>\d[\d.,]*)['’]?(?:nin|nın|nun|nün|in|ın|un|ün) yüzde (?<p>\d+(?:[.,]\d+)?)['’]?(?:si|sı|su|sü|i|ı|u|ü)\b")]
+    private static partial Regex PercentTerm();
+
+    [GeneratedRegex(@" (?:kaç yapar|kaç eder|ne eder|kaç|eder|eşittir|yapar)$")]
+    private static partial Regex Asked();
 
     [GeneratedRegex(@"^(?<a>\d+(?:[.,]\d+)?) (?<u>[\p{L}]+(?: [\p{L}]+)?) (?<p>\d+(?:[.,]\d+)?) (?:lira|tl)\S*(?: ise| tutarsa| tutuyorsa| ediyorsa)?,? (?:peki )?(?<b>\d+(?:[.,]\d+)?) ?(?<u2>(?:[\p{L}]+ ){0,2}?)(?:kaç|ne kadar|ne tutar|ne eder)")]
     private static partial Regex UnitPriceRequest();

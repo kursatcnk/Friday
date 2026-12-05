@@ -10,7 +10,7 @@ public sealed partial class AssistantTools
     /// Vikipedi özeti: önce başlık olarak denenir, bulunamazsa Vikipedi'nin kendi aramasıyla en yakın madde seçilir.
     /// Türkçe madde yoksa İngilizcesine bakılır. Yalnızca konu adı gönderilir.
     /// </summary>
-    private async Task<string> EncyclopediaAsync(string topic, CancellationToken cancellationToken)
+    private async Task<string> EncyclopediaAsync(string topic, string detail, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(topic))
         {
@@ -19,7 +19,20 @@ public sealed partial class AssistantTools
 
         foreach (var language in new[] { "tr", "en" })
         {
-            var title = await WikiTitleAsync(language, topic.Trim(), cancellationToken).ConfigureAwait(false);
+            // Model konuya soruyu da yazabiliyor ("Ağrı Dağı zirvesine çıkan ilk kişi"): madde bulunana dek sondan kısaltılır,
+            // kalan sözcükler aranan ayrıntıya eklenir.
+            string? title = null;
+            var focus = detail.Trim();
+            foreach (var (candidate, rest) in WikiFocus.Candidates(topic))
+            {
+                title = await WikiTitleAsync(language, candidate, cancellationToken).ConfigureAwait(false);
+                if (title is not null)
+                {
+                    focus = $"{rest} {focus}".Trim();
+                    break;
+                }
+            }
+
             if (title is null)
             {
                 continue;
@@ -49,10 +62,39 @@ public sealed partial class AssistantTools
 
             ledger.Record(DataFlow.Outbound, "Vikipedi", $"\"{topic}\" konusu arandı ({language}.wikipedia.org)");
             var clipped = extract.Length > 900 ? extract[..extract.LastIndexOf('.', 900)] + "." : extract;
-            return $"Vikipedi ({(language == "tr" ? "Türkçe" : "İngilizce")}), \"{title}\": {clipped}";
+            var section = focus.Length > 0 ? WikiFocus.Relevant(await WikiTextAsync(language, title, cancellationToken).ConfigureAwait(false), focus) : "";
+            return $"Vikipedi ({(language == "tr" ? "Türkçe" : "İngilizce")}), \"{title}\": {clipped}"
+                   + (section.Length > 0 ? $" Maddenin \"{focus}\" ile ilgili bölümü: {section}" : "");
         }
 
         return $"Vikipedi'de \"{topic}\" için madde bulamadım; internette_ara ile bakılabilir.";
+    }
+
+    /// <summary>Maddenin tamamı düz metin olarak; alınamazsa boş.</summary>
+    private async Task<string> WikiTextAsync(string language, string title, CancellationToken cancellationToken)
+    {
+        var url = $"https://{language}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&formatversion=2&titles={Uri.EscapeDataString(title)}";
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.UserAgent.ParseAdd("Friday/1.0 (local assistant)");
+        try
+        {
+            using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                return "";
+            }
+
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
+            return document.RootElement.TryGetProperty("query", out var query) && query.TryGetProperty("pages", out var pages)
+                   && pages.ValueKind == JsonValueKind.Array && pages.GetArrayLength() > 0
+                   && pages[0].TryGetProperty("extract", out var extract)
+                ? extract.GetString() ?? ""
+                : "";
+        }
+        catch (Exception exception) when (exception is HttpRequestException or JsonException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            return "";
+        }
     }
 
     private async Task<string?> WikiTitleAsync(string language, string topic, CancellationToken cancellationToken)
