@@ -1333,6 +1333,39 @@ public sealed class FridayAssistant : IDisposable
         // "Yanlış anladın": son isteğin kayıt değişiklikleri geri alınır, istek yeniden değerlendirilir (bkz. Reconsider).
         var heard = text;
         var correction = "";
+
+        // "Emin misin?", "tekrar bak, eksik söyledin": son soru güncel bilgiyle yeniden cevaplanır (bkz. Recheck). Kayıt
+        // değiştiren bir istekten sonraysa iş yinelenmez (süt iki kez eklenmesin); ne yapıldığı söylenir.
+        if (!pasted && !answering && !checklist && Recheck.Asks(text) && _lastTurn is { } doubted
+            && DateTime.Now - doubted.At < FollowUp.Window && !ConversationStyle.IsSmallTalk(doubted.Text))
+        {
+            if (doubted.Entry is not null)
+            {
+                var sure = $"Evet, eminim. {doubted.Reply.Trim()}";
+                Report(AssistantState.Speaking, sure);
+                Show(sure);
+                Say(sure);
+                if (_settings.KeepHistory)
+                {
+                    _chats.Append(heard, sure);
+                }
+
+                await _speaker.WaitUntilDoneAsync(cancellationToken).ConfigureAwait(false);
+                Report(AssistantState.Idle, ReadyText);
+                return;
+            }
+
+            FridayLog.Info($"Son cevaba yeniden bakılıyor: \"{doubted.Text}\"");
+            _tracer.Add("Yeniden bakma", doubted.Text);
+            Say("Tekrar baktım.");
+            text = doubted.Text;
+            command = Quick(text);
+        }
+        else if (!answering && !checklist && Recheck.Asks(text))
+        {
+            // Yeniden bakılacak bir soru yoksa söz bir komut sanılmaz ("Emin misin" adlı liste "boş" deniyordu).
+            command = null;
+        }
         if (!answering && !checklist && command is null or { Tentative: true }
             && CorrectionBook.Meant(text) is { } meant && _lastTurn is { } last && DateTime.Now - last.At < CorrectionWindow)
         {

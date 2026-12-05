@@ -462,6 +462,9 @@ public class EverydayFixesTests
     [InlineData("pazartesi sabahı", "2026-11-30 09:00")]
     [InlineData("cuma akşamı 7'de", "2026-12-04 19:00")]
     [InlineData("haftasonu", "2026-12-05 10:00")]
+    [InlineData("yarın 12:öğlen 00", "2026-11-30 12:00")]
+    [InlineData("9 aralık 20:akşam 00", "2026-12-09 20:00")]
+    [InlineData("yarın 3:öğleden sonra 30", "2026-11-30 15:30")]
     public void ReadsMoreDayPhrases(string phrase, string expected) =>
         Assert.Equal(DateTime.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), TurkishTime.Parse(phrase, new DateTime(2026, 11, 29, 16, 0, 0)));
 

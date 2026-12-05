@@ -108,6 +108,9 @@ public static partial class TurkishTime
     public static DateTime? Parse(string phrase, DateTime now)
     {
         var text = Spaces().Replace(phrase.ToLower(Turkish).Trim(), " ");
+        // Dil modeli saati ara sıra "12:öğlen 00", "20:akşam 00" diye yazıyor; gün bölümü saatin önüne alınır. Okunamayan saat
+        // yüzünden "yarın öğlen" 09:00'a, "sınavdan önceki akşam 8" gece yarısına kuruluyordu.
+        text = SplitClock().Replace(text, "${part} ${h}:${m}");
         // "10 Aralık bir gün önce akşam 8", "10 aralık'tan iki gün sonra": kayma söylenen tarihe göredir, şimdiye göre değil.
         // Yapıştırılan bir sınav duyurusunda model böyle yazdı; kayma yok sayılıp sınav gününe kuruluyordu.
         if (DateShift().Match(text) is { Success: true } shift && QuickIntents.ParseNumber(shift.Groups["n"].Value) is { } shiftDays
@@ -478,6 +481,9 @@ public static partial class TurkishTime
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();
+
+    [GeneratedRegex(@"\b(?<h>\d{1,2})[:.] ?(?<part>sabah|öğleden sonra|öğlen|öğle|akşamüstü|akşam|gece) ?(?<m>\d{2})\b")]
+    private static partial Regex SplitClock();
 
     /// <summary>Sayı sözcüğünün arkasına gelebilen ekler: "dokuzda", "dörde", "beşi", "on beşinde", "altıya".</summary>
     [GeneratedRegex(@"^(?:['’]?(?:de|da|te|ta|e|a|ye|ya|i|ı|u|ü|yi|yı|yu|yü|inde|ında|unda|ünde|nde|nda|ine|ına|une|üne|ni|nı|nu|nü))?$")]
