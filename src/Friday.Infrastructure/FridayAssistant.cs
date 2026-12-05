@@ -398,6 +398,7 @@ public sealed partial class FridayAssistant : IDisposable
         _tools.TimeMachine = new FileTimeMachine(Path.Combine(paths.Data, "file-history"));
         _tools.Phone = new PhoneShare();
         _issues = new IssueLog(Path.Combine(paths.Data, "issues.jsonl"));
+        StartLearning(_issues.File);
         _tools.SettingsChanged += (_, _) => ScheduleRoutines();
         _tools.ReportFolder = Path.Combine(paths.Data, "reports");
         _tools.UndoFile = Path.Combine(paths.Data, "downloads-undo.json");
@@ -1617,6 +1618,7 @@ public sealed partial class FridayAssistant : IDisposable
         if (IssueLog.IsComplaint(text) && _lastTurn is { } complained)
         {
             _issues?.Record(new Issue(complained.At, complained.Text, complained.Reply, complained.QuickTool ?? "", 0, $"kullanıcı: \"{text}\""));
+            _tools.Learner?.Reject(complained.Text);
         }
 
         var chatAtStart = _chats.CurrentId;
@@ -1705,6 +1707,13 @@ public sealed partial class FridayAssistant : IDisposable
         {
             _issues?.Record(new Issue(DateTime.Now, text, reply, quickTool ?? string.Join(", ", _turnCalls.Select(call => call.Name)),
                 Math.Round(turnSeconds, 1), string.Join("; ", reasons)));
+        }
+
+        // Niyet modelinin önermediği ama dil modelinin sonunda kullandığı araç: söyleyiş boşta öğrenilmek üzere sıraya girer.
+        if (quickTool is null && correction.Length == 0 && _turnCalls.Count > 0 && reply.Length > 0 && !AgentPlan.SoundsUnable(reply)
+            && _tools.Learner?.Observe(text, _turnCalls[0].Name) == true)
+        {
+            FridayLog.Info($"Öğrenilecek söyleyiş: \"{text}\" → {_turnCalls[0].Name}");
         }
 
         // Dil modeli bu söz için tek ve zararsız bir araç çağırdıysa kısayol öğrenimine sayılır (bkz. LearnedShortcuts).
@@ -3480,6 +3489,7 @@ public sealed partial class FridayAssistant : IDisposable
         _meetingTimer?.Dispose();
         _routineTimer?.Dispose();
         _automation?.Dispose();
+        _tools.Learner?.Dispose();
         _activity?.Dispose();
         _careTimer?.Dispose();
         _tools.Documents?.Dispose();

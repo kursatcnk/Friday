@@ -139,6 +139,7 @@ internal static class Snapshot
         {
             Chats = chats,
             Automations = SampleAutomations(chatFolder, now),
+            Learner = SampleLearner(chatFolder, now),
             Agenda = SampleAgenda,
             Learned = SampleLearned,
             Week = () => new Friday.Core.WeekBoard("24 – 30 Kasım", "Bu hafta 9 saat odaklandın, geçen haftadan 2 saat fazla.",
@@ -357,6 +358,46 @@ internal static class Snapshot
         panel.IsSettings = true;
         RenderPanel(panel, folder, "panel-settings");
         Directory.Delete(chatFolder, recursive: true);
+    }
+
+    /// <summary>Örnek öğrenme kaydı: üç tur devreye girmiş, biri genel testte gerilediği için girmemiş; sırada iki söyleyiş.</summary>
+    private static IntentLearner SampleLearner(string folder, DateTime now)
+    {
+        var store = new IntentLearning(Path.Combine(folder, "learning"));
+        var learner = new IntentLearner(store, Path.Combine(AppContext.BaseDirectory, "Models"), complete: null);
+        (string Text, string Label, int Version)[] learned =
+        [
+            ("laktoza toleransım düşük, aklında olsun", "hatirla", 1),
+            ("makarnayı ocağa koydum, on dakika sonra haber ver", "zamanlayici", 1),
+            ("yarın saat 3'te süt almaya gideceğim", "hatirlatici", 3),
+            ("bu ay kahveye ne kadar gitti", "harcama", 3),
+            ("geçen hafta tatil hakkında ne konuşmuştuk", "gecmis", 4),
+            ("şu açık sözleşmede fesih maddesi ne diyor", "onumdeki", 4)
+        ];
+        LearningRun Run(int version, double hours, int phrasings, int paraphrases, double top1, double top1After, double top3, double top3After,
+            double own, double ownAfter, double week, bool deployed, string note = "") => new()
+        {
+            Version = version, At = now.AddHours(-hours), Base = learner.BaseStamp, NewPhrasings = phrasings, Paraphrases = paraphrases,
+            GeneralTop1Before = top1, GeneralTop1After = top1After, GeneralTop3Before = top3, GeneralTop3After = top3After,
+            OwnBefore = own, OwnAfter = ownAfter, WeekStart = week, OwnTotal = 6 * version, Deployed = deployed, Note = note, Seconds = 3.4
+        };
+        LearningRun[] runs =
+        [
+            Run(1, 140, 4, 31, 0.512, 0.516, 0.730, 0.734, 0.38, 0.81, 0.38, true),
+            Run(2, 96, 3, 22, 0.516, 0.515, 0.734, 0.731, 0.71, 0.86, 0.36, false, "genel testte araç bulma düştü (%73,4 → %73,1)"),
+            Run(3, 50, 5, 38, 0.516, 0.520, 0.734, 0.740, 0.66, 0.90, 0.41, true),
+            Run(4, 5, 3, 23, 0.520, 0.521, 0.740, 0.742, 0.74, 0.88, 0.47, true)
+        ];
+        foreach (var run in runs)
+        {
+            var phrases = learned.Where(item => item.Version == run.Version)
+                .Select(item => new LearnedPhrase(item.Text, item.Label, Original: true, HeldOut: false, item.Version)).ToList();
+            store.Record(run, [], phrases, run.Deployed ? [0] : null);
+        }
+
+        store.Observe("yarım saat sonra çayı demlemeyi unutmayayım", "zamanlayici", "kaçırdı", now.AddMinutes(-40));
+        store.Observe("şu tablodaki rakamları bir yere not et", "ekran_metni", "kaçırdı", now.AddMinutes(-12));
+        return learner;
     }
 
     /// <summary>Otomasyonlar için örnek kurallar: biri bugün çalışmış, biri döngü korumasınca durdurulmuş.</summary>

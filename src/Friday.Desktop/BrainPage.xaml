@@ -29,6 +29,9 @@
                     </Border>
                 </UniformGrid>
 
+                <!-- Kendi kendine öğrenme: kaçırılan söyleyişler, eğitim turları, devreye alma kararı -->
+                <local:LearningPanel Margin="0,0,0,14"/>
+
                 <!-- Son istek: adım adım -->
                 <Border Style="{StaticResource Card}" Margin="0,0,0,14" Visibility="{Binding HasBrainTurn, Converter={StaticResource Visible}}">
                     <StackPanel DataContext="{Binding BrainLast}">

@@ -13,6 +13,16 @@ if (args is ["--intent-eval", .. var intentFiles])
     return IntentEval.Run(intentFiles);
 }
 
+if (args is ["--learn-eval", var learnFolder])
+{
+    return LearnEval.Run(learnFolder);
+}
+
+if (args is ["--learn-live"])
+{
+    return await LearnEval.RunLiveAsync();
+}
+
 if (args is ["--wer", var werFile])
 {
     return await WerEval.RunAsync(werFile);
@@ -30,6 +40,8 @@ if (options is null)
           --no-history                       Sonucu bench/history.csv'ye ekleme
           --no-intent                        Niyet modelini kapat (yalnızca anahtar sözcükler; geçmişe eklenmez)
           --intent-eval a.jsonl [b.jsonl]    Niyet modeli ölçümü (dil modeli gerekmez)
+          --learn-eval training/intent/data  Kendi kendine öğrenme ölçümü (ince ayar önce/sonra)
+          --learn-live                       Uçtan uca öğrenme turu: Gemma benzer cümle üretir, model ince ayarlanır
           --wer cumleler.jsonl               Konuşma tanıma kelime hata oranı (Piper sesleri + Whisper)
         """);
     return 1;

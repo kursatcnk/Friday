@@ -94,8 +94,14 @@ public sealed class IntentModel
         return new IntentModel(buckets, labels, idf, scale, bias, weights);
     }
 
-    /// <summary>Etiketler, olasılığa göre büyükten küçüğe.</summary>
-    public IReadOnlyList<(string Label, float Probability)> Predict(string text)
+    /// <summary>Kova sayısı (özellik uzayının boyu).</summary>
+    public int Buckets => _buckets;
+
+    /// <summary>
+    /// Cümlenin seyrek TF-IDF vektörü: kova numaraları ve L2 ile normalize edilmiş değerleri. Eğitim ve tahmin aynı
+    /// vektörü kullanır.
+    /// </summary>
+    public (int[] Buckets, double[] Values) Vector(string text)
     {
         var counts = new SortedDictionary<int, int>();
         var ids = Features(text, _buckets);
@@ -112,6 +118,100 @@ public sealed class IntentModel
         var buckets = counts.Keys.ToArray();
         var values = counts.Select(pair => (1 + Math.Log(pair.Value)) * _idf[pair.Key]).ToArray();
         var norm = Math.Sqrt(values.Sum(value => value * value));
+        for (var index = 0; index < values.Length; index++)
+        {
+            values[index] = norm > 0 ? values[index] / norm : 0;
+        }
+
+        return (buckets, values);
+    }
+
+    /// <summary>Ağırlıkların gerçek değerleri (etiket × kova; int8 × ölçek) ve sabit terimler: ince ayarın başlangıcı.</summary>
+    public (float[] Weights, float[] Bias) Dense()
+    {
+        var weights = new float[_weights.Length];
+        for (var label = 0; label < Labels.Count; label++)
+        {
+            var row = label * _buckets;
+            for (var bucket = 0; bucket < _buckets; bucket++)
+            {
+                weights[row + bucket] = _weights[row + bucket] * _scale[label];
+            }
+        }
+
+        return (weights, [.. _bias]);
+    }
+
+    /// <summary>Gerçek değerli ağırlıklardan model kurar; her etiket kendi ölçeğiyle int8'e nicemlenir (train.py gibi).</summary>
+    public IntentModel With(IReadOnlyList<string> labels, float[] weights, float[] bias)
+    {
+        if (weights.Length != labels.Count * _buckets || bias.Length != labels.Count)
+        {
+            throw new ArgumentException("Ağırlıkların boyu etiket ve kova sayısıyla uyuşmuyor.", nameof(weights));
+        }
+
+        var scale = new float[labels.Count];
+        var quantized = new sbyte[weights.Length];
+        for (var label = 0; label < labels.Count; label++)
+        {
+            var row = label * _buckets;
+            var max = 0f;
+            for (var bucket = 0; bucket < _buckets; bucket++)
+            {
+                max = Math.Max(max, Math.Abs(weights[row + bucket]));
+            }
+
+            scale[label] = max > 0 ? max / 127f : 1e-8f;
+            for (var bucket = 0; bucket < _buckets; bucket++)
+            {
+                quantized[row + bucket] = (sbyte)Math.Clamp(Math.Round(weights[row + bucket] / scale[label]), -127, 127);
+            }
+        }
+
+        return new IntentModel(_buckets, [.. labels], _idf, scale, [.. bias], quantized);
+    }
+
+    /// <summary>Modeli "FIL1" dosya biçiminde yazar (Load ile birebir geri okunur).</summary>
+    public byte[] ToBytes()
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(Encoding.ASCII.GetBytes("FIL1"));
+            writer.Write(_buckets);
+            writer.Write(Labels.Count);
+            foreach (var label in Labels)
+            {
+                var bytes = Encoding.UTF8.GetBytes(label);
+                writer.Write(bytes.Length);
+                writer.Write(bytes);
+            }
+
+            foreach (var value in _idf)
+            {
+                writer.Write(value);
+            }
+
+            foreach (var value in _scale)
+            {
+                writer.Write(value);
+            }
+
+            foreach (var value in _bias)
+            {
+                writer.Write(value);
+            }
+
+            writer.Write((byte[])(Array)_weights);
+        }
+
+        return stream.ToArray();
+    }
+
+    /// <summary>Etiketler, olasılığa göre büyükten küçüğe.</summary>
+    public IReadOnlyList<(string Label, float Probability)> Predict(string text)
+    {
+        var (buckets, values) = Vector(text);
         var logits = new double[Labels.Count];
         var max = double.MinValue;
         for (var label = 0; label < logits.Length; label++)
@@ -123,7 +223,7 @@ public sealed class IntentModel
                 sum += _weights[row + buckets[index]] * values[index];
             }
 
-            logits[label] = (sum / norm * _scale[label]) + _bias[label];
+            logits[label] = (sum * _scale[label]) + _bias[label];
             max = Math.Max(max, logits[label]);
         }
 

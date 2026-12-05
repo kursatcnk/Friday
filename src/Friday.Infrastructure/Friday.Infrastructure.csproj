@@ -27,6 +27,9 @@
     <None Include="Voice\xtts_server.py" CopyToOutputDirectory="PreserveNewest" />
     <!-- Friday'in kendi eğitilmiş niyet modeli (training/intent): soruya göre hangi aracın gerektiğini tahmin eder. -->
     <None Include="Models\intent.bin" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Kendi kendine öğrenme: ince ayarda unutmayı önleyen eski eğitim cümleleri ve devreye alma kararının genel testi. -->
+    <None Include="..\..\training\intent\data\egitim-*.jsonl" Link="Models\intent-data\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\training\intent\data\test.jsonl" Link="Models\intent-data\test.jsonl" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

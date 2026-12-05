@@ -119,6 +119,11 @@ public static partial class QuickIntents
             return automation;
         }
 
+        if (LearningCommand(text) is { } learning)
+        {
+            return learning;
+        }
+
         if (WritingRequest(text) is { } writing)
         {
             return writing;

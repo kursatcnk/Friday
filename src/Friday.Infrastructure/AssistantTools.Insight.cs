@@ -79,6 +79,11 @@ public sealed partial class AssistantTools
             parts.Add($"bu hafta hafızama {newFacts} yeni bilgi yazdım");
         }
 
+        if (Learner?.Store.Summary(now, Learner.BaseStamp) is { WeekPhrasings: > 0 } learning)
+        {
+            parts.Add($"bu hafta {learning.WeekPhrasings} yeni söyleyişte doğru aracı bulmayı öğrendim");
+        }
+
         if (Nudges?.Silenced(now) is { Count: > 0 } silenced)
         {
             parts.Add($"{silenced.Count} tür hatırlatmayı istemediğini öğrendim");

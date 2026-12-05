@@ -74,6 +74,9 @@ public sealed class PanelActions
     /// <summary>Kuralın eylemini hemen yapar ("Şimdi dene").</summary>
     public Action<AutomationRule> RunAutomation { get; init; } = _ => { };
 
+    /// <summary>Kendi kendine öğrenme servisi; yoksa Beyin sayfasında öğrenme bölümü görünmez.</summary>
+    public IntentLearner? Learner { get; init; }
+
     public Action ScanDocuments { get; init; } = () => { };
 
     public Action EndQuiet { get; init; } = () => { };

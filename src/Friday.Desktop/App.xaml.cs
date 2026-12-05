@@ -395,11 +395,13 @@ public sealed partial class App : Application, IDisposable
         _http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         var ollama = new OllamaServer(paths, _http);
         var chat = new OllamaChatClient(_http, ollama);
+        var learner = new IntentLearner(new IntentLearning(Path.Combine(paths.Data, "learning")), Path.Combine(AppContext.BaseDirectory, "Models"),
+            (system, user, token) => chat.CompleteAsync(settings.OllamaModel, system, user, null, null, token));
         var rhythm = new RhythmCoach(Path.Combine(paths.Data, "rhythm"), ledger);
         var chronometer = new Chronometer(Path.Combine(paths.Data, "chronometer.json"));
         var tools = new AssistantTools(_http, chat, memory, ledger, chats, reminders, notes) { SaveSettings = store.Save, Todos = todos, Habits = habits, HabitBook = habitBook, Expenses = expenses, Nudges = new NudgePolicy(Path.Combine(paths.Data, "nudges.json")),
             Reading = new ReadingLog(Path.Combine(paths.Data, "reading.json")), WritingStyle = new WritingStyle(Path.Combine(paths.Data, "writing-style.json")),
-            Chronometer = chronometer, Automations = automations };
+            Chronometer = chronometer, Automations = automations, Learner = learner };
         StoreApps.Warm();
         _tools = tools;
         var assistant = _assistant = new FridayAssistant(
@@ -444,6 +446,7 @@ public sealed partial class App : Application, IDisposable
             Send = assistant.SubmitText,
             Automations = automations,
             RunAutomation = assistant.RunAutomationNow,
+            Learner = learner,
             Remember = text => Recorded("hafızaya bilgi ekleme", () =>
             {
                 memory.Remember(text);
@@ -614,6 +617,8 @@ public sealed partial class App : Application, IDisposable
         // Pano geçmişi değişince Pano sayfası (açıksa) yenilenir; "pano geçmişini göster" sayfayı açar.
         tools.Clipboard.Changed += (_, _) => Ui(panel.RefreshClips);
         automations.Changed += (_, _) => Ui(panel.RefreshAutomations);
+        learner.Changed += (_, _) => Ui(panel.RefreshLearning);
+        learner.Store.Changed += (_, _) => Ui(panel.RefreshLearning);
         // Telefona gönder: QR kodu Friday'in kendi küçük penceresinde; telefon indirince kart kapanır.
         tools.ShareReady += (_, offer) => Ui(() => PhoneShareWindow.Open(offer));
         tools.PhoneFileArrived += (_, upload) => Ui(() => PhoneShareWindow.Arrived(upload));
