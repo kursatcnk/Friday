@@ -1,0 +1,46 @@
+{
+ "pozitif": 6981,
+ "tuzak": 5160,
+ "konusma": 2479,
+ "gercek_saat": 3.2,
+ "esik_friday": 0.5,
+ "yakalama": 0.96,
+ "saatte_yanlis": 0.31,
+ "esikler": [
+  {
+   "esik": 0.3,
+   "yakalama": 0.963,
+   "saatte_yanlis": 0.31
+  },
+  {
+   "esik": 0.4,
+   "yakalama": 0.963,
+   "saatte_yanlis": 0.31
+  },
+  {
+   "esik": 0.5,
+   "yakalama": 0.96,
+   "saatte_yanlis": 0.31
+  },
+  {
+   "esik": 0.6,
+   "yakalama": 0.96,
+   "saatte_yanlis": 0.31
+  },
+  {
+   "esik": 0.7,
+   "yakalama": 0.96,
+   "saatte_yanlis": 0.31
+  },
+  {
+   "esik": 0.8,
+   "yakalama": 0.959,
+   "saatte_yanlis": 0.31
+  },
+  {
+   "esik": 0.9,
+   "yakalama": 0.952,
+   "saatte_yanlis": 0.31
+  }
+ ]
+}

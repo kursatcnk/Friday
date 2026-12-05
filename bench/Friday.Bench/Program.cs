@@ -8,6 +8,16 @@ using Friday.Core;
 // Friday'in uçtan uca ölçümü: FridayAssistant gerçek cevap hattıyla (hızlı komutlar, hafıza, bağlam, araç seçimi, dil
 // modeli) yazıyla çalıştırılır; ses, mikrofon, ekran ve pano kullanılmaz. Kullanım için bench/README.md.
 Console.OutputEncoding = Encoding.UTF8;
+if (args is ["--intent-eval", .. var intentFiles])
+{
+    return IntentEval.Run(intentFiles);
+}
+
+if (args is ["--wer", var werFile])
+{
+    return await WerEval.RunAsync(werFile);
+}
+
 var options = Options.Parse(args);
 if (options is null)
 {
@@ -18,6 +28,9 @@ if (options is null)
           --ask "soru"                       Tek soru: araçlar, düşünme, gecikme adım adım yazılır
           --ask-file yol.txt                 Dosyadaki her soru ("---" satırıyla ayrılır) yeni sohbette, --ask gibi
           --no-history                       Sonucu bench/history.csv'ye ekleme
+          --no-intent                        Niyet modelini kapat (yalnızca anahtar sözcükler; geçmişe eklenmez)
+          --intent-eval a.jsonl [b.jsonl]    Niyet modeli ölçümü (dil modeli gerekmez)
+          --wer cumleler.jsonl               Konuşma tanıma kelime hata oranı (Piper sesleri + Whisper)
         """);
     return 1;
 }
@@ -253,6 +266,11 @@ internal sealed record Options(string Model, IReadOnlySet<string> Groups, string
                     askFile = true;
                     break;
                 case "--no-history":
+                    history = false;
+                    break;
+                case "--no-intent":
+                    // Karşılaştırma: Friday'in niyet modeli olmadan, yalnızca anahtar sözcüklerle araç seçimi.
+                    Friday.Infrastructure.ToolRouter.Learned = null;
                     history = false;
                     break;
                 default:

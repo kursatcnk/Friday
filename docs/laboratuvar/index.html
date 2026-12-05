@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friday · Yapay Zeka Laboratuvarı</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #e4e4e0;
+  --text-primary: #191919; --text-secondary: #666666; --grid: #ececec; --axis: #bdbdbd;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --accent: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #2c2c2c;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #262626; --axis: #4a4a4a;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --accent: #338ced;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-0: #111111; --surface-1: #191919; --border: #2c2c2c;
+  --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #262626; --axis: #4a4a4a;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --accent: #338ced;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; }
+main { max-width: 1080px; margin: 0 auto; padding: 40px 24px 80px; }
+header h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.01em; }
+header p { color: var(--text-secondary); margin: 0; max-width: 760px; }
+h2 { font-size: 20px; margin: 48px 0 6px; }
+h2 + p, .lede { color: var(--text-secondary); margin: 0 0 16px; max-width: 800px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 28px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+.tile .value { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.tile .label { color: var(--text-secondary); font-size: 13px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-top: 12px; }
+.card h3 { font-size: 15px; margin: 0 0 2px; }
+.card .sub { color: var(--text-secondary); font-size: 13px; margin: 0 0 10px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; }
+svg text { fill: var(--text-secondary); font-size: 12px; font-family: inherit; }
+svg .value-label { fill: var(--text-primary); font-weight: 600; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); margin: 4px 0 6px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; background: var(--c); vertical-align: -1px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+th { color: var(--text-secondary); font-weight: 600; }
+td.num, th.num { text-align: right; }
+details { margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.12); display: none; z-index: 10; }
+.pipe { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-top: 12px; }
+.stage { flex: 1 1 140px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; position: relative; }
+.stage b { display: block; font-size: 14px; }
+.stage small { color: var(--text-secondary); }
+.stage.own { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.stage .tag { position: absolute; top: -9px; right: 10px; background: var(--accent); color: #fff; font-size: 11px; padding: 0 6px; border-radius: 6px; }
+.note { font-size: 13px; color: var(--text-secondary); margin-top: 8px; }
+footer { margin-top: 56px; color: var(--text-secondary); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<main>
+<header>
+  <h1>Friday · Yapay Zeka Laboratuvarı</h1>
+  <p>Friday tamamen bu bilgisayarda çalışan Türkçe bir sesli asistan. Bu sayfa hangi modellerin kullanıldığını, ikisinin
+  burada nasıl eğitildiğini ve her parçanın nasıl ölçüldüğünü gösterir. Bütün sayılar yerel ölçümlerden üretildi.</p>
+  <div class="tiles" id="tiles"></div>
+</header>
+
+<h2>Sistem: dinlemeden konuşmaya</h2>
+<p>Mavi çerçeveli iki model bu projede sıfırdan eğitildi; diğerleri hazır açık modeller. Hiçbir adım internete gitmez.</p>
+<div class="pipe">
+  <div class="stage own"><span class="tag">kendi modelim</span><b>Uyandırma kelimesi</b><small>"Hey Friday" · openWakeWord mimarisi · 839 KB · CPU</small></div>
+  <div class="stage"><b>Konuşma tanıma</b><small>Whisper Large v3 Turbo (q5) · whisper.cpp · GPU (Vulkan)</small></div>
+  <div class="stage own"><span class="tag">kendi modelim</span><b>Niyet modeli</b><small>Gereken aracı tahmin eder · TF-IDF + lojistik regresyon · int8 · 3,2 MB · CPU</small></div>
+  <div class="stage"><b>Dil modeli</b><small>Google Gemma 4 12B (Q4) · Ollama · araç çağırma</small></div>
+  <div class="stage"><b>93 araç</b><small>hatırlatıcı, dosyalar, takvim, ekran, görme (Gemma 4 e4b)…</small></div>
+  <div class="stage"><b>Ses</b><small>Coqui XTTS v2 sinir ağı sesi · yedeği Piper</small></div>
+</div>
+
+<h2>1 · Kendi eğittiğim niyet modeli</h2>
+<p id="intent-lede"></p>
+<div class="grid2">
+  <div class="card"><h3>Model seçimi: iki model, aynı test</h3><p class="sub">Eğitimde hiç görülmemiş dolaylı cümlelerde doğru araç, modelin ilk 3 tahmininde mi</p><div id="selection"></div></div>
+  <div class="card"><h3>Gereken araç dil modeline gidiyor mu?</h3><p class="sub">Cümlede gereken araç, Gemma'ya gönderilen araçların içinde mi (kapsama)</p><div id="coverage"></div></div>
+</div>
+<div class="grid2">
+  <div class="card"><h3>Sinir ağının eğitim eğrisi</h3><p class="sub">Doğrulama setinde doğru tahmin oranı, tur tur (erken durdurma)</p><div id="curve"></div></div>
+  <div class="card"><h3>Nicemleme (quantization)</h3><p class="sub">Lojistik regresyon ağırlıkları 32 bit ondalıktan 8 bit tamsayıya</p><div id="quant"></div></div>
+</div>
+<div class="grid2">
+  <div class="card"><h3>En sık karışan araçlar</h3><p class="sub">Test setinde modelin ilk tahmini yanlışken</p><div id="confusions"></div></div>
+  <div class="card" id="endtoend-card"><h3>Friday'in tamamında etkisi</h3><p class="sub">205 soruluk uçtan uca test, Gemma 4 12B ile</p><div id="endtoend"></div></div>
+</div>
+
+<h2>2 · Uçtan uca ölçüm düzeneği</h2>
+<p>Her değişiklikten sonra Friday gerçek cevap hattıyla (hafıza, araçlar, dil modeli) yüzlerce soruda sınanır. Test seti
+büyüdükçe doğruluk korunmalı.</p>
+<div class="grid2">
+  <div class="card"><h3>Doğruluk</h3><p class="sub">Geçen soruların oranı, ölçüm turu başına</p><div id="accuracy"></div></div>
+  <div class="card"><h3>Test setinin büyüklüğü</h3><p class="sub">Soru sayısı, ölçüm turu başına</p><div id="size"></div></div>
+</div>
+<div class="card" id="models-card"><h3>Neden 12B? Aynı testte iki Gemma 4 modeli</h3><p class="sub">Doğruluk ve ilk sözün gecikmesi (p90, saniye)</p><div class="grid2" id="models"></div></div>
+
+<h2>3 · Konuşma tanıma doğruluğu</h2>
+<p id="wer-lede"></p>
+<div class="card"><h3>Kelime hata oranı (WER, düşük daha iyi)</h3><p class="sub">Friday'in ipucu sözlüğüyle ve ipucusuz</p><div id="wer"></div></div>
+
+<h2>4 · Kendi eğittiğim uyandırma kelimesi</h2>
+<p id="wake-lede"></p>
+<div class="card"><h3>Eşik değerine göre yakalama oranı</h3><p class="sub">Sentetik "Hey Friday" kayıtlarında</p><div id="wake"></div></div>
+
+<footer>Friday · E:\Github\Friday · Sayfa training/lab/build_report.py ile ölçüm dosyalarından üretildi.</footer>
+</main>
+<div class="tip" id="tip"></div>
+</div>
+<script>
+const DATA = {"history": [{"tarih": "2026-11-25 09:16", "dogru": 61, "toplam": 62, "p90": 1.1, "medyan": 0.21}, {"tarih": "2026-11-25 09:52", "dogru": 64, "toplam": 64, "p90": 1.19, "medyan": 0.2}, {"tarih": "2026-11-26 08:28", "dogru": 64, "toplam": 64, "p90": 1.2, "medyan": 0.21}, {"tarih": "2026-11-26 10:14", "dogru": 64, "toplam": 65, "p90": 1.14, "medyan": 0.17}, {"tarih": "2026-11-26 21:41", "dogru": 72, "toplam": 73, "p90": 1.14, "medyan": 0.18}, {"tarih": "2026-11-26 21:59", "dogru": 88, "toplam": 90, "p90": 1.36, "medyan": 0.19}, {"tarih": "2026-11-26 22:10", "dogru": 89, "toplam": 90, "p90": 1.6, "medyan": 0.2}, {"tarih": "2026-11-27 21:51", "dogru": 93, "toplam": 94, "p90": 1.8, "medyan": 0.22}, {"tarih": "2026-11-27 22:18", "dogru": 97, "toplam": 97, "p90": 1.58, "medyan": 0.21}, {"tarih": "2026-11-28 11:47", "dogru": 99, "toplam": 99, "p90": 1.63, "medyan": 0.19}, {"tarih": "2026-11-28 14:42", "dogru": 105, "toplam": 107, "p90": 1.47, "medyan": 0.18}, {"tarih": "2026-11-28 20:34", "dogru": 106, "toplam": 107, "p90": 1.45, "medyan": 0.18}, {"tarih": "2026-11-28 20:50", "dogru": 107, "toplam": 110, "p90": 1.45, "medyan": 0.18}, {"tarih": "2026-11-28 21:11", "dogru": 108, "toplam": 112, "p90": 1.37, "medyan": 0.17}, {"tarih": "2026-11-28 21:15", "dogru": 108, "toplam": 112, "p90": 1.38, "medyan": 0.17}, {"tarih": "2026-11-28 21:41", "dogru": 113, "toplam": 116, "p90": 1.65, "medyan": 0.2}, {"tarih": "2026-11-28 22:06", "dogru": 114, "toplam": 116, "p90": 1.57, "medyan": 0.18}, {"tarih": "2026-11-29 18:12", "dogru": 119, "toplam": 121, "p90": 1.39, "medyan": 0.17}, {"tarih": "2026-11-29 20:28", "dogru": 123, "toplam": 124, "p90": 1.47, "medyan": 0.18}, {"tarih": "2026-11-30 08:45", "dogru": 156, "toplam": 159, "p90": 1.7, "medyan": 0.16}, {"tarih": "2026-11-30 09:02", "dogru": 176, "toplam": 178, "p90": 1.77, "medyan": 0.17}, {"tarih": "2026-11-30 09:15", "dogru": 175, "toplam": 178, "p90": 1.73, "medyan": 0.18}, {"tarih": "2026-11-30 09:21", "dogru": 175, "toplam": 178, "p90": 1.49, "medyan": 0.17}, {"tarih": "2026-11-30 09:28", "dogru": 174, "toplam": 178, "p90": 1.67, "medyan": 0.17}, {"tarih": "2026-11-30 09:41", "dogru": 187, "toplam": 189, "p90": 1.84, "medyan": 0.18}, {"tarih": "2026-11-30 09:53", "dogru": 193, "toplam": 195, "p90": 1.67, "medyan": 0.16}, {"tarih": "2026-11-30 10:00", "dogru": 193, "toplam": 195, "p90": 1.63, "medyan": 0.16}, {"tarih": "2026-11-30 10:08", "dogru": 193, "toplam": 195, "p90": 1.56, "medyan": 0.17}, {"tarih": "2026-11-30 10:14", "dogru": 193, "toplam": 195, "p90": 1.61, "medyan": 0.17}, {"tarih": "2026-11-30 10:22", "dogru": 193, "toplam": 195, "p90": 1.74, "medyan": 0.17}, {"tarih": "2026-11-30 10:34", "dogru": 191, "toplam": 195, "p90": 1.6, "medyan": 0.16}, {"tarih": "2026-11-30 10:49", "dogru": 200, "toplam": 201, "p90": 1.65, "medyan": 0.16}, {"tarih": "2026-11-30 10:56", "dogru": 200, "toplam": 201, "p90": 1.7, "medyan": 0.17}, {"tarih": "2026-11-30 11:02", "dogru": 198, "toplam": 201, "p90": 1.75, "medyan": 0.17}, {"tarih": "2026-11-30 11:08", "dogru": 200, "toplam": 201, "p90": 1.66, "medyan": 0.17}, {"tarih": "2026-11-30 11:20", "dogru": 202, "toplam": 202, "p90": 1.73, "medyan": 0.17}, {"tarih": "2026-12-02 13:24", "dogru": 200, "toplam": 202, "p90": 1.66, "medyan": 0.16}, {"tarih": "2026-12-02 14:50", "dogru": 202, "toplam": 202, "p90": 1.86, "medyan": 0.16}, {"tarih": "2026-12-05 15:37", "dogru": 205, "toplam": 205, "p90": 1.73, "medyan": 0.17}, {"tarih": "2026-12-05 16:10", "dogru": 205, "toplam": 205, "p90": 1.74, "medyan": 0.17}, {"tarih": "2026-12-05 17:31", "dogru": 204, "toplam": 205, "p90": 1.76, "medyan": 0.16}], "intent": {"examples": {"train": 11588, "train_without_augmentation": 8926, "valid": 991, "test": 2506}, "classes": 94, "neural": {"parameters": 4308574, "device": "NVIDIA GeForce RTX 5070 Ti", "seconds": 9.3, "curve": [{"epoch": 1, "loss": 3.5735, "valid_top1": 0.556}, {"epoch": 2, "loss": 1.8626, "valid_top1": 0.6983}, {"epoch": 3, "loss": 1.4304, "valid_top1": 0.7306}, {"epoch": 4, "loss": 1.2357, "valid_top1": 0.7407}, {"epoch": 5, "loss": 1.1301, "valid_top1": 0.7467}, {"epoch": 6, "loss": 1.065, "valid_top1": 0.7538}, {"epoch": 7, "loss": 1.021, "valid_top1": 0.7477}, {"epoch": 8, "loss": 0.9873, "valid_top1": 0.7568}, {"epoch": 9, "loss": 0.9647, "valid_top1": 0.7578}, {"epoch": 10, "loss": 0.9453, "valid_top1": 0.7699}, {"epoch": 11, "loss": 0.933, "valid_top1": 0.7659}, {"epoch": 12, "loss": 0.9219, "valid_top1": 0.7639}, {"epoch": 13, "loss": 0.912, "valid_top1": 0.7619}, {"epoch": 14, "loss": 0.9024, "valid_top1": 0.7578}, {"epoch": 15, "loss": 0.8957, "valid_top1": 0.7649}, {"epoch": 16, "loss": 0.8911, "valid_top1": 0.7709}, {"epoch": 17, "loss": 0.8862, "valid_top1": 0.7649}, {"epoch": 18, "loss": 0.8833, "valid_top1": 0.7659}, {"epoch": 19, "loss": 0.878, "valid_top1": 0.7578}, {"epoch": 20, "loss": 0.8746, "valid_top1": 0.7639}, {"epoch": 21, "loss": 0.8724, "valid_top1": 0.7558}, {"epoch": 22, "loss": 0.8686, "valid_top1": 0.777}, {"epoch": 23, "loss": 0.8694, "valid_top1": 0.7709}, {"epoch": 24, "loss": 0.8673, "valid_top1": 0.7709}, {"epoch": 25, "loss": 0.8632, "valid_top1": 0.7689}, {"epoch": 26, "loss": 0.8645, "valid_top1": 0.7679}, {"epoch": 27, "loss": 0.8605, "valid_top1": 0.7669}, {"epoch": 28, "loss": 0.859, "valid_top1": 0.7689}, {"epoch": 29, "loss": 0.8576, "valid_top1": 0.775}, {"epoch": 30, "loss": 0.8575, "valid_top1": 0.7709}], "valid_top1": 0.777, "test": {"top1": 0.47805267358339987, "top3": 0.6787709497206704}}, "linear": {"parameters": 3080286, "seconds": 51.7, "selection": [{"C": 1.0, "valid_top1": 0.7225}, {"C": 3.0, "valid_top1": 0.7881}, {"C": 10.0, "valid_top1": 0.8022}, {"C": 30.0, "valid_top1": 0.8012}], "C": 10.0, "test_float": {"top1": 0.5127693535514765, "top3": 0.7306464485235435}, "test_int8": {"top1": 0.5115722266560255, "top3": 0.7302474062250599}, "size_float_mb": 12.45, "size_int8_mb": 3.21}, "confusions": [{"gold": "kelime_cevir", "guess": "yok", "count": 15}, {"gold": "sarki_kaydet", "guess": "yok", "count": 13}, {"gold": "arastirma_raporu", "guess": "yok", "count": 13}, {"gold": "yazi", "guess": "eposta_taslagi", "count": 11}, {"gold": "internette_ara", "guess": "yok", "count": 11}, {"gold": "ne_yapayim", "guess": "yok", "count": 11}, {"gold": "haftalik_ozet", "guess": "yok", "count": 10}, {"gold": "temizlik", "guess": "disk_analizi", "count": 10}, {"gold": "haberler", "guess": "yok", "count": 9}, {"gold": "zamanlayici", "guess": "nobet", "count": 9}, {"gold": "sayfayi_oku", "guess": "onumdeki", "count": 9}, {"gold": "unut", "guess": "yok", "count": 9}, {"gold": "pomodoro", "guess": "yok", "count": 9}, {"gold": "web_sitesi_ac", "guess": "dosya_ac", "count": 9}, {"gold": "ruh_hali", "guess": "yok", "count": 9}], "per_class_examples": {"aliskanlik": 98, "arastirma_raporu": 95, "baglanti": 99, "belge_oku": 99, "belgelerde_ara": 99, "bilgi": 99, "bilgisayar": 100, "canli_altyazi": 99, "disk_analizi": 99, "dosya_ac": 96, "dosya_bul": 99, "dosya_kaydet": 100, "doviz": 98, "doviz_alarmi": 101, "durum_raporu": 99, "ekran_metni": 85, "ekran_suresi": 100, "ekrana_bak": 99, "eposta_taslagi": 100, "fis": 99, "gecmis": 95, "geri_al": 93, "geri_sar": 98, "goster": 99, "gun_plani": 100, "gun_sayaci": 93, "gunluk": 100, "gunluk_ozet": 91, "haberler": 100, "haftalik_ozet": 97, "haftalik_rapor": 89, "harcama": 100, "hatirla": 101, "hatirlatici": 96, "hava_durumu": 100, "her_yerde_ara": 99, "hesap": 99, "internette_ara": 101, "isle_odak": 95, "kacirdiklarim": 100, "kamera": 96, "kelime_cevir": 98, "kisaltma": 96, "kontrol_listesi": 96, "kosullu_hatirlatici": 99, "kronometre": 87, "linguaflow": 92, "liste": 100, "masa_duzeni": 91, "masaustu": 98, "masaustu_kontrol": 99, "medya": 88, "ne_yapayim": 98, "nobet": 98, "not": 96, "o_gun": 100, "odak_hedefi": 100, "okuduklarim": 99, "onumdeki": 99, "ozel_gunler": 99, "pano": 104, "pano_gorseli": 99, "pano_kaydet": 89, "pencere": 93, "pomodoro": 99, "rahatsiz_etme": 100, "ritim": 98, "ruh_hali": 98, "rutin": 90, "rutin_zamanla": 102, "saat_ve_tarih": 108, "sabit_gider": 102, "sarki_kaydet": 94, "sayfayi_oku": 96, "ses_testi": 98, "sistem_durumu": 100, "sonra_oku": 98, "steam": 99, "sure_siniri": 99, "takvim": 99, "temizlik": 97, "unut": 97, "uygulama_ac": 94, "uygulama_sesi": 96, "uyku_saati": 101, "video_ac": 98, "web_ara": 90, "web_sitesi_ac": 95, "windows_ayar": 99, "yapilacaklar": 100, "yazi": 92, "yok": 856, "zaman_tuneli": 99, "zamanlayici": 100}}, "intentEval": {"test": {"cumle": 2308, "anahtar_sozcuk_kapsama": 0.4562, "model_top1": 0.4727, "model_top3": 0.7071, "birlesik_kapsama": 0.7426, "anahtar_sozcuk_ort_arac": 18.61, "birlesik_ort_arac": 19.38, "sohbet_cumle": 198, "sohbette_eklenen_ort_arac": 0.111, "tahmin_mikrosaniye": 54}, "insan": {"cumle": 58, "anahtar_sozcuk_kapsama": 1, "model_top1": 0.8103, "model_top3": 0.9655, "birlesik_kapsama": 1, "anahtar_sozcuk_ort_arac": 18.74, "birlesik_ort_arac": 19.05, "sohbet_cumle": 0, "sohbette_eklenen_ort_arac": 0, "tahmin_mikrosaniye": 21.7}}, "wer": {"calisma": "GPU (Vulkan)", "gercek_zaman_carpani": 0.067, "cumle": 58, "sonuclar": [{"ses": "99eren99", "gurultu": "temiz", "kelime": 289, "wer_ipuculu": 0.083, "wer_ipucusuz": 0.0934}, {"ses": "99eren99", "gurultu": "10 dB", "kelime": 289, "wer_ipuculu": 0.1488, "wer_ipucusuz": 0.1384}, {"ses": "dfki-medium", "gurultu": "temiz", "kelime": 289, "wer_ipuculu": 0.1038, "wer_ipucusuz": 0.1211}, {"ses": "dfki-medium", "gurultu": "10 dB", "kelime": 289, "wer_ipuculu": 0.1661, "wer_ipucusuz": 0.1972}]}, "wake": {"pozitif": 6981, "tuzak": 5160, "konusma": 2479, "gercek_saat": 3.2, "esik_friday": 0.5, "yakalama": 0.96, "saatte_yanlis": 0.31, "esikler": [{"esik": 0.3, "yakalama": 0.963, "saatte_yanlis": 0.31}, {"esik": 0.4, "yakalama": 0.963, "saatte_yanlis": 0.31}, {"esik": 0.5, "yakalama": 0.96, "saatte_yanlis": 0.31}, {"esik": 0.6, "yakalama": 0.96, "saatte_yanlis": 0.31}, {"esik": 0.7, "yakalama": 0.96, "saatte_yanlis": 0.31}, {"esik": 0.8, "yakalama": 0.959, "saatte_yanlis": 0.31}, {"esik": 0.9, "yakalama": 0.952, "saatte_yanlis": 0.31}]}, "models": [{"ad": "Gemma 4 12B", "model": "friday-smart", "dogru": 204, "toplam": 205, "p90": 1.76, "medyan": 0.16}, {"ad": "Gemma 4 e4b", "model": "friday-text", "dogru": 197, "toplam": 205, "p90": 4.09, "medyan": 0.05}], "benchIntent": [{"ad": "Niyet modeli + anahtar sözcükler", "dogru": 204, "toplam": 205, "p90": 1.76, "yinelenen": 3}, {"ad": "Yalnızca anahtar sözcükler", "dogru": 205, "toplam": 205, "p90": 1.57, "yinelenen": 5}], "benchIntent_note": "Bu 205 soru anahtar sözcüklerin zaten ayarlandığı sorular; modelin asıl kazancı yukarıdaki dolaylı isteklerde. Tek hata (\"geçenlerde not aldığım kitap neydi\") modelden bağımsız: model bu soruya araç eklemiyor ve aynı soru önceki modelsiz ölçümlerde de ara sıra kaçtı. Gecikmedeki fark ölçümler arası olağan oynama içinde (geçmişte p90 1,56–1,86 sn)."};
+const NS = "http://www.w3.org/2000/svg";
+const pct = v => (v * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + "%";
+const num = (v, d = 2) => v.toLocaleString("tr-TR", { maximumFractionDigits: d });
+const tip = document.getElementById("tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = "block"; tip.style.left = (e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px"; }
+function hideTip() { tip.style.display = "none"; }
+function el(name, attrs, parent) { const n = document.createElementNS(NS, name); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+function legend(host, items) { const d = document.createElement("div"); d.className = "legend"; items.forEach(([label, color]) => { const s = document.createElement("span"); s.style.setProperty("--c", color); s.textContent = label; d.appendChild(s); }); host.appendChild(d); }
+function tile(value, label) { const t = document.createElement("div"); t.className = "tile"; t.innerHTML = `<div class="value">${value}</div><div class="label">${label}</div>`; document.getElementById("tiles").appendChild(t); }
+
+// Gruplanmış çubuk grafik: groups = [{label, values:[...]}], series = [[ad, renk], ...]
+function bars(host, groups, series, opts = {}) {
+  const W = 480, H = opts.height || 240, L = 62, B = 46, T = 14, R = 8;
+  const max = opts.max || Math.max(...groups.flatMap(g => g.values)) * 1.12;
+  if (series.length > 1) legend(host, series);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img" }, host);
+  const y = v => T + (H - T - B) * (1 - v / max);
+  for (let i = 0; i <= 4; i++) { const v = max * i / 4; el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg); el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = opts.format ? opts.format(v) : num(v, 1); }
+  const gw = (W - L - R) / groups.length, bw = Math.min(34, (gw - 16) / series.length - 2);
+  groups.forEach((g, gi) => {
+    const x0 = L + gi * gw + (gw - (bw + 2) * series.length) / 2;
+    g.values.forEach((v, si) => {
+      const x = x0 + si * (bw + 2), top = y(v), h = Math.max(1, y(0) - top);
+      const path = `M${x},${y(0)} V${top + 4} Q${x},${top} ${x + 4},${top} H${x + bw - 4} Q${x + bw},${top} ${x + bw},${top + 4} V${y(0)} Z`;
+      el("path", { d: path, fill: series[si][1] }, svg);
+      const hit = el("rect", { x: x - 1, y: T, width: bw + 2, height: H - T - B, fill: "transparent" }, svg);
+      hit.addEventListener("mousemove", e => showTip(e, `<b>${g.label}</b><br>${series[si][0]}: ${opts.format ? opts.format(v) : num(v)}`));
+      hit.addEventListener("mouseleave", hideTip);
+      if (opts.labels !== false) el("text", { x: x + bw / 2, y: top - 4, "text-anchor": "middle", class: "value-label" }, svg).textContent = opts.format ? opts.format(v) : num(v);
+    });
+    const label = el("text", { x: L + gi * gw + gw / 2, y: H - B + 18, "text-anchor": "middle" }, svg); label.textContent = g.label;
+    if (g.sub) el("text", { x: L + gi * gw + gw / 2, y: H - B + 33, "text-anchor": "middle" }, svg).textContent = g.sub;
+  });
+  el("line", { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: "var(--axis)" }, svg);
+}
+
+// Tek seri çizgi grafik: points = [{x: etiket, y: değer}]
+function line(host, points, opts = {}) {
+  const W = 480, H = 220, L = 52, B = 30, T = 14, R = 12;
+  const lo = opts.min ?? Math.min(...points.map(p => p.y)), hi = opts.max ?? Math.max(...points.map(p => p.y));
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img" }, host);
+  const x = i => L + (W - L - R) * (points.length === 1 ? 0.5 : i / (points.length - 1));
+  const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1));
+  for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4; el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg); el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = opts.format ? opts.format(v) : num(v, 1); }
+  const ticks = opts.ticks || [0, points.length - 1];
+  ticks.forEach(i => { el("text", { x: x(i), y: H - 10, "text-anchor": i === 0 ? "start" : i === points.length - 1 ? "end" : "middle" }, svg).textContent = points[i].x; });
+  el("path", { d: points.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.y)}`).join(" "), fill: "none", stroke: opts.color || "var(--series-1)", "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+  const cross = el("line", { y1: T, y2: H - B, stroke: "var(--axis)", "stroke-dasharray": "3 3", opacity: 0 }, svg);
+  const dot = el("circle", { r: 4.5, fill: opts.color || "var(--series-1)", stroke: "var(--surface-1)", "stroke-width": 2, opacity: 0 }, svg);
+  const last = points[points.length - 1];
+  el("circle", { cx: x(points.length - 1), cy: y(last.y), r: 4, fill: opts.color || "var(--series-1)", stroke: "var(--surface-1)", "stroke-width": 2 }, svg);
+  el("text", { x: x(points.length - 1) - 6, y: y(last.y) - 10, "text-anchor": "end", class: "value-label" }, svg).textContent = opts.format ? opts.format(last.y) : num(last.y);
+  const hit = el("rect", { x: L, y: T, width: W - L - R, height: H - T - B, fill: "transparent" }, svg);
+  hit.addEventListener("mousemove", e => {
+    const box = svg.getBoundingClientRect(); const px = (e.clientX - box.left) * W / box.width;
+    const i = Math.max(0, Math.min(points.length - 1, Math.round((px - L) / (W - L - R) * (points.length - 1))));
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", 1);
+    dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(points[i].y)); dot.setAttribute("opacity", 1);
+    showTip(e, `<b>${points[i].x}</b><br>${opts.name || ""} ${opts.format ? opts.format(points[i].y) : num(points[i].y)}${points[i].extra ? "<br>" + points[i].extra : ""}`);
+  });
+  hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); });
+}
+
+function table(host, head, rows) {
+  const t = document.createElement("table");
+  t.innerHTML = "<thead><tr>" + head.map(h => `<th class="${h.num ? "num" : ""}">${h.label}</th>`).join("") + "</tr></thead><tbody>" +
+    rows.map(r => "<tr>" + r.map((c, i) => `<td class="${head[i].num ? "num" : ""}">${c}</td>`).join("") + "</tr>").join("") + "</tbody>";
+  host.appendChild(t);
+}
+
+const S1 = "var(--series-1)", S2 = "var(--series-2)", S3 = "var(--series-3)";
+const H = DATA.history, last = H[H.length - 1];
+const I = DATA.intent, E = DATA.intentEval;
+tile(`${last.dogru}/${last.toplam}`, "uçtan uca testte geçen soru");
+if (E) tile(`${pct(E.test.anahtar_sozcuk_kapsama)} → ${pct(E.test.birlesik_kapsama)}`, "dolaylı isteklerde doğru aracın modele gitmesi");
+if (I) tile(`${num(I.examples.train_without_augmentation + I.examples.valid + I.examples.test, 0)}`, `Gemma'nın ürettiği etiketli cümle · ${I.classes} sınıf`);
+if (DATA.wer) tile(pct(Math.min(...DATA.wer.sonuclar.filter(r => r.gurultu === "temiz").map(r => r.wer_ipuculu))), "temiz seste kelime hata oranı");
+if (DATA.wake) tile(pct(DATA.wake.yakalama), `"Hey Friday" yakalama · saatte ${num(DATA.wake.saatte_yanlis)} yanlış uyanma`);
+
+if (I) {
+  document.getElementById("intent-lede").textContent =
+    `Friday her soruda 93 aracın hepsini dil modeline gönderemez (bağlamın yarısı dolar, cevap 1 sn gecikir); yalnızca gerekenleri seçer. ` +
+    `Eskiden bu seçim elle yazılmış anahtar sözcüklerle yapılıyordu ve "makarnayı ocağa koydum, on dakika sonra haber ver" gibi dolaylı istekleri kaçırıyordu. ` +
+    `Gemma 4 12B öğretmen olarak ${num(I.examples.train_without_augmentation + I.examples.valid + I.examples.test, 0)} etiketli Türkçe cümle üretti (bilgi damıtma). ` +
+    `Aynı özelliklerle (karakter n-gramları, sözcükler, sözcük ikilileri) iki model eğitildi: ${num(I.neural.parameters / 1e6, 1)} milyon parametreli fastText tarzı bir sinir ağı (${I.neural.device}, ${num(I.neural.seconds, 0)} sn) ` +
+    `ve TF-IDF + lojistik regresyon (düzenlileştirme gücü C doğrulama setinde seçildi). Test cümleleri ayrı üretildi ve hiçbir modelin eğitiminde görülmedi. ` +
+    `Testte daha iyi çıkan lojistik regresyon int8'e nicemlenip Friday'e yerleştirildi; anahtar sözcüklerle birlikte çalışıyor.`;
+  const N = I.neural, Lr = I.linear;
+  bars(document.getElementById("selection"), [
+    { label: "Sinir ağı", sub: `${num(N.parameters / 1e6, 1)} M parametre`, values: [N.test.top1, N.test.top3] },
+    { label: "Lojistik regresyon", sub: `C = ${num(Lr.C, 0)} · Friday'de`, values: [Lr.test_int8.top1, Lr.test_int8.top3] }],
+    [["İlk tahmin doğru", S1], ["İlk 3 tahminde", S2]], { max: 1, format: pct });
+  table(document.getElementById("selection"), [{ label: "C (lojistik regresyon)", num: 1 }, { label: "Doğrulama, ilk tahmin", num: 1 }],
+    Lr.selection.map(s => [num(s.C, 0), pct(s.valid_top1)]));
+  line(document.getElementById("curve"), N.curve.map(c => ({ x: `${c.epoch}. tur`, y: c.valid_top1, extra: `kayıp ${num(c.loss, 3)}` })),
+    { min: 0, max: 1, format: pct, name: "doğrulama:", ticks: [0, Math.floor(N.curve.length / 2), N.curve.length - 1] });
+}
+if (E) {
+  const sets = [["test", "Dolaylı istekler", "yeni üretim, eğitimde yok"], ["insan", "İnsan yazımı", "anahtar sözcükler bunlara göre yazıldı"]].filter(s => E[s[0]]);
+  bars(document.getElementById("coverage"), sets.map(([k, label, sub]) => ({ label, sub, values: [E[k].anahtar_sozcuk_kapsama, E[k].model_top3, E[k].birlesik_kapsama] })),
+    [["Anahtar sözcükler", S1], ["Niyet modeli (ilk 3)", S2], ["Birlikte (Friday'de)", S3]], { max: 1, format: pct });
+  const t = E.test;
+  document.getElementById("coverage").insertAdjacentHTML("beforeend", `<p class="note">Birlikte kullanınca modele giden araç sayısı ortalama ${num(t.anahtar_sozcuk_ort_arac, 1)} → ${num(t.birlesik_ort_arac, 1)}; araç gerektirmeyen sohbette ortalama ${num(t.sohbette_eklenen_ort_arac, 2)} gereksiz araç ekleniyor. Bir tahmin ${num(t.tahmin_mikrosaniye, 0)} mikrosaniye sürüyor.</p>`);
+}
+if (I) {
+  const Q = I.linear;
+  bars(document.getElementById("quant"), [
+    { label: "Model dosyası", values: [Q.size_float_mb, Q.size_int8_mb] }], [["32 bit", S1], ["8 bit (Friday'deki)", S2]], { format: v => num(v, 1) + " MB", height: 200 });
+  table(document.getElementById("quant"), [{ label: "Test" }, { label: "32 bit", num: 1 }, { label: "8 bit", num: 1 }],
+    [["İlk tahmin doğru", pct(Q.test_float.top1), pct(Q.test_int8.top1)], ["İlk 3 tahminde", pct(Q.test_float.top3), pct(Q.test_int8.top3)]]);
+  document.getElementById("quant").insertAdjacentHTML("beforeend", `<p class="note">Dosya ${num(Q.size_float_mb / Q.size_int8_mb, 1)} kat küçüldü, doğruluk neredeyse hiç değişmedi.</p>`);
+  table(document.getElementById("confusions"), [{ label: "Gereken" }, { label: "Modelin tahmini" }, { label: "Kez", num: 1 }],
+    I.confusions.slice(0, 8).map(c => [c.gold, c.guess, c.count]));
+  document.getElementById("confusions").insertAdjacentHTML("beforeend", `<p class="note">Hataların çoğunda model "araç gerekmez" (yok) diyor. O zaman Friday hiçbir şey eklemez; anahtar sözcükler ve her soruda giden çekirdek araçlar devrede kalır. Yani bu hatalar zarar vermez, yalnızca kazanç getirmez.</p>`);
+}
+
+const ticks = [0, Math.floor(H.length / 2), H.length - 1];
+line(document.getElementById("accuracy"), H.map(h => ({ x: h.tarih.slice(5, 10).split("-").reverse().join("."), y: h.dogru / h.toplam, extra: `${h.dogru}/${h.toplam} soru` })),
+  { min: 0.9, max: 1, format: pct, name: "doğruluk:", ticks });
+line(document.getElementById("size"), H.map(h => ({ x: h.tarih.slice(5, 10).split("-").reverse().join("."), y: h.toplam })),
+  { min: 0, format: v => num(v, 0), name: "soru:", ticks, color: S2 });
+
+if (DATA.benchIntent) {
+  table(document.getElementById("endtoend"), [{ label: "" }, { label: "Doğru", num: 1 }, { label: "İlk söz p90", num: 1 }, { label: "Boş dönüp yinelenen", num: 1 }],
+    DATA.benchIntent.map(r => [r.ad, `${r.dogru}/${r.toplam}`, num(r.p90, 2) + " sn", r.yinelenen]));
+  document.getElementById("endtoend").insertAdjacentHTML("beforeend", `<p class="note">${DATA.benchIntent_note || ""}</p>`);
+} else document.getElementById("endtoend-card").style.display = "none";
+
+if (DATA.models) {
+  const M = DATA.models;
+  const host = document.getElementById("models");
+  const a = document.createElement("div"), b = document.createElement("div"); host.append(a, b);
+  bars(a, M.map(m => ({ label: m.ad, sub: `${m.dogru}/${m.toplam}`, values: [m.dogru / m.toplam] })), [["Doğruluk", S1]], { max: 1, format: pct, height: 220 });
+  bars(b, M.map(m => ({ label: m.ad, values: [m.p90] })), [["İlk söz p90 (sn)", S2]], { format: v => num(v, 2) + " sn", height: 220 });
+} else document.getElementById("models-card").style.display = "none";
+
+if (DATA.wer) {
+  const W = DATA.wer;
+  document.getElementById("wer-lede").textContent =
+    `${W.cumle} gerçekçi Türkçe komut iki farklı Piper sesiyle okutuldu, bir kez de üzerine gürültü eklendi (yaklaşık 10 dB). ` +
+    `Friday'in Whisper'ı (${W.calisma}) her kaydı Friday'in ipucu sözlüğüyle ve ipucusuz yazıya döktü. 1 saniyelik ses ${num(W.gercek_zaman_carpani * 1000, 0)} milisaniyede çözülüyor. ` +
+    `Sentetik ses gerçek mikrofondan kolaydır; sayılar karşılaştırma içindir.`;
+  bars(document.getElementById("wer"), W.sonuclar.map(r => ({ label: r.ses, sub: r.gurultu, values: [r.wer_ipucusuz, r.wer_ipuculu] })),
+    [["İpucusuz", S1], ["Friday'in ipucuyla", S2]], { format: pct });
+}
+
+if (DATA.wake) {
+  const K = DATA.wake;
+  document.getElementById("wake-lede").textContent =
+    `"Hey Friday" için hazır model yoktu. ${num(K.pozitif, 0)} sentetik "Hey Friday" kaydı, ${num(K.tuzak, 0)} benzer sesli tuzak ("Hey Ferhat", "fırında", "see you on Friday"…) ve ${num(K.konusma, 0)} sıradan konuşma ile ` +
+    `openWakeWord mimarisinde bir model eğitildi. Yanlış uyanma ${num(K.gercek_saat, 1)} saatlik gerçek seste ölçüldü: saatte ${num(K.saatte_yanlis)} kez. Model 839 KB ve CPU'da çalışıyor.`;
+  line(document.getElementById("wake"), K.esikler.map(e => ({ x: `eşik ${num(e.esik, 1)}`, y: e.yakalama, extra: `saatte ${num(e.saatte_yanlis)} yanlış uyanma` })),
+    { min: 0.9, max: 1, format: pct, name: "yakalama:", ticks: [0, K.esikler.length - 1] });
+}
+</script>
+</body>
+</html>

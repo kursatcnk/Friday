@@ -1,0 +1,19 @@
+{
+ "satirlar": [
+  {
+   "ad": "Niyet modeli + anahtar sözcükler",
+   "dogru": 204,
+   "toplam": 205,
+   "p90": 1.76,
+   "yinelenen": 3
+  },
+  {
+   "ad": "Yalnızca anahtar sözcükler",
+   "dogru": 205,
+   "toplam": 205,
+   "p90": 1.57,
+   "yinelenen": 5
+  }
+ ],
+ "not": "Bu 205 soru anahtar sözcüklerin zaten ayarlandığı sorular; modelin asıl kazancı yukarıdaki dolaylı isteklerde. Tek hata (\"geçenlerde not aldığım kitap neydi\") modelden bağımsız: model bu soruya araç eklemiyor ve aynı soru önceki modelsiz ölçümlerde de ara sıra kaçtı. Gecikmedeki fark ölçümler arası olağan oynama içinde (geçmişte p90 1,56–1,86 sn)."
+}

@@ -14,6 +14,8 @@ public class DayStoryTests
     [InlineData("3 gün önce", "2026-11-18")]
     [InlineData("salı", "2026-11-17")]
     [InlineData("geçen salı", "2026-11-17")]
+    [InlineData("dün akşam", "2026-11-20")]
+    [InlineData("geçen salı sabahı", "2026-11-17")]
     [InlineData("cumartesi", "2026-11-21")]
     [InlineData("geçen cumartesi", "2026-11-14")]
     [InlineData("geçen hafta salı", "2026-11-10")]

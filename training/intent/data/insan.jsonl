@@ -1,0 +1,58 @@
+{"text": "geçen haftaki market masraflarım ne kadar tuttu", "label": "harcama"}
+{"text": "geçen hafta tatil hakkında ne konuşmuştuk", "label": "gecmis"}
+{"text": "bana önerdiğin dizinin adı neydi", "label": "gecmis"}
+{"text": "kredi kartı ekstremi ne zaman ödenecek", "label": "sabit_gider"}
+{"text": "sterlin bugün ne alemde", "label": "doviz"}
+{"text": "kitap okuma serimi bozdum mu", "label": "aliskanlik"}
+{"text": "bugünkü ajandamda neler var", "label": "takvim"}
+{"text": "önümüzdeki günlerde hatırlamam gereken özel tarihler var mı", "label": "ozel_gunler"}
+{"text": "annemin doğum gününe kaç gün kaldı", "label": "gun_sayaci"}
+{"text": "yirmi beş dakikalık bir çalışma seansı başlat", "label": "pomodoro"}
+{"text": "biraz mola versem iyi olur mu", "label": "ritim"}
+{"text": "şu çalan parçayı geç", "label": "medya"}
+{"text": "geçen ay indirdiğim faturayı bul", "label": "dosya_bul"}
+{"text": "kira kontratında depozito ne kadardı", "label": "belgelerde_ara"}
+{"text": "bilgisayar neden bu kadar kasıyor", "label": "sistem_durumu"}
+{"text": "modem bağlantım koptu galiba", "label": "baglanti"}
+{"text": "bugün gündemde neler var", "label": "haberler"}
+{"text": "akşam rutinimi başlat", "label": "rutin"}
+{"text": "yumurta için on dakika say", "label": "zamanlayici"}
+{"text": "bu gece kaçta yatmam lazım", "label": "uyku_saati"}
+{"text": "hocama izin isteyen bir mail yaz", "label": "eposta_taslagi"}
+{"text": "alışveriş listeme deterjan koy", "label": "liste"}
+{"text": "Arkadaşım şunu yazdı: bunu hatırlatıcıya ekle ve ne kadar para götürmem lazım söyle", "label": "hatirlatici"}
+{"text": "bugün kendimi çok yorgun hissediyorum", "label": "ruh_hali"}
+{"text": "bu hafta nasıl geçti özetle", "label": "haftalik_ozet"}
+{"text": "bir saat kimse beni rahatsız etmesin", "label": "rahatsiz_etme"}
+{"text": "instagramda günde en fazla yarım saat kalayım", "label": "sure_siniri"}
+{"text": "bu makaleyi sonra okumak için kaydet", "label": "sonra_oku"}
+{"text": "ben ortalıkta yokken neler söyledin", "label": "kacirdiklarim"}
+{"text": "canım sıkılıyor ne yapsam", "label": "ne_yapayim"}
+{"text": "elektrikli arabaları detaylıca araştır", "label": "arastirma_raporu"}
+{"text": "az önce eklediğin şeyi geri alır mısın", "label": "geri_al"}
+{"text": "geçen perşembe neler yaptım", "label": "o_gun"}
+{"text": "panodaki resimde ne yazıyor", "label": "pano_gorseli"}
+{"text": "spotifyın sesini biraz kıs", "label": "uygulama_sesi"}
+{"text": "imzamı buraya yaz", "label": "kisaltma"}
+{"text": "günlüğüme bugün terfi aldığımı yaz", "label": "gunluk"}
+{"text": "toplantıda konuşulanları canlı çevir", "label": "canli_altyazi"}
+{"text": "ekranda yazanları kopyala", "label": "ekran_metni"}
+{"text": "euro kırk lirayı geçince haber ver", "label": "doviz_alarmi"}
+{"text": "haftalık raporumu dosyaya yaz", "label": "haftalik_rapor"}
+{"text": "rapora odaklanmam lazım kırk dakika", "label": "isle_odak"}
+{"text": "youtubeda lofi müzik aç", "label": "video_ac"}
+{"text": "çalan şarkıyı listeme kaydet", "label": "sarki_kaydet"}
+{"text": "diskimde ne çok yer kaplıyor", "label": "disk_analizi"}
+{"text": "gereksiz dosyaları temizle", "label": "temizlik"}
+{"text": "işlemci ısınırsa beni uyar", "label": "nobet"}
+{"text": "pencereyi sağa yasla", "label": "pencere"}
+{"text": "çalışma masamı kaydet", "label": "masa_duzeni"}
+{"text": "bugün ekranda ne kadar zaman geçirdim", "label": "ekran_suresi"}
+{"text": "tatil hazırlık kontrol listesini aç", "label": "kontrol_listesi"}
+{"text": "bu sayfayı oku ve özetle", "label": "sayfayi_oku"}
+{"text": "her sabah dokuzda derin çalışma rutinini başlat", "label": "rutin_zamanla"}
+{"text": "bugün kaç bardak su içtim", "label": "ritim"}
+{"text": "Einstein kimdir", "label": "bilgi"}
+{"text": "şu seçili kelimenin anlamı ne", "label": "kelime_cevir"}
+{"text": "panoya kopyaladığım şeyi not olarak sakla", "label": "pano_kaydet"}
+{"text": "bu fişi harcamalara işle", "label": "fis"}

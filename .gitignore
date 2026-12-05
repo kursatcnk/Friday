@@ -12,3 +12,4 @@ appsettings.local.json
 *.pfx
 *.snk
 bench/results/
+__pycache__/

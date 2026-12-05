@@ -1,0 +1,18 @@
+[
+ {
+  "ad": "Gemma 4 12B",
+  "model": "friday-smart",
+  "dogru": 204,
+  "toplam": 205,
+  "p90": 1.76,
+  "medyan": 0.16
+ },
+ {
+  "ad": "Gemma 4 e4b",
+  "model": "friday-text",
+  "dogru": 197,
+  "toplam": 205,
+  "p90": 4.09,
+  "medyan": 0.05
+ }
+]

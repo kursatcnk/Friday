@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Friday.UnitTests" />
+    <InternalsVisibleTo Include="Friday.Bench" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,6 +25,8 @@
   <ItemGroup>
     <!-- Yerel XTTS ses sunucusu; Friday onu D:\Friday\tools\xtts-env içindeki Python ile çalıştırır. -->
     <None Include="Voice\xtts_server.py" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Friday'in kendi eğitilmiş niyet modeli (training/intent): soruya göre hangi aracın gerektiğini tahmin eder. -->
+    <None Include="Models\intent.bin" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

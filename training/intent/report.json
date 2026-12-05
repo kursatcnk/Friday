@@ -1,0 +1,377 @@
+{
+ "examples": {
+  "train": 11588,
+  "train_without_augmentation": 8926,
+  "valid": 991,
+  "test": 2506
+ },
+ "classes": 94,
+ "neural": {
+  "parameters": 4308574,
+  "device": "NVIDIA GeForce RTX 5070 Ti",
+  "seconds": 9.3,
+  "curve": [
+   {
+    "epoch": 1,
+    "loss": 3.5735,
+    "valid_top1": 0.556
+   },
+   {
+    "epoch": 2,
+    "loss": 1.8626,
+    "valid_top1": 0.6983
+   },
+   {
+    "epoch": 3,
+    "loss": 1.4304,
+    "valid_top1": 0.7306
+   },
+   {
+    "epoch": 4,
+    "loss": 1.2357,
+    "valid_top1": 0.7407
+   },
+   {
+    "epoch": 5,
+    "loss": 1.1301,
+    "valid_top1": 0.7467
+   },
+   {
+    "epoch": 6,
+    "loss": 1.065,
+    "valid_top1": 0.7538
+   },
+   {
+    "epoch": 7,
+    "loss": 1.021,
+    "valid_top1": 0.7477
+   },
+   {
+    "epoch": 8,
+    "loss": 0.9873,
+    "valid_top1": 0.7568
+   },
+   {
+    "epoch": 9,
+    "loss": 0.9647,
+    "valid_top1": 0.7578
+   },
+   {
+    "epoch": 10,
+    "loss": 0.9453,
+    "valid_top1": 0.7699
+   },
+   {
+    "epoch": 11,
+    "loss": 0.933,
+    "valid_top1": 0.7659
+   },
+   {
+    "epoch": 12,
+    "loss": 0.9219,
+    "valid_top1": 0.7639
+   },
+   {
+    "epoch": 13,
+    "loss": 0.912,
+    "valid_top1": 0.7619
+   },
+   {
+    "epoch": 14,
+    "loss": 0.9024,
+    "valid_top1": 0.7578
+   },
+   {
+    "epoch": 15,
+    "loss": 0.8957,
+    "valid_top1": 0.7649
+   },
+   {
+    "epoch": 16,
+    "loss": 0.8911,
+    "valid_top1": 0.7709
+   },
+   {
+    "epoch": 17,
+    "loss": 0.8862,
+    "valid_top1": 0.7649
+   },
+   {
+    "epoch": 18,
+    "loss": 0.8833,
+    "valid_top1": 0.7659
+   },
+   {
+    "epoch": 19,
+    "loss": 0.878,
+    "valid_top1": 0.7578
+   },
+   {
+    "epoch": 20,
+    "loss": 0.8746,
+    "valid_top1": 0.7639
+   },
+   {
+    "epoch": 21,
+    "loss": 0.8724,
+    "valid_top1": 0.7558
+   },
+   {
+    "epoch": 22,
+    "loss": 0.8686,
+    "valid_top1": 0.777
+   },
+   {
+    "epoch": 23,
+    "loss": 0.8694,
+    "valid_top1": 0.7709
+   },
+   {
+    "epoch": 24,
+    "loss": 0.8673,
+    "valid_top1": 0.7709
+   },
+   {
+    "epoch": 25,
+    "loss": 0.8632,
+    "valid_top1": 0.7689
+   },
+   {
+    "epoch": 26,
+    "loss": 0.8645,
+    "valid_top1": 0.7679
+   },
+   {
+    "epoch": 27,
+    "loss": 0.8605,
+    "valid_top1": 0.7669
+   },
+   {
+    "epoch": 28,
+    "loss": 0.859,
+    "valid_top1": 0.7689
+   },
+   {
+    "epoch": 29,
+    "loss": 0.8576,
+    "valid_top1": 0.775
+   },
+   {
+    "epoch": 30,
+    "loss": 0.8575,
+    "valid_top1": 0.7709
+   }
+  ],
+  "valid_top1": 0.777,
+  "test": {
+   "top1": 0.47805267358339987,
+   "top3": 0.6787709497206704
+  }
+ },
+ "linear": {
+  "parameters": 3080286,
+  "seconds": 51.7,
+  "selection": [
+   {
+    "C": 1.0,
+    "valid_top1": 0.7225
+   },
+   {
+    "C": 3.0,
+    "valid_top1": 0.7881
+   },
+   {
+    "C": 10.0,
+    "valid_top1": 0.8022
+   },
+   {
+    "C": 30.0,
+    "valid_top1": 0.8012
+   }
+  ],
+  "C": 10.0,
+  "test_float": {
+   "top1": 0.5127693535514765,
+   "top3": 0.7306464485235435
+  },
+  "test_int8": {
+   "top1": 0.5115722266560255,
+   "top3": 0.7302474062250599
+  },
+  "size_float_mb": 12.45,
+  "size_int8_mb": 3.21
+ },
+ "confusions": [
+  {
+   "gold": "kelime_cevir",
+   "guess": "yok",
+   "count": 15
+  },
+  {
+   "gold": "sarki_kaydet",
+   "guess": "yok",
+   "count": 13
+  },
+  {
+   "gold": "arastirma_raporu",
+   "guess": "yok",
+   "count": 13
+  },
+  {
+   "gold": "yazi",
+   "guess": "eposta_taslagi",
+   "count": 11
+  },
+  {
+   "gold": "internette_ara",
+   "guess": "yok",
+   "count": 11
+  },
+  {
+   "gold": "ne_yapayim",
+   "guess": "yok",
+   "count": 11
+  },
+  {
+   "gold": "haftalik_ozet",
+   "guess": "yok",
+   "count": 10
+  },
+  {
+   "gold": "temizlik",
+   "guess": "disk_analizi",
+   "count": 10
+  },
+  {
+   "gold": "haberler",
+   "guess": "yok",
+   "count": 9
+  },
+  {
+   "gold": "zamanlayici",
+   "guess": "nobet",
+   "count": 9
+  },
+  {
+   "gold": "sayfayi_oku",
+   "guess": "onumdeki",
+   "count": 9
+  },
+  {
+   "gold": "unut",
+   "guess": "yok",
+   "count": 9
+  },
+  {
+   "gold": "pomodoro",
+   "guess": "yok",
+   "count": 9
+  },
+  {
+   "gold": "web_sitesi_ac",
+   "guess": "dosya_ac",
+   "count": 9
+  },
+  {
+   "gold": "ruh_hali",
+   "guess": "yok",
+   "count": 9
+  }
+ ],
+ "per_class_examples": {
+  "aliskanlik": 98,
+  "arastirma_raporu": 95,
+  "baglanti": 99,
+  "belge_oku": 99,
+  "belgelerde_ara": 99,
+  "bilgi": 99,
+  "bilgisayar": 100,
+  "canli_altyazi": 99,
+  "disk_analizi": 99,
+  "dosya_ac": 96,
+  "dosya_bul": 99,
+  "dosya_kaydet": 100,
+  "doviz": 98,
+  "doviz_alarmi": 101,
+  "durum_raporu": 99,
+  "ekran_metni": 85,
+  "ekran_suresi": 100,
+  "ekrana_bak": 99,
+  "eposta_taslagi": 100,
+  "fis": 99,
+  "gecmis": 95,
+  "geri_al": 93,
+  "geri_sar": 98,
+  "goster": 99,
+  "gun_plani": 100,
+  "gun_sayaci": 93,
+  "gunluk": 100,
+  "gunluk_ozet": 91,
+  "haberler": 100,
+  "haftalik_ozet": 97,
+  "haftalik_rapor": 89,
+  "harcama": 100,
+  "hatirla": 101,
+  "hatirlatici": 96,
+  "hava_durumu": 100,
+  "her_yerde_ara": 99,
+  "hesap": 99,
+  "internette_ara": 101,
+  "isle_odak": 95,
+  "kacirdiklarim": 100,
+  "kamera": 96,
+  "kelime_cevir": 98,
+  "kisaltma": 96,
+  "kontrol_listesi": 96,
+  "kosullu_hatirlatici": 99,
+  "kronometre": 87,
+  "linguaflow": 92,
+  "liste": 100,
+  "masa_duzeni": 91,
+  "masaustu": 98,
+  "masaustu_kontrol": 99,
+  "medya": 88,
+  "ne_yapayim": 98,
+  "nobet": 98,
+  "not": 96,
+  "o_gun": 100,
+  "odak_hedefi": 100,
+  "okuduklarim": 99,
+  "onumdeki": 99,
+  "ozel_gunler": 99,
+  "pano": 104,
+  "pano_gorseli": 99,
+  "pano_kaydet": 89,
+  "pencere": 93,
+  "pomodoro": 99,
+  "rahatsiz_etme": 100,
+  "ritim": 98,
+  "ruh_hali": 98,
+  "rutin": 90,
+  "rutin_zamanla": 102,
+  "saat_ve_tarih": 108,
+  "sabit_gider": 102,
+  "sarki_kaydet": 94,
+  "sayfayi_oku": 96,
+  "ses_testi": 98,
+  "sistem_durumu": 100,
+  "sonra_oku": 98,
+  "steam": 99,
+  "sure_siniri": 99,
+  "takvim": 99,
+  "temizlik": 97,
+  "unut": 97,
+  "uygulama_ac": 94,
+  "uygulama_sesi": 96,
+  "uyku_saati": 101,
+  "video_ac": 98,
+  "web_ara": 90,
+  "web_sitesi_ac": 95,
+  "windows_ayar": 99,
+  "yapilacaklar": 100,
+  "yazi": 92,
+  "yok": 856,
+  "zaman_tuneli": 99,
+  "zamanlayici": 100
+ }
+}

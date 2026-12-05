@@ -1,0 +1,202 @@
+[
+ {
+  "text": "Annemle akşam yemeği için sözleşmiştik ama tam ne zaman buluşacağımızı unuttum.",
+  "label": "saat_ve_tarih",
+  "probability": 0.09064
+ },
+ {
+  "text": "Yarın sabahki uçuş için kaçta uyanmam gerektiğini hesaplayamıyorum.",
+  "label": "takvim",
+  "probability": 0.13126
+ },
+ {
+  "text": "Ofisteki toplantı ne kadar sürecek, şu an kaçı geçti?",
+  "label": "kronometre",
+  "probability": 0.5368
+ },
+ {
+  "text": "Dışarı çıkmadan önce bugün haftanın hangi günü olduğunu kontrol etmem lazım.",
+  "label": "saat_ve_tarih",
+  "probability": 0.91344
+ },
+ {
+  "text": "Ders çalışma planıma göre bugün kaçıncı gündeyiz?",
+  "label": "saat_ve_tarih",
+  "probability": 0.58361
+ },
+ {
+  "text": "Randevu notuma baktım ama ayın kaçı olduğunu yazmamışım.",
+  "label": "saat_ve_tarih",
+  "probability": 0.20361
+ },
+ {
+  "text": "Tatil planı için hafta sonu ne zaman başlıyor bir baksana.",
+  "label": "gun_sayaci",
+  "probability": 0.21871
+ },
+ {
+  "text": "Çocuğun okul çıkış saati için tam noktayı bilmem gerekiyor.",
+  "label": "hatirla",
+  "probability": 0.09242
+ },
+ {
+  "text": "İlaçlarımı her gün aynı vakitte almam lazım, şu an tam olarak kaç?",
+  "label": "saat_ve_tarih",
+  "probability": 0.09517
+ },
+ {
+  "text": "Arkadaşıma mesaj atacağım ama bugün ayın kaçı bilgisi eksik kaldı.",
+  "label": "saat_ve_tarih",
+  "probability": 0.21319
+ },
+ {
+  "text": "Yarınki iş görüşmesi için hazırlık yapıyorum, şu an durum ne?",
+  "label": "takvim",
+  "probability": 0.11107
+ },
+ {
+  "text": "Kargonun geliş tarihi için bugünü netleştirmem lazım.",
+  "label": "saat_ve_tarih",
+  "probability": 0.08914
+ },
+ {
+  "text": "Film başlamasına çok az kaldı mı yoksa hala vaktimiz var mı?",
+  "label": "yok",
+  "probability": 0.26425
+ },
+ {
+  "text": "Maçın başlama saati üzerinden kaç dakika geçtiğini merak ediyorum.",
+  "label": "kronometre",
+  "probability": 0.45313
+ },
+ {
+  "text": "Akşamki düğün için ne kadar vaktimiz kaldığını hesaplayamadım.",
+  "label": "gun_sayaci",
+  "probability": 0.25577
+ },
+ {
+  "text": "Bugün cuma mıydı yoksa cumartesi mi karıştırıyorum.",
+  "label": "yok",
+  "probability": 0.20763
+ },
+ {
+  "text": "Eczaneye yetişebilecek miyim, şu an saat kaç?",
+  "label": "saat_ve_tarih",
+  "probability": 0.84455
+ },
+ {
+  "text": "Sınav takvimine göre bugünün tarihini bir kez daha teyit edebilir misin?",
+  "label": "saat_ve_tarih",
+  "probability": 0.09698
+ },
+ {
+  "text": "Misafirler gelmeden önce akşam yemeğini ne zaman servis etmeliyim?",
+  "label": "hatirla",
+  "probability": 0.20979
+ },
+ {
+  "text": "Şu an tam olarak hangi saat dilimindeyiz?",
+  "label": "saat_ve_tarih",
+  "probability": 0.57191
+ },
+ {
+  "text": "Yarın sabah erken kalkmam gerekiyor ama kaçta uyanacağımı netleştirmedim.",
+  "label": "not",
+  "probability": 0.14057
+ },
+ {
+  "text": "Bugün ayın kaçı, takvimim yanımda değil.",
+  "label": "saat_ve_tarih",
+  "probability": 0.46197
+ },
+ {
+  "text": "Toplantı bittiğinde kaçı olacak, bir tahmin yürüteyim.",
+  "label": "hesap",
+  "probability": 0.07721
+ },
+ {
+  "text": "Spor salonuna gitmek için hala vaktim var mı bakabilir misin?",
+  "label": "saat_ve_tarih",
+  "probability": 0.07015
+ },
+ {
+  "text": "Bugünkü etkinlik için ne kadar süremiz kaldı?",
+  "label": "sure_siniri",
+  "probability": 0.12441
+ },
+ {
+  "text": "Toplantı başlamadan önce bağlantımı kontrol etmem lazım.",
+  "label": "baglanti",
+  "probability": 0.22106
+ },
+ {
+  "text": "Sunum sırasında sesimin karşı tarafa net gidip gitmediğinden emin olmalıyım.",
+  "label": "hatirla",
+  "probability": 0.10936
+ },
+ {
+  "text": "Şu an yankı var mı yoksa sadece benim sesim mi çıkıyor anlar mısın?",
+  "label": "yok",
+  "probability": 0.27695
+ },
+ {
+  "text": "Uzaktaki arkadaşıma sesim gidiyor mu merak ediyorum.",
+  "label": "ses_testi",
+  "probability": 0.57977
+ },
+ {
+  "text": "Sinyal zayıf olabilir, beni düzgün anlayabiliyor musun?",
+  "label": "ses_testi",
+  "probability": 0.56066
+ },
+ {
+  "text": "Sesimin seviyesi çok düşük mü kalıyor?",
+  "label": "medya",
+  "probability": 0.33997
+ },
+ {
+  "text": "Konuşmamın netliği hakkında bana bilgi verebilir misin?",
+  "label": "yok",
+  "probability": 0.23173
+ },
+ {
+  "text": "Şu an kullandığım cihazın ayarları doğru mu çalışıyor?",
+  "label": "durum_raporu",
+  "probability": 0.33686
+ },
+ {
+  "text": "Karşıdaki kişi beni çok kısık sesle duyuyor olabilir mi?",
+  "label": "yok",
+  "probability": 0.26105
+ },
+ {
+  "text": "Bağlantı kalitesi hakkında bir teyit almam gerekiyor.",
+  "label": "baglanti",
+  "probability": 0.46862
+ },
+ {
+  "text": "Sesimde bir bozukluk veya pürüz var mı?",
+  "label": "yok",
+  "probability": 0.09881
+ },
+ {
+  "text": "Mikrofonun aktif olup olmadığını kontrol eder misin?",
+  "label": "ses_testi",
+  "probability": 0.69787
+ },
+ {
+  "text": "Sesimin gürlüğü yeterli düzeyde mi görünüyor?",
+  "label": "yok",
+  "probability": 0.40541
+ },
+ {
+  "text": "Teknik bir sorun olup olmadığını anlamam için bana yardımcı ol.",
+  "label": "yok",
+  "probability": 0.51356
+ },
+ {
+  "text": "Uzun mesafe görüşmesindeyim, sesimin ulaşımı nasıl?",
+  "label": "yok",
+  "probability": 0.24
+ }
+]

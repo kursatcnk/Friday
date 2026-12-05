@@ -1,4 +1,5 @@
 using System.Globalization;
+using Friday.Core;
 
 namespace Friday.Infrastructure;
 
@@ -75,6 +76,42 @@ public static class ToolRouter
           "bahsettiğin", "bahsetmiştik", "önermiştin", "önerdiğin", "anlatmıştın", "anlatmıştım", "söylemiştim", "demiştim", "söylediğim", "dediğim", "geçen sefer", "önceki sohbet", "hatırlıyor musun"], ["gecmis"])
     ];
 
+    /// <summary>
+    /// Friday'in kendi eğittiği niyet modeli (bkz. <see cref="IntentModel"/>): anahtar sözcüklerin yakalayamadığı dolaylı
+    /// söyleyişlerde ("makarnayı ocağa koydum, on dakika sonra haber ver") gereken aracı tahmin eder. Program klasöründeki
+    /// Models/intent.bin'den bir kez okunur; dosya yoksa yalnızca anahtar sözcükler kullanılır. Ölçüm için değiştirilebilir.
+    /// </summary>
+    public static IntentModel? Learned
+    {
+        get => LearnedModel.Value;
+        set => LearnedModel = new Lazy<IntentModel?>(value);
+    }
+
+    private static Lazy<IntentModel?> LearnedModel = new(() => IntentModel.TryLoad(Path.Combine(AppContext.BaseDirectory, "Models", "intent.bin")));
+
+    /// <summary>
+    /// Modelin önerdiği araçlardan en fazla kaçı eklenir, en az hangi olasılıkla; modelin ilk tahmini
+    /// <see cref="LearnedConfidence"/>'tan zayıfsa (kararsızsa) hiçbiri eklenmez. Değerler bench --intent-eval taramasıyla seçildi.
+    /// </summary>
+    public const int LearnedLimit = 3;
+
+    public const float LearnedThreshold = 0.05f;
+
+    public const float LearnedConfidence = 0.1f;
+
+    /// <summary>Niyet modelinin bu soru için önerdiği araçlar (sohbet etiketi hariç).</summary>
+    public static IReadOnlyList<string> Predicted(string question) =>
+        Learned is { } model && question.Length <= 400 ? Pick(model.Predict(question), LearnedLimit, LearnedThreshold, LearnedConfidence) : [];
+
+    /// <summary>Sıralı tahminlerden eklenecek araçlar (ölçüm düzeneği farklı değerleri dener).</summary>
+    public static IReadOnlyList<string> Pick(IReadOnlyList<(string Label, float Probability)> ranked, int limit, float threshold, float confidence)
+    {
+        var tools = ranked.Where(pair => pair.Label != IntentModel.NoTool).ToList();
+        return tools.Count == 0 || tools[0].Probability < confidence
+            ? []
+            : [.. tools.TakeWhile(pair => pair.Probability >= threshold).Take(limit).Select(pair => pair.Label)];
+    }
+
     /// <summary>Yalnızca sorunun konusundan çıkan araçlar (çekirdek ve son kullanılanlar hariç).</summary>
     public static IReadOnlyList<string> Topical(string question)
     {
@@ -99,6 +136,9 @@ public static class ToolRouter
                 names.UnionWith(tools);
             }
         }
+
+        // Anahtar sözcüğü olmayan dolaylı istekler için öğrenilmiş model.
+        names.UnionWith(Predicted(question));
 
         // Konuşmanın devamı ("onu da ekle", "sonra?") önceki turdaki araca ihtiyaç duyar.
         names.UnionWith(recent ?? []);

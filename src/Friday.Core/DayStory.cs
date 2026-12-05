@@ -50,6 +50,16 @@ public static partial class DayStory
     public static DateOnly? Parse(string text, DateOnly today)
     {
         var said = text.Trim().ToLower(Turkish);
+        // "dün akşam", "geçen salı sabahı": günün bölümü günü değiştirmez.
+        foreach (var part in (string[])[" sabahı", " sabah", " öğleden sonra", " öğlen", " akşamı", " akşam", " gecesi", " gece"])
+        {
+            if (said.EndsWith(part, StringComparison.Ordinal) && said.Length > part.Length)
+            {
+                said = said[..^part.Length];
+                break;
+            }
+        }
+
         said = said.EndsWith(" günü", StringComparison.Ordinal) ? said[..^5] : said;
         switch (said)
         {

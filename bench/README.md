@@ -22,7 +22,12 @@ dotnet run --project bench/Friday.Bench -c Release                         # bü
 dotnet run --project bench/Friday.Bench -c Release -- --model friday-text  # Hızlı model
 dotnet run --project bench/Friday.Bench -c Release -- --groups akil,gundem # yalnızca bazı gruplar
 dotnet run --project bench/Friday.Bench -c Release -- --ask "yarın neler var"  # tek soru, adım adım
+dotnet run --project bench/Friday.Bench -c Release -- --no-intent          # niyet modeli kapalı (karşılaştırma)
+dotnet run --project bench/Friday.Bench -c Release -- --intent-eval training/intent/data/test.jsonl  # niyet modeli ölçümü
+dotnet run --project bench/Friday.Bench -c Release -- --wer training/lab/wer-cumleler.jsonl          # konuşma tanıma WER
 ```
+
+Niyet modeli ve laboratuvar sayfası için `training/intent/README.md`.
 
 Her çalıştırmanın ayrıntısı `bench/results/` altına yazılır (repoya girmez). Bütün soruların çalıştırıldığı her ölçüm
 `bench/history.csv`'ye bir satır ekler: sürüm, commit, model, doğru sayısı, ilk sözün medyanı ve p90'ı, ortalama süre,
