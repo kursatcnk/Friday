@@ -6,9 +6,10 @@
         <StackPanel Margin="{DynamicResource PageGutter}">
 
             <!-- Hızlı ekleme: "yarın 9'da dişçi" hatırlatma, "cuma sunumu bitir" iş olur. -->
-            <Grid Margin="0,0,0,8" MaxWidth="760" HorizontalAlignment="Left">
+            <Grid Margin="0,0,0,8">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*" MaxWidth="760"/>
+                    <ColumnDefinition Width="0"/>
                 </Grid.ColumnDefinitions>
                 <TextBox x:Name="AgendaInput" Text="{Binding NewAgendaItem, UpdateSourceTrigger=PropertyChanged}" Padding="12,9,92,9">
                     <TextBox.InputBindings>
