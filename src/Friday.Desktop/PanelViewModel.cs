@@ -68,6 +68,12 @@ public sealed class PanelActions
 {
     public Action<string> Send { get; init; } = _ => { };
 
+    /// <summary>Otomasyon kuralları (datautomations.json); yoksa sayfa boş görünür.</summary>
+    public AutomationBook? Automations { get; init; }
+
+    /// <summary>Kuralın eylemini hemen yapar ("Şimdi dene").</summary>
+    public Action<AutomationRule> RunAutomation { get; init; } = _ => { };
+
     public Action ScanDocuments { get; init; } = () => { };
 
     public Action EndQuiet { get; init; } = () => { };
@@ -330,7 +336,7 @@ public sealed partial class PanelViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PageTitle), nameof(PageSubtitle))]
     private bool _isBrain;
 
-    public string PageTitle => IsToday ? "Bugün" : IsAgenda ? "Ajanda" : IsMemory ? "Hafıza" : IsLearned ? "Öğrendikleri" : IsBrain ? "Beyin" : IsWeek ? "Haftam" : IsClipboard ? "Pano" : IsRhythm ? "Ritim"
+    public string PageTitle => IsToday ? "Bugün" : IsAgenda ? "Ajanda" : IsMemory ? "Hafıza" : IsLearned ? "Öğrendikleri" : IsBrain ? "Beyin" : IsWeek ? "Haftam" : IsClipboard ? "Pano" : IsAutomations ? "Otomasyonlar" : IsRhythm ? "Ritim"
         : IsPrivacy ? "Gizlilik" : IsRoutines ? "Rutinler" : IsSettings ? "Ayarlar" : "Sohbet";
 
     /// <summary>Başlığın altındaki satır: yalnızca Bugün (tarih) ve Sohbet (durum); diğer sayfalar başlığı tekrar etmez.</summary>
@@ -903,6 +909,7 @@ public sealed partial class PanelViewModel : ObservableObject
         IsBrain = page == "brain";
         IsWeek = page == "week";
         IsClipboard = page == "clipboard";
+        IsAutomations = page == "automations";
         IsChat = page == "chat";
         IsMemory = page is "memory" or "import";
         IsRhythm = page == "rhythm";

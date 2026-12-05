@@ -26,6 +26,9 @@ public sealed partial class FridayAssistant
         engine.Start();
     }
 
+    /// <summary>Panelden "Şimdi dene": kuralın eylemi hemen yapılır (çalışma sayısına eklenmez).</summary>
+    public void RunAutomationNow(AutomationRule rule) => _ = RunAutomationAsync(rule);
+
     /// <summary>
     /// Kuralın eylemi: adım (söyle, uygulama ya da site aç…) hemen yapılır; komut, Friday boşa düşünce yazılmış gibi
     /// işlenir. Sessiz kuralda ve rahatsız etme açıkken cevap sesli okunmaz.

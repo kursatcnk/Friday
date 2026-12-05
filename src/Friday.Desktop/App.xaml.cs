@@ -442,6 +442,8 @@ public sealed partial class App : Application, IDisposable
         var panel = new PanelViewModel(settings, new PanelActions
         {
             Send = assistant.SubmitText,
+            Automations = automations,
+            RunAutomation = assistant.RunAutomationNow,
             Remember = text => Recorded("hafızaya bilgi ekleme", () =>
             {
                 memory.Remember(text);
@@ -611,6 +613,7 @@ public sealed partial class App : Application, IDisposable
         tools.SpotRequested += (_, spot) => Ui(() => HighlightWindow.Flash(spot));
         // Pano geçmişi değişince Pano sayfası (açıksa) yenilenir; "pano geçmişini göster" sayfayı açar.
         tools.Clipboard.Changed += (_, _) => Ui(panel.RefreshClips);
+        automations.Changed += (_, _) => Ui(panel.RefreshAutomations);
         // Telefona gönder: QR kodu Friday'in kendi küçük penceresinde; telefon indirince kart kapanır.
         tools.ShareReady += (_, offer) => Ui(() => PhoneShareWindow.Open(offer));
         tools.PhoneFileArrived += (_, upload) => Ui(() => PhoneShareWindow.Arrived(upload));

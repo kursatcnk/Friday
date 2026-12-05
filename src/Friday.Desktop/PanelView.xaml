@@ -90,6 +90,7 @@
                     <RadioButton Style="{StaticResource NavItem}" Tag="&#xE9D2;" Content="Haftam" IsChecked="{Binding IsWeek}"/>
                     <RadioButton Style="{StaticResource NavItem}" Tag="&#xE77F;" Content="Pano" IsChecked="{Binding IsClipboard}"/>
                     <RadioButton Style="{StaticResource NavItem}" Tag="&#xE945;" Content="Rutinler" IsChecked="{Binding IsRoutines}"/>
+                    <RadioButton Style="{StaticResource NavItem}" Tag="&#xE895;" Content="Otomasyonlar" IsChecked="{Binding IsAutomations}"/>
                     <RadioButton Style="{StaticResource NavItem}" Tag="&#xEA18;" Content="Gizlilik" IsChecked="{Binding IsPrivacy}"/>
                     <RadioButton Style="{StaticResource NavItem}" Tag="&#xE713;" Content="Ayarlar" IsChecked="{Binding IsSettings}"/>
                 </StackPanel>
@@ -1148,6 +1149,7 @@
                 <local:BrainPage Visibility="{Binding IsBrain, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
                 <local:WeekPage Visibility="{Binding IsWeek, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
                 <local:ClipboardPage Visibility="{Binding IsClipboard, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
+                <local:AutomationsPage Visibility="{Binding IsAutomations, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
                 <local:MemoryMapPage Visibility="{Binding ShowMemoryMap, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
 
                 <!-- ================= Ayarlar ================= -->

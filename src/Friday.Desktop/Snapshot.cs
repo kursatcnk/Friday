@@ -138,6 +138,7 @@ internal static class Snapshot
         var actions = new PanelActions
         {
             Chats = chats,
+            Automations = SampleAutomations(chatFolder, now),
             Agenda = SampleAgenda,
             Learned = SampleLearned,
             Week = () => new Friday.Core.WeekBoard("24 – 30 Kasım", "Bu hafta 9 saat odaklandın, geçen haftadan 2 saat fazla.",
@@ -348,9 +349,29 @@ internal static class Snapshot
         panel.IsClipboard = true;
         RenderPanel(panel, folder, "panel-clipboard");
         panel.IsClipboard = false;
+        panel.IsAutomations = true;
+        panel.AutomationDraft = "Discord kapanınca odak modunu aç";
+        RenderPanel(panel, folder, "panel-automations");
+        panel.AutomationDraft = "";
+        panel.IsAutomations = false;
         panel.IsSettings = true;
         RenderPanel(panel, folder, "panel-settings");
         Directory.Delete(chatFolder, recursive: true);
+    }
+
+    /// <summary>Otomasyonlar için örnek kurallar: biri bugün çalışmış, biri döngü korumasınca durdurulmuş.</summary>
+    private static Friday.Core.AutomationBook SampleAutomations(string folder, DateTime now)
+    {
+        var book = new Friday.Core.AutomationBook(Path.Combine(folder, "automations.json"));
+        var spotify = book.Add(new Friday.Core.AutomationRule { Trigger = Friday.Core.AutomationTrigger.AppOpened, Value = "Spotify", Action = "ses:30", Created = now.AddDays(-6) });
+        book.MarkFired(spotify.Id, now.AddMinutes(-42));
+        var screen = book.Add(new Friday.Core.AutomationRule { Trigger = Friday.Core.AutomationTrigger.ScreenText, Value = "Göktuğ", Action = "site:youtube.com/watch?v=ykPEmbU0HHA", Silent = true, Created = now.AddDays(-2) });
+        book.MarkFired(screen.Id, now.AddDays(-1).AddHours(-3));
+        book.Add(new Friday.Core.AutomationRule { Trigger = Friday.Core.AutomationTrigger.Time, Value = "09:00 haftaici", Action = "ozet", Created = now.AddDays(-9) });
+        book.Add(new Friday.Core.AutomationRule { Trigger = Friday.Core.AutomationTrigger.BatteryBelow, Value = "20", Action = "komut:parlaklığı azalt", Created = now.AddDays(-1) });
+        var loop = book.Add(new Friday.Core.AutomationRule { Trigger = Friday.Core.AutomationTrigger.WindowTitle, Value = "YouTube", Action = "komut:müziği durdur", Created = now.AddDays(-3) });
+        book.SetEnabled(loop.Id, enabled: false, Friday.Core.AutomationGuard.StopReason);
+        return book;
     }
 
     /// <summary>Ajanda için örnek bir hafta: hatırlatmalar, toplantı, son günlü ve gecikmiş iş, doğum günü, ödeme, yüzme.</summary>
