@@ -872,6 +872,12 @@ public sealed partial class App : Application, IDisposable
             BoundsFile = Path.Combine(paths.Data, "window.txt")
         };
         MainWindow = _window;
+        // "Hey Friday" dendiğinde sohbet ekranda açık mı? Değilse (tepside, küçültülmüş ya da başka sayfada) yeni sohbet açılır.
+        // Arayüz yarım saniyede cevap vermezse bilinmiyor sayılır ve sohbet değişmez.
+        var window = _window;
+        assistant.ChatOnScreen = () => Dispatcher.Invoke<bool?>(
+            () => window is { IsVisible: true, WindowState: not WindowState.Minimized } && panel.IsChat,
+            DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromMilliseconds(500));
         _hud = new HudWindow(hud);
         _tray = new TrayIcon(settings.AssistantName, _window.ShowFromTray, ExitFriday);
         _tray.AddSubmenu("Rutinler", () => settings.Routines.Keys, name => assistant.SubmitText(name));

@@ -55,6 +55,25 @@ public sealed class FridayAssistant : IDisposable
     private string? _wakeDevice;
     private CancellationTokenSource? _announcement;
 
+    /// <summary>1: sohbet ekranda açık değilken "Hey Friday" dendi; söylenen söz yeni bir sohbette başlar.</summary>
+    private int _freshChat;
+
+    /// <summary>
+    /// Sohbet şu an ekranda açık mı (pencere görünür, küçültülmemiş ve sohbet sayfasında)? Masaüstü uygulaması verir;
+    /// verilmezse (ölçüm düzeneği) sohbetler eskisi gibi süreyle ayrılır.
+    /// </summary>
+    public Func<bool?>? ChatOnScreen { get; set; }
+
+    /// <summary>Ekranda sohbet yokken bile bu kadar yakın zamanda konuşulduysa aynı konuşmanın devamı sayılır ("peki yarın?").</summary>
+    internal static readonly TimeSpan SameConversation = TimeSpan.FromMinutes(2);
+
+    /// <summary>
+    /// "Hey Friday" dendiğinde yeni sohbet açılmalı mı: ekranda açık bir sohbet yoksa ve son konuşmanın üstünden
+    /// <see cref="SameConversation"/> geçtiyse evet. Ekran durumu bilinmiyorsa (null) hayır.
+    /// </summary>
+    internal static bool StartsFreshChat(bool? chatOnScreen, bool hasCurrentChat, TimeSpan sinceLastTurn) =>
+        chatOnScreen == false && hasCurrentChat && sinceLastTurn >= SameConversation;
+
     /// <summary>Başka bir sohbete geçildi; bir sonraki turda sohbet hafızası bu turlarla yeniden kurulur.</summary>
     private IReadOnlyList<ConversationTurn>? _reload;
 
@@ -849,6 +868,18 @@ public sealed class FridayAssistant : IDisposable
         }
 
         FridayLog.Info($"Uyandırma kelimesi duyuldu ({device})");
+        bool? onScreen;
+        try
+        {
+            onScreen = ChatOnScreen?.Invoke();
+        }
+        catch (InvalidOperationException)
+        {
+            onScreen = null;
+        }
+
+        // Pencere kapalıyken ya da başka bir sayfadayken eski sohbete değil, yeni bir sohbete konuşulur.
+        Volatile.Write(ref _freshChat, StartsFreshChat(onScreen, _chats.CurrentId is not null, DateTime.Now - _lastAskedAt) ? 1 : 0);
         StartTurn(text: null, device);
     }
 
@@ -889,6 +920,12 @@ public sealed class FridayAssistant : IDisposable
             }
 
             _wakeDevice = device;
+            if (device is null)
+            {
+                // Kısayol ya da yazı: yeni sohbet kararı yalnızca "Hey Friday" içindir (sessiz kalan bir uyanmadan da kalmasın).
+                Volatile.Write(ref _freshChat, 0);
+            }
+
             _announcement?.Cancel();
 
             if (State is AssistantState.Thinking or AssistantState.Speaking or AssistantState.Listening)
@@ -1314,7 +1351,16 @@ public sealed class FridayAssistant : IDisposable
             _transcribeMs = -1;
         }
 
-        if (Interlocked.Exchange(ref _reload, null) is { } turns)
+        if (Interlocked.Exchange(ref _freshChat, 0) == 1 && _chats.CurrentId is not null)
+        {
+            // "Hey Friday" ekranda açık sohbet yokken dendi: konuşma yeni bir sohbette başlar, eski sohbetin bağlamı taşınmaz.
+            _chats.NewChat();
+            _memory.Clear();
+            _memory.BeginTurn();
+            Volatile.Write(ref _reload, null);
+            FridayLog.Info("Ekranda açık sohbet yoktu: yeni sohbet açıldı");
+        }
+        else if (Interlocked.Exchange(ref _reload, null) is { } turns)
         {
             _memory.Load(turns);
         }
