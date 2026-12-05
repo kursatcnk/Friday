@@ -163,7 +163,7 @@ büyüdükçe doğruluk korunmalı.</p>
 <p id="wake-lede"></p>
 <div class="card"><h3>Eşik değerine göre yakalama oranı</h3><p class="sub">Sentetik "Hey Friday" kayıtlarında</p><div id="wake"></div></div>
 
-<footer>Friday · E:\Github\Friday · Sayfa training/lab/build_report.py ile ölçüm dosyalarından üretildi.</footer>
+<footer>Friday · Sayfa training/lab/build_report.py ile ölçüm dosyalarından üretildi.</footer>
 </main>
 <div class="tip" id="tip"></div>
 </div>
