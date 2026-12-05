@@ -7,7 +7,10 @@ namespace Friday.Core;
 /// <summary>Modelin yazdığı metni sesli okunacak hale getirir: markdown, emoji ve bağlantıları temizler.</summary>
 public static partial class SpokenText
 {
-    public static string Clean(string text)
+    public static string Clean(string text) => Clean(text, turkishNumbers: true);
+
+    /// <param name="turkishNumbers">Rakamlar Türkçe okunuşa çevrilsin mi; İngilizce cevapta ses motoru rakamı kendisi okur.</param>
+    public static string Clean(string text, bool turkishNumbers)
     {
         var cleaned = MarkdownLinkPattern().Replace(text, "$1");
         // "masaustu_kontrol Onaylıyor musun?": model ara sıra araç adını düz metne yazıyor; Türkçe sözcükte alt çizgi olmaz.
@@ -34,7 +37,7 @@ public static partial class SpokenText
             builder.Append(rune.ToString());
         }
 
-        return WhitespacePattern().Replace(NumbersToWords(builder.ToString()), " ").Trim();
+        return WhitespacePattern().Replace(turkishNumbers ? NumbersToWords(builder.ToString()) : builder.ToString(), " ").Trim();
     }
 
     /// <summary>Saatleri, yüzdeleri, ondalıkları ve tam sayıları Türkçe okunuşlarına çevirir.</summary>

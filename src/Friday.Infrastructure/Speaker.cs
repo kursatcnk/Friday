@@ -277,14 +277,41 @@ public sealed class Speaker : IDisposable
         }
     }
 
+    /// <summary>Fısıltıyla sorulan sorunun cevabı bu oranda kısık okunur (bkz. Whispering).</summary>
+    private const float SoftGain = 0.3f;
+
+    private volatile bool _soft;
+
+    /// <summary>Açıkken sıradaki cümleler kısık sesle okunur; kullanıcı fısıldayınca açılır, normal konuşunca kapanır.</summary>
+    public bool Soft
+    {
+        get => _soft;
+        set => _soft = value;
+    }
+
+    private static void Scale(byte[] pcm, float gain)
+    {
+        var samples = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, short>(pcm.AsSpan(0, pcm.Length - (pcm.Length % 2)));
+        for (var index = 0; index < samples.Length; index++)
+        {
+            samples[index] = (short)(samples[index] * gain);
+        }
+    }
+
     private async Task SynthesizeAsync(string text, string language, long generation, CancellationToken cancellationToken)
     {
+        var gain = _soft ? SoftGain : 1f;
         void Add(byte[] pcm)
         {
             lock (_gate)
             {
                 if (generation == Interlocked.Read(ref _generation) && pcm.Length > 0)
                 {
+                    if (gain < 1f)
+                    {
+                        Scale(pcm, gain);
+                    }
+
                     _buffer?.AddSamples(pcm, 0, pcm.Length);
                 }
             }

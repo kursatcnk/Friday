@@ -343,6 +343,12 @@ public sealed class FridaySettings
     /// <summary>Sohbetler D:\Friday\data\chats altında tutulur (sohbet listesi, arama, "Bugün ne konuştuk?").</summary>
     public bool KeepHistory { get; set; } = true;
 
+    /// <summary>
+    /// Geri sar: bilgisayar sesinin son 2 dakikası yalnızca bellekte tutulur; "videoda az önce ne dedi?" diye sorulabilir.
+    /// Ses diske yazılmaz, gönderilmez. Kapatılınca tampon silinir.
+    /// </summary>
+    public bool RewindEnabled { get; set; } = true;
+
     /// <summary>"Bu videoyu çevir" komutunun açacağı LinguaFlow.</summary>
     public string LinguaFlowPath { get; set; } = @"E:\Github\LinguaFlow\artifacts\publish\win-x64\LinguaFlow.Desktop.exe";
 

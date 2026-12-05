@@ -352,7 +352,14 @@ public static partial class AgentPlan
         "işaretledim", "işaretliyorum", "siliyorum", "sildim", "iptal ettim", "iptal ediyorum", "kaldırdım", "kaldırıyorum",
         "devam ediyoruz", "kaldığın yerden devam", "uzatıyorum", "aktarıyorum", "kaydedildi", "hafızaya alındı", "kontrol ettim", "baktım",
         // Bakacağını söyleyip bakmamak da aynı kaçamak: "Hemen kontrol ediyorum Patron." deyip tur bitiyordu.
-        "kontrol ediyorum", "kontrol edeyim", "kontrol edeceğim", "bakıyorum", "bakayım", "bakacağım"
+        "kontrol ediyorum", "kontrol edeyim", "kontrol edeceğim", "bakıyorum", "bakayım", "bakacağım",
+        // İngilizce konuşma modu (bkz. LanguageMode): ölçümde "I will set a reminder…" deyip araç çağırmadı.
+        "i will set", "i'll set", "i've set", "i have set", "i set a", "i will remind", "i'll remind", "i will add", "i'll add",
+        "i've added", "i have added", "i added", "i've noted", "i have noted", "i will note", "i'll note", "i've saved", "i have saved",
+        "i will save", "i'll save", "i've scheduled", "i have scheduled", "i've created", "i have created", "reminder is set",
+        "reminder has been set", "timer is set", "timer has been set", "i'll let you know", "i will let you know",
+        "i'm setting", "i am setting", "i'm adding", "i am adding", "i'm saving", "i am saving", "i'm creating", "i'll create", "i will create",
+        "i'm starting", "i've started", "i have started", "i'll start", "i will start", "timer set", "reminder set", "added to your", "saved to your"
     ];
 
     /// <summary>Kullanıcının, Friday'in daha önce yaptığı bir işi sorduğu kalıplar ("listeye ne ekledin?").</summary>
@@ -367,7 +374,8 @@ public static partial class AgentPlan
     /// </summary>
     public static bool ClaimsAction(string sentence)
     {
-        var text = sentence.ToLower(CultureInfo.GetCultureInfo("tr-TR"));
+        // İngilizce de denetlenir: Türkçe küçük harfte "I" "ı" olur ve "i've set" hiç eşleşmezdi.
+        var text = sentence.ToLower(CultureInfo.GetCultureInfo("tr-TR")) + " " + sentence.ToLowerInvariant();
         return Claims.Any(phrase => text.Contains(phrase, StringComparison.Ordinal)) || NamedTool().IsMatch(text);
     }
 
@@ -398,7 +406,10 @@ public static partial class AgentPlan
         (["sessiz", "rahatsız", "bildirim"], "rahatsiz_etme"),
         (["not ettim", "not aldım", "notunu", "not düştüm", "kenara yazdım", "kenara not", "not edeceğim", "not ediyorum", "notlarına", "yazdım bile"], "not"),
         (["hatırlatıcı", "hatırlatırım", "hatırlatacağım", "hatırlatıyorum", "haber vereceğim", "haber veririm", "uyandır", "dürt", "seslen",
-          "uyar", "bilgilendir", "alarm", "hatırlatma"], "hatirlatici"),
+          "uyar", "bilgilendir", "alarm", "hatırlatma", "remind", "let you know"], "hatirlatici"),
+        (["timer"], "zamanlayici"),
+        (["your list", "shopping list", "to your"], "liste"),
+        (["noted", " note"], "not"),
         (["hafızama", "aklımda", "aklıma", "hatırlayacağım", "unutmayacağım", "kaydettim", "kaydedeceğim", "kaydediyorum"], "hatirla"),
         (["taslağ", "taslak", "e-posta", "eposta", "maili"], "eposta_taslagi"),
         (["odak", "odağ", "mola", "pomodoro", "sayac", "sayaç", "beklet", "duraklat", "askıya al", "beklemeye al", "kaldığın yerden"], "ritim")
@@ -407,7 +418,7 @@ public static partial class AgentPlan
     /// <summary>Bir iddia cümlesinin denk geldiği araçlar, en belirginden başlayarak; tanınmazsa boş.</summary>
     public static IReadOnlyList<string> ClaimedTools(string text)
     {
-        var lower = text.ToLower(CultureInfo.GetCultureInfo("tr-TR"));
+        var lower = text.ToLower(CultureInfo.GetCultureInfo("tr-TR")) + " " + text.ToLowerInvariant();
         return [.. ClaimTools.Where(item => item.Phrases.Any(phrase => lower.Contains(phrase, StringComparison.Ordinal))).Select(item => item.Tool)
             .Concat(NamedTool().Matches(lower).Select(match => match.Groups["n"].Value)).Distinct()];
     }

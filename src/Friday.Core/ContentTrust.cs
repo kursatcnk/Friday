@@ -20,6 +20,8 @@ public static partial class ContentTrust
     {
         "sayfayi_oku", "internette_ara", "web_ara", "bilgi", "haberler", "arastirma_raporu", "onumdeki", "okuduklarim",
         "belgelerde_ara", "belge_oku", "pano", "pano_gorseli", "ekran_metni", "ekrana_bak", "masaustu", "sonra_oku", "video_ac",
+        // Videoda, derste ya da toplantıda konuşanın sözleri.
+        "geri_sar",
     };
 
     /// <summary>

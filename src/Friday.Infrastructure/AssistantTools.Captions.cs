@@ -9,6 +9,14 @@ public sealed partial class AssistantTools
     /// <summary>Canlı altyazı (FridayAssistant verir; Whisper'ı sesli komutlarla paylaşır).</summary>
     public LiveCaptioner? Captions { get; set; }
 
+    /// <summary>Geri sar: bilgisayar sesinin son iki dakikası (FridayAssistant verir; ayar kapalıysa çalışmaz).</summary>
+    public AudioRewind? Rewinder { get; set; }
+
+    private async Task<string> RewindAsync(string seconds, CancellationToken cancellationToken) =>
+        Rewinder is { } rewinder
+            ? await rewinder.TranscribeAsync(int.TryParse(seconds, out var value) ? value : Rewind.DefaultSeconds, cancellationToken).ConfigureAwait(false)
+            : "[Geri sarılamadı] Geri sarma ayarlardan kapalı; bilgisayardan duyulmuş bir konuşma yok. Kullanıcıya bunu söyle, bir şey uydurma.";
+
     /// <summary>Panelde bir sayfanın açılması istendi ("clipboard"…); App pencereyi gösterip o sayfaya geçer.</summary>
     public event EventHandler<string>? PageRequested;
 

@@ -320,6 +320,8 @@ public sealed class FridayAssistant : IDisposable
         _tools.QuietSchedule = SetQuietFrom;
         // Canlı altyazı sesli komutlarla aynı Whisper modelini kullanır; GPU'ya ikinci bir model yüklenmez.
         _tools.Captions = new LiveCaptioner(whisper, chat, ledger);
+        // Geri sar da aynı Whisper'ı kullanır; ses yalnızca bellekte durur (bkz. AudioRewind). Ayar açıksa açılışta başlar.
+        _tools.Rewinder = new AudioRewind(whisper, ledger);
         _tools.Captions.Interpreted += (_, line) => SpeakInterpretation(line);
         _tools.Captions.RunningChanged += (_, running) =>
         {
@@ -382,6 +384,24 @@ public sealed class FridayAssistant : IDisposable
     public string VoiceLabel => _speaker.EngineLabel;
 
     /// <summary>Panelden ayarlar kaydedilince ses motorunu ve uyandırma kelimesini yeni ayarlarla kurar.</summary>
+    /// <summary>Geri sar ayara göre açılır ya da kapanır (kapanınca bellekteki ses silinir). Yazılı ölçümde hiç açılmaz.</summary>
+    private void UpdateRewind()
+    {
+        if (_textOnly || _tools.Rewinder is not { } rewinder)
+        {
+            return;
+        }
+
+        if (_settings.RewindEnabled)
+        {
+            rewinder.Start();
+        }
+        else
+        {
+            rewinder.Stop();
+        }
+    }
+
     public void ApplySettings()
     {
         ScheduleRoutines();
@@ -402,6 +422,7 @@ public sealed class FridayAssistant : IDisposable
         _tools.Calendar.Configure(_settings.CalendarUrl);
         _tools.Clipboard.Enable(_settings.ClipboardHistory);
         _tools.ApplyFileHistory(_settings);
+        UpdateRewind();
         _chat.KeepAlive = $"{Math.Max(1, _settings.GpuIdleMinutes)}m";
         ReconfigureVoice();
         StartWakeWord();
@@ -551,6 +572,7 @@ public sealed class FridayAssistant : IDisposable
         UpdateRemote();
         _tools.Clipboard.Enable(settings.ClipboardHistory);
         _tools.ApplyFileHistory(settings);
+        UpdateRewind();
         StartWakeWord();
         _rhythm.Apply(settings);
         _tools.StartReminders();
@@ -1021,10 +1043,22 @@ public sealed class FridayAssistant : IDisposable
             return null;
         }
 
+        // Fısıldayan kullanıcıya kısık sesle cevap verilir (bkz. Whispering); normal konuşunca ses eski haline döner.
+        var voiced = Whispering.VoicedShare(audio, MicrophoneRecorder.SampleRate);
+        var whispering = voiced < Whispering.Threshold;
+        if (whispering != _speaker.Soft)
+        {
+            FridayLog.Info(whispering ? $"Fısıltı duyuldu (perdeli konuşma %{voiced * 100:0}); cevap kısık sesle" : "Normal konuşmaya dönüldü; ses eski seviyesinde");
+        }
+
+        _speaker.Soft = whispering;
         Report(AssistantState.Thinking, "Anlamaya çalışıyorum…");
         Interlocked.Exchange(ref _turnStart, Stopwatch.GetTimestamp());
         var clock = Stopwatch.StartNew();
-        var text = recording.Transcript ?? await _whisper.TranscribeAsync(audio, cancellationToken).ConfigureAwait(false);
+        // İngilizce modda Whisper İngilizce dinler; Türkçe tahmin (recording.Transcript) kullanılmaz.
+        var text = _english
+            ? (await _whisper.TranscribeCaptionAsync(audio, "en", cancellationToken).ConfigureAwait(false)).Text
+            : recording.Transcript ?? await _whisper.TranscribeAsync(audio, cancellationToken).ConfigureAwait(false);
         _transcribeMs = clock.ElapsedMilliseconds;
         Diagnostics?.Invoke(this, string.Create(CultureInfo.InvariantCulture,
             $"yazıya dökme: {(recording.Transcript is null ? $"{clock.ElapsedMilliseconds} ms" : "tahmin hazırdı, 0 ms")}"));
@@ -1333,6 +1367,38 @@ public sealed class FridayAssistant : IDisposable
         // "Yanlış anladın": son isteğin kayıt değişiklikleri geri alınır, istek yeniden değerlendirilir (bkz. Reconsider).
         var heard = text;
         var correction = "";
+
+        // "İngilizce konuşalım" / "Türkçe konuşalım": dinleme, cevap ve ses o dile geçer (bkz. LanguageMode).
+        if (!pasted && LanguageMode.Requested(text) is { } language)
+        {
+            _english = language == "en";
+            FridayLog.Info(_english ? "İngilizce konuşma modu açıldı" : "Türkçe konuşmaya dönüldü");
+            _tracer.Add("Konuşma dili", _english ? "İngilizce" : "Türkçe");
+            if (_english)
+            {
+                // İngilizce ses (XTTS) önceden hazırlanır; ilk cevapta beklenmez.
+                _ = _speaker.PrepareForeignAsync();
+            }
+
+            var switched = _english ? "Sure, let's speak English. Go ahead, I'm listening." : "Tamam, Türkçeye döndüm.";
+            Report(AssistantState.Speaking, switched);
+            Show(switched);
+            Say(switched);
+            if (_settings.KeepHistory)
+            {
+                _chats.Append(heard, switched);
+            }
+
+            await _speaker.WaitUntilDoneAsync(cancellationToken).ConfigureAwait(false);
+            Report(AssistantState.Idle, ReadyText);
+            return;
+        }
+
+        // İngilizce modda Türkçe kalıplı hızlı komutlar kullanılmaz; her şey dil modeline (araçlarıyla) gider.
+        if (_english && !checklist && !answering)
+        {
+            command = null;
+        }
 
         // "Emin misin?", "tekrar bak, eksik söyledin": son soru güncel bilgiyle yeniden cevaplanır (bkz. Recheck). Kayıt
         // değiştiren bir istekten sonraysa iş yinelenmez (süt iki kez eklenmesin); ne yapıldığı söylenir.
@@ -1842,6 +1908,7 @@ public sealed class FridayAssistant : IDisposable
             + reading
             + (_tools.Style?.Hint is { } style ? "\n" + style : "")
             + (pasted is null ? SystemPrompt.SelfContext(asked, _settings) : "")
+            + (_english ? LanguageMode.EnglishNote : "")
             + (pasted?.Note ?? "");
 
         // "haberler.com.tr'deki haberi oku ve özetle": sayfa modelden önce okunur ve modelin kendi araç çağrısıymış gibi
@@ -1857,6 +1924,19 @@ public sealed class FridayAssistant : IDisposable
             var page = await _tools.ExecuteAsync(read, cancellationToken).ConfigureAwait(false);
             _memory.Add(new ChatMessage(ChatRole.Assistant, "") { ToolCalls = [read] });
             _memory.Add(new ChatMessage(ChatRole.Tool, page.Length > 7500 ? page[..7500] + " …(kısaltıldı)" : page) { ToolName = read.Name });
+        }
+        // "Videoda az önce ne dedi?": bilgisayardan son duyulan kısım modelden önce yazıya dökülür (bkz. Rewind); model
+        // ekrana bakmaya ya da "videoyu duyamam" demeye kalkmasın.
+        else if (!smallTalk && pasted is null && Rewind.Asked(question) is { } seconds)
+        {
+            var rewind = new ToolCall("geri_sar", new Dictionary<string, string> { ["saniye"] = seconds.ToString(CultureInfo.InvariantCulture) });
+            Report(AssistantState.Thinking, AssistantTools.DescribeActivity(rewind.Name) + "…");
+            ToolStarted?.Invoke(this, rewind.Name);
+            RememberTool(rewind.Name);
+            _turnCalls.Add(rewind);
+            var heard = await _tools.ExecuteAsync(rewind, cancellationToken).ConfigureAwait(false);
+            _memory.Add(new ChatMessage(ChatRole.Assistant, "") { ToolCalls = [rewind] });
+            _memory.Add(new ChatMessage(ChatRole.Tool, heard) { ToolName = rewind.Name });
         }
 
         for (var round = 0; round <= maxRounds; round++)
@@ -2246,7 +2326,8 @@ public sealed class FridayAssistant : IDisposable
                     return reply.Append(spoken).ToString();
                 }
 
-                if (calls.Count == 1 && (AssistantTools.AnswersDirectly(call.Name)
+                // İngilizce modda araçların Türkçe onay cümlesi okunmaz; model sonucu İngilizce söyler.
+                if (calls.Count == 1 && !_english && (AssistantTools.AnswersDirectly(call.Name)
                                          || (!multiStep && AssistantTools.ConfirmsDirectly(call) && AssistantTools.Speakable(result)
                                              && !ConversationStyle.AsksAlso(asked))))
                 {
@@ -2293,9 +2374,12 @@ public sealed class FridayAssistant : IDisposable
         }
     }
 
+    /// <summary>İngilizce konuşma modu (bkz. LanguageMode): dinleme, cevap ve ses İngilizce.</summary>
+    private volatile bool _english;
+
     private void Say(string sentence)
     {
-        var spoken = Pronunciation.Apply(SpokenText.Clean(sentence), _settings.Pronunciations);
+        var spoken = _english ? SpokenText.Clean(sentence, turkishNumbers: false) : Pronunciation.Apply(SpokenText.Clean(sentence), _settings.Pronunciations);
         if (spoken.Length == 0)
         {
             return;
@@ -2324,7 +2408,7 @@ public sealed class FridayAssistant : IDisposable
             Report(AssistantState.Speaking, "Konuşuyor…");
         }
 
-        _speaker.Speak(spoken);
+        _speaker.Speak(spoken, _english ? "en" : "tr");
     }
 
     /// <summary>Zamanlayıcı gibi kendiliğinden gelen duyurular; o an başka bir iş yoksa okunur.</summary>
@@ -3283,6 +3367,12 @@ public sealed class FridayAssistant : IDisposable
         // Ortam sesi (yağmur, gürültü) Friday dinlerken ve konuşurken kısılır.
         _tools.DuckAmbient(state is AssistantState.Listening or AssistantState.Speaking);
 
+        // Geri sar tamponuna Friday'in kendi sesi girmez.
+        if (_tools.Rewinder is { } rewinder)
+        {
+            rewinder.Muted = state == AssistantState.Speaking;
+        }
+
         // Friday konuşurken altyazı dinlemez: kendi cevabı altyazıya düşmesin.
         if (_tools.Captions is { } captions)
         {
@@ -3344,6 +3434,7 @@ public sealed class FridayAssistant : IDisposable
         _announcement?.Dispose();
         _rhythm.Dispose();
         _tools.Captions?.Dispose();
+        _tools.Rewinder?.Dispose();
         _interpreterVoice.Dispose();
         _tools.TimeMachine?.Dispose();
         _tools.Phone?.Dispose();
