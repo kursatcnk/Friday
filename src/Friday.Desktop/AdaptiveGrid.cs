@@ -16,6 +16,9 @@ public sealed class AdaptiveGrid : Panel
     public static readonly DependencyProperty GapProperty = DependencyProperty.Register(
         nameof(Gap), typeof(double), typeof(AdaptiveGrid), new FrameworkPropertyMetadata(14.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+    public static readonly DependencyProperty RowGapProperty = DependencyProperty.Register(
+        nameof(RowGap), typeof(double), typeof(AdaptiveGrid), new FrameworkPropertyMetadata(double.NaN, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
     public static readonly DependencyProperty MaxColumnsProperty = DependencyProperty.Register(
         nameof(MaxColumns), typeof(int), typeof(AdaptiveGrid), new FrameworkPropertyMetadata(4, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
@@ -26,12 +29,21 @@ public sealed class AdaptiveGrid : Panel
         set => SetValue(MinItemWidthProperty, value);
     }
 
-    /// <summary>Kartlar arasındaki boşluk (yatay ve dikey).</summary>
+    /// <summary>Kartlar arasındaki boşluk (yatay; <see cref="RowGap"/> verilmezse dikey de).</summary>
     public double Gap
     {
         get => (double)GetValue(GapProperty);
         set => SetValue(GapProperty, value);
     }
+
+    /// <summary>Satırlar arasındaki boşluk. Kutusuz, üst çizgili bölümlerde yatay boşluktan küçük olur.</summary>
+    public double RowGap
+    {
+        get => (double)GetValue(RowGapProperty);
+        set => SetValue(RowGapProperty, value);
+    }
+
+    private double VerticalGap => double.IsNaN(RowGap) ? Gap : RowGap;
 
     public int MaxColumns
     {
@@ -69,7 +81,7 @@ public sealed class AdaptiveGrid : Panel
             _rowHeights.Add(row);
         }
 
-        var height = _rowHeights.Sum() + (Gap * Math.Max(0, _rowHeights.Count - 1));
+        var height = _rowHeights.Sum() + (VerticalGap * Math.Max(0, _rowHeights.Count - 1));
         var width = double.IsInfinity(availableSize.Width) ? (itemWidth * columns) + (Gap * (columns - 1)) : availableSize.Width;
         return new Size(width, height);
     }
@@ -84,7 +96,7 @@ public sealed class AdaptiveGrid : Panel
             var row = index / columns;
             if (index % columns == 0 && row > 0)
             {
-                y += _rowHeights[row - 1] + Gap;
+                y += _rowHeights[row - 1] + VerticalGap;
             }
 
             var height = row < _rowHeights.Count ? _rowHeights[row] : children[index].DesiredSize.Height;

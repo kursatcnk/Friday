@@ -185,6 +185,9 @@ internal static class Snapshot
         home.ShowCountdowns([new Reminder("c1", now.AddMinutes(7).AddSeconds(18), "Çayı demle", now.AddMinutes(-2.7)), new Reminder("c2", now.AddMinutes(24), "", now.AddMinutes(-1))], now);
         RenderPanel(home, folder, "panel-today");
         RenderPanel(home, folder, "panel-today-full", 1700);
+        // Dar pencere (kenar çubuğu simgeye iner) ve geniş ekran (kartlar iki sütuna akar).
+        RenderPanel(home, folder, "panel-today-narrow", 1100, 780);
+        RenderPanel(home, folder, "panel-today-wide", 1100, 1600);
 
         var intro = new PanelViewModel(new FridaySettings(), new PanelActions()) { State = AssistantState.Idle, StatusText = "Hazır" };
         RenderPanel(intro, folder, "panel-today-intro");
@@ -213,6 +216,7 @@ internal static class Snapshot
         panel.IsToday = false;
         panel.IsChat = true;
         RenderPanel(panel, folder, "panel-chat");
+        RenderPanel(panel, folder, "panel-chat-narrow", 660, 780);
 
         panel.ChatSearch = "muayene";
         panel.RefreshChats();
@@ -357,6 +361,7 @@ internal static class Snapshot
         panel.IsAutomations = false;
         panel.IsSettings = true;
         RenderPanel(panel, folder, "panel-settings");
+        RenderPanel(panel, folder, "panel-settings-narrow", 900, 780);
         Directory.Delete(chatFolder, recursive: true);
     }
 
@@ -524,9 +529,9 @@ internal static class Snapshot
         return stream.ToArray();
     }
 
-    private static void RenderPanel(PanelViewModel viewModel, string folder, string name, double height = 660)
+    private static void RenderPanel(PanelViewModel viewModel, string folder, string name, double height = 660, double width = 1020)
     {
-        var view = new PanelView { DataContext = viewModel, Width = 1020, Height = height };
+        var view = new PanelView { DataContext = viewModel, Width = width, Height = height };
         view.FreezeAnimation(1.1);
         Save(view, Path.Combine(folder, name + ".png"));
     }

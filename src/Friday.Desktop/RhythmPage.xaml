@@ -3,51 +3,36 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Friday.Desktop">
     <UserControl.Resources>
-        <Style x:Key="RhythmPills" TargetType="ListBox">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Margin" Value="-3,0,0,0"/>
-            <Setter Property="ItemContainerStyle" Value="{StaticResource PillItem}"/>
-            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
-            <Setter Property="ItemsPanel">
-                <Setter.Value>
-                    <ItemsPanelTemplate>
-                        <WrapPanel/>
-                    </ItemsPanelTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="StatTile" TargetType="Border" BasedOn="{StaticResource Card}">
-            <Setter Property="Margin" Value="6,0"/>
-            <Setter Property="Padding" Value="16,14"/>
-        </Style>
+        <Style x:Key="RhythmPills" TargetType="ListBox" BasedOn="{StaticResource PillList}"/>
+        <Style x:Key="StatTile" TargetType="Border" BasedOn="{StaticResource Stat}"/>
         <Style x:Key="HowTitle" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Margin" Value="0,8,0,4"/>
         </Style>
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="36,4,24,24">
-        <StackPanel Margin="0,0,12,0" MaxWidth="1180" HorizontalAlignment="Stretch">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="{DynamicResource PageGutter}" MaxWidth="1180" HorizontalAlignment="Left">
 
             <!-- ================= Şu an: büyük halka ve canlı sayaç ================= -->
-            <Border Style="{StaticResource Card}" Padding="28,24" Margin="0,0,0,14">
+            <!-- Kutusuz: sayfanın başı halka ve cümle. -->
+            <Border Padding="0,4,0,28">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Grid Width="200" Height="200" Margin="0,0,30,0">
-                        <local:ProgressDial Progress="{Binding DialProgress}" Color="{Binding DialColor}" Thickness="5"/>
+                    <Grid Width="176" Height="176" Margin="0,0,32,0" VerticalAlignment="Top">
+                        <local:ProgressDial Progress="{Binding DialProgress}" Color="{Binding DialColor}" Thickness="4"/>
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding DialClock}" FontFamily="{StaticResource DisplayFont}" FontSize="42" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding DialClock}" FontFamily="{StaticResource DisplayFont}" FontSize="38" FontWeight="Normal"
                                        HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular"/>
                             <TextBlock Text="{Binding DialCaption}" Style="{StaticResource Caption}" HorizontalAlignment="Center" FontSize="12"/>
                         </StackPanel>
                     </Grid>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="Şu an" Style="{StaticResource Label}" Margin="0"/>
-                        <TextBlock Text="{Binding DialLabel}" FontFamily="{StaticResource DisplayFont}" FontSize="30" FontWeight="SemiBold" Margin="0,2,0,8"/>
+                        <TextBlock Text="{Binding DialLabel}" FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="SemiBold" Margin="0,2,0,6" TextWrapping="Wrap"/>
                         <TextBlock Text="{Binding DialSentence}" Style="{StaticResource Body}" FontSize="13.5" LineHeight="21" MaxWidth="480" HorizontalAlignment="Left"/>
 
                         <!-- Kipe göre düğmeler. -->
@@ -57,53 +42,53 @@
                             <TextBlock Text="Ne üzerinde çalışacaksın? (isteğe bağlı)" Foreground="{DynamicResource FaintBrush}" Margin="12,0,0,0" VerticalAlignment="Center"
                                        IsHitTestVisible="False" Visibility="{Binding FocusTaskText, Converter={StaticResource TextHidden}}"/>
                         </Grid>
-                        <WrapPanel Margin="-4,8,0,0" Visibility="{Binding IsWorkMode, Converter={StaticResource Visible}}">
-                            <Button Style="{StaticResource AccentButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="mola" Padding="16,9">
+                        <WrapPanel Margin="0,8,0,0" Visibility="{Binding IsWorkMode, Converter={StaticResource Visible}}">
+                            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="mola" Padding="16,9">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Icon}" Text="&#xEC32;" FontSize="12" Margin="0,0,8,0" Foreground="{DynamicResource AccentInkBrush}"/>
                                     <TextBlock Text="Mola ver" FontWeight="SemiBold" Foreground="{DynamicResource AccentInkBrush}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="odak:25" Content="25 dk odak"/>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="odak:50" Content="50 dk odak"/>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="odak:90" Content="90 dk odak"/>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="pomodoro:4" Content="4 pomodoro"
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="odak:25" Content="25 dk odak"/>
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="odak:50" Content="50 dk odak"/>
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="odak:90" Content="90 dk odak"/>
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="pomodoro:4" Content="4 pomodoro"
                                     ToolTip="25 dk odak + 5 dk mola, dört tur; duraklatılabilir, her an bitirilebilir"/>
-                            <Border Margin="4" CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource LineBrush}" Background="{DynamicResource SurfaceRaisedBrush}">
+                            <Border Margin="0,0,8,8" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource ControlBorderBrush}" Background="{DynamicResource ControlBrush}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBox Text="{Binding CustomFocusMinutes, UpdateSourceTrigger=PropertyChanged}" Width="44" BorderThickness="0" Background="Transparent"
                                              VerticalAlignment="Center" HorizontalContentAlignment="Center" ToolTip="Dakika (5–240)"/>
-                                    <Button Style="{StaticResource GhostButton}" BorderThickness="0" Content="dk odak" Command="{Binding StartCustomFocusCommand}" Padding="4,8,12,8"/>
+                                    <Button Style="{StaticResource GhostButton}" BorderThickness="0" Background="Transparent" Content="dk odak" Command="{Binding StartCustomFocusCommand}" Padding="4,6,12,6"/>
                                 </StackPanel>
                             </Border>
                         </WrapPanel>
-                        <WrapPanel Margin="-4,16,0,0" Visibility="{Binding IsFocusMode, Converter={StaticResource Visible}}">
-                            <Button Style="{StaticResource AccentButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="duraklat" Padding="16,9" Content="Duraklat"
+                        <WrapPanel Margin="0,16,0,0" Visibility="{Binding IsFocusMode, Converter={StaticResource Visible}}">
+                            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="duraklat" Padding="16,9" Content="Duraklat"
                                     Visibility="{Binding FocusPaused, Converter={StaticResource Hidden}}"/>
-                            <Button Style="{StaticResource AccentButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="devam" Padding="16,9" Content="Devam et"
+                            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="devam" Padding="16,9" Content="Devam et"
                                     Visibility="{Binding FocusPaused, Converter={StaticResource Visible}}"/>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="uzat:10" Content="+10 dk"
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="uzat:10" Content="+10 dk"
                                     ToolTip="Odağı 10 dakika uzat"/>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="odakbitti" Content="Odağı bitir"
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="odakbitti" Content="Odağı bitir"
                                     Visibility="{Binding SeriesActive, Converter={StaticResource Hidden}}"/>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="seribitti" Content="Seriyi bitir"
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="seribitti" Content="Seriyi bitir"
                                     Visibility="{Binding SeriesActive, Converter={StaticResource Visible}}"/>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="mola" Content="Mola ver"/>
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="mola" Content="Mola ver"/>
                         </WrapPanel>
-                        <WrapPanel Margin="-4,16,0,0" Visibility="{Binding IsBreakMode, Converter={StaticResource Visible}}">
-                            <Button Style="{StaticResource AccentButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="molabitti" Padding="16,9" Content="Moladan döndüm"
+                        <WrapPanel Margin="0,16,0,0" Visibility="{Binding IsBreakMode, Converter={StaticResource Visible}}">
+                            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="molabitti" Padding="16,9" Content="Moladan döndüm"
                                     Visibility="{Binding SeriesActive, Converter={StaticResource Hidden}}"/>
-                            <Button Style="{StaticResource AccentButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="molabitti" Padding="16,9" Content="Sıradaki tura geç"
+                            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="molabitti" Padding="16,9" Content="Sıradaki tura geç"
                                     Visibility="{Binding SeriesActive, Converter={StaticResource Visible}}"/>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="molauzat:5" Content="+5 dk"
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="molauzat:5" Content="+5 dk"
                                     ToolTip="Molayı 5 dakika uzat"/>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding RhythmCommand}" CommandParameter="Nefes egzersizi yapalım" Content="Nefes egzersizi"/>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding RhythmCommand}" CommandParameter="Esneme yapalım" Content="Esneme"/>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding ControlCommand}" CommandParameter="seribitti" Content="Seriyi bitir"
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding RhythmCommand}" CommandParameter="Nefes egzersizi yapalım" Content="Nefes egzersizi"/>
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding RhythmCommand}" CommandParameter="Esneme yapalım" Content="Esneme"/>
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="seribitti" Content="Seriyi bitir"
                                     Visibility="{Binding SeriesActive, Converter={StaticResource Visible}}"/>
                         </WrapPanel>
-                        <WrapPanel Margin="-4,16,0,0" Visibility="{Binding IsOffMode, Converter={StaticResource Visible}}">
-                            <Button Style="{StaticResource AccentButton}" Margin="4" Command="{Binding EnableRhythmCommand}" Padding="16,9" Content="Ritim koçunu aç"/>
+                        <WrapPanel Margin="0,16,0,0" Visibility="{Binding IsOffMode, Converter={StaticResource Visible}}">
+                            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,8" Command="{Binding EnableRhythmCommand}" Padding="16,9" Content="Ritim koçunu aç"/>
                         </WrapPanel>
 
                         <TextBlock Text="{Binding RhythmNote}" Foreground="{DynamicResource CalmBrush}" Margin="0,8,0,0"
@@ -132,19 +117,19 @@
             </Border>
 
             <!-- ================= Hedef, seri ve odak sesi ================= -->
-            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+            <Border Style="{StaticResource Section}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="28"/>
+                        <ColumnDefinition Width="40"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="Günlük odak hedefi" Style="{StaticResource SectionTitle}"/>
                         <TextBlock Text="{Binding GoalText}" Style="{StaticResource Body}" Margin="0,6,0,10"/>
-                        <Grid Height="10" Margin="0,0,0,10">
-                            <Border CornerRadius="5" Background="{DynamicResource LineBrush}"/>
-                            <Border CornerRadius="5" HorizontalAlignment="Left" Background="{DynamicResource AccentBrush}">
+                        <Grid Height="4" Margin="0,0,0,14">
+                            <Border CornerRadius="2" Background="{DynamicResource TrackBrush}"/>
+                            <Border CornerRadius="2" HorizontalAlignment="Left" Background="{DynamicResource AccentBrush}">
                                 <Border.Width>
                                     <MultiBinding Converter="{StaticResource Fraction}">
                                         <Binding Path="GoalFraction"/>
@@ -159,9 +144,9 @@
                         <TextBlock Text="Odakta ses" Style="{StaticResource Caption}" Margin="0,0,0,6"/>
                         <ListBox Style="{StaticResource RhythmPills}" ItemsSource="{Binding FocusSoundOptions}" SelectedItem="{Binding SelectedFocusSound}" HorizontalAlignment="Left"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="2" MinWidth="230">
+                    <StackPanel Grid.Column="2" MinWidth="220" MaxWidth="300">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE945;" FontSize="16" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE945;" FontSize="14" Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" Margin="0,0,8,4"/>
                             <TextBlock Text="Seri" Style="{StaticResource SectionTitle}"/>
                         </StackPanel>
                         <TextBlock Text="{Binding StreakText}" Style="{StaticResource Body}" Margin="0,6,0,14" TextWrapping="Wrap" MaxWidth="260" HorizontalAlignment="Left"/>
@@ -177,9 +162,18 @@
             </Border>
 
             <!-- ================= Bugün ================= -->
-            <TextBlock Text="Bugün" Style="{StaticResource SectionTitle}" Margin="2,6,0,4"/>
-            <TextBlock Text="{Binding RhythmSummary}" Style="{StaticResource Body}" Margin="2,0,0,12" TextWrapping="Wrap"/>
-            <UniformGrid Columns="5" Margin="-6,0,-6,14">
+            <Border Style="{StaticResource Section}" Padding="0,16,0,8">
+                <StackPanel>
+                    <TextBlock Text="Bugün" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="{Binding RhythmSummary}" Style="{StaticResource Body}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+            <ItemsControl Margin="0,8,0,28" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <local:AdaptiveGrid MinItemWidth="128" Gap="16" RowGap="16" MaxColumns="5"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <Border Style="{StaticResource StatTile}">
                     <StackPanel>
                         <TextBlock Text="Bilgisayar başında" Style="{StaticResource Caption}"/>
@@ -214,28 +208,28 @@
                             <TextBlock Text="Su (bardak)" Style="{StaticResource Caption}"/>
                             <TextBlock Text="{Binding RhythmWater}" Style="{StaticResource StatValue}"/>
                         </StackPanel>
-                        <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="7" ToolTip="Bir bardak su içtim"
+                        <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="7" Margin="0,0,-8,0" ToolTip="Bir bardak su içtim"
                                 Command="{Binding RhythmCommand}" CommandParameter="Su içtim">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="11"/>
                         </Button>
                     </Grid>
                 </Border>
-            </UniformGrid>
+            </ItemsControl>
 
             <!-- ================= Günün akışı ================= -->
-            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+            <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <TextBlock Text="Günün akışı" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
                     <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Bilgisayar başında geçen her aralık bir çubuk; aradaki boşluklar molaların."/>
                     <local:RhythmTimeline Segments="{Binding RhythmSegments}" Now="{Binding RhythmNow}" Margin="0,16,0,4"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <WrapPanel Margin="0,6,0,0">
                         <Rectangle Width="12" Height="6" RadiusX="3" RadiusY="3" Fill="{DynamicResource FaintBrush}" VerticalAlignment="Center"/>
                         <TextBlock Text="Çalışma" Style="{StaticResource Caption}" Margin="6,0,16,0"/>
                         <Rectangle Width="12" Height="6" RadiusX="3" RadiusY="3" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                         <TextBlock Text="Odak oturumu" Style="{StaticResource Caption}" Margin="6,0,16,0"/>
                         <Rectangle Width="12" Height="6" RadiusX="3" RadiusY="3" Stroke="{DynamicResource LineStrongBrush}" StrokeThickness="1" VerticalAlignment="Center"/>
                         <TextBlock Text="Boşluk = mola ya da uzakta" Style="{StaticResource Caption}" Margin="6,0,0,0"/>
-                    </StackPanel>
+                    </WrapPanel>
                     <!-- Bugünkü odak oturumları ve işleri. -->
                     <StackPanel Margin="0,16,0,0" Visibility="{Binding HasFocusSessions, Converter={StaticResource Visible}}">
                         <TextBlock Text="{Binding FocusSessionsSummary}" Style="{StaticResource Body}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
@@ -260,7 +254,7 @@
             </Border>
 
             <!-- ================= Son 7 gün ================= -->
-            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+            <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <Grid Margin="0,0,0,4">
                         <TextBlock Text="Son 7 gün" Style="{StaticResource SectionTitle}"/>
@@ -275,11 +269,11 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type local:WeekBarView}">
-                                <StackPanel Margin="8,0">
+                                <StackPanel Margin="6,0">
                                     <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,0,0,4"/>
                                     <Grid Height="110" ToolTip="{Binding FocusLabel}">
-                                        <Border x:Name="Bar" Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="3" Background="{DynamicResource TrackBrush}"/>
-                                        <Border Height="{Binding FocusHeight}" VerticalAlignment="Bottom" CornerRadius="3" Background="{DynamicResource AccentBrush}"/>
+                                        <Border x:Name="Bar" Height="{Binding Height}" VerticalAlignment="Bottom" MaxWidth="36" CornerRadius="2,2,0,0" Background="{DynamicResource TrackBrush}"/>
+                                        <Border Height="{Binding FocusHeight}" VerticalAlignment="Bottom" MaxWidth="36" CornerRadius="2,2,0,0" Background="{DynamicResource AccentBrush}"/>
                                     </Grid>
                                     <TextBlock x:Name="Day" Text="{Binding Day}" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                                 </StackPanel>
@@ -302,11 +296,11 @@
             </Border>
 
             <!-- ================= Nasıl çalışır ================= -->
-            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+            <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <Grid>
                         <TextBlock Text="Nasıl çalışır?" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
-                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Right" Padding="10,5" Command="{Binding ToggleRhythmHelpCommand}">
+                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Right" Padding="10,3" MinHeight="26" Command="{Binding ToggleRhythmHelpCommand}">
                             <TextBlock>
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
@@ -322,26 +316,31 @@
                         </Button>
                     </Grid>
                     <StackPanel Visibility="{Binding ShowRhythmHelp, Converter={StaticResource Visible}}" Margin="0,8,0,0">
-                    <UniformGrid Columns="3" Margin="-8,0">
-                        <StackPanel Margin="8,0">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE916;" FontSize="18" Foreground="{DynamicResource SpeakingBrush}" HorizontalAlignment="Left"/>
+                    <ItemsControl Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <local:AdaptiveGrid MinItemWidth="200" Gap="32" RowGap="16" MaxColumns="3"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE916;" FontSize="16" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Left"/>
                             <TextBlock Text="1 · Ölçer" Style="{StaticResource HowTitle}"/>
                             <TextBlock Style="{StaticResource Body}" FontSize="12"
                                        Text="Yalnızca son klavye ya da fare kullanımının ne zaman olduğuna bakar. Tuşları, ekranı ya da pencereleri okumaz. 3 dakika dokunmazsan uzakta sayılırsın."/>
                         </StackPanel>
-                        <StackPanel Margin="8,0">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xEC32;" FontSize="18" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Left"/>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xEC32;" FontSize="16" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Left"/>
                             <TextBlock Text="2 · Önerir" Style="{StaticResource HowTitle}"/>
                             <TextBlock Style="{StaticResource Body}" FontSize="12"
                                        Text="Ayarladığın süre boyunca ara vermeden çalışınca, yazmayı bıraktığın bir anda mola önerir. Tam ekran oyun, film ya da sunumda araya girmez; odaktayken susar."/>
                         </StackPanel>
-                        <StackPanel Margin="8,0">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE823;" FontSize="18" Foreground="{DynamicResource CalmBrush}" HorizontalAlignment="Left"/>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE823;" FontSize="16" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Left"/>
                             <TextBlock Text="3 · Hatırlatır" Style="{StaticResource HowTitle}"/>
                             <TextBlock Style="{StaticResource Body}" FontSize="12"
                                        Text="Moladan dönünce hangi pencerede kaldığını söyler. Odak oturumu bitince günün özetini verir; her şey bu bilgisayarda kalır."/>
                         </StackPanel>
-                    </UniformGrid>
+                    </ItemsControl>
                     <TextBlock Style="{StaticResource Body}" FontSize="12" Foreground="{DynamicResource FaintBrush}" Margin="0,16,0,0" TextWrapping="Wrap"
                                Text="Sesle: &quot;Mola ver&quot;, &quot;25 dakika odaklanacağım&quot;, &quot;Moladan döndüm&quot;, &quot;Nerede kalmıştım?&quot;, &quot;Bugün ne kadar çalıştım?&quot;, &quot;Bu hafta nasıl geçti?&quot;, &quot;Odak hedefim 3 saat&quot;, &quot;Hedefime ne kadar kaldı?&quot;"/>
                     </StackPanel>

@@ -5,48 +5,53 @@
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
         <!--
-            "Grafit ve kor": sıcak nötr koyu zemin, sıcak beyaz yazı ve tek bir imza renk. Durum renkleri kürede ve
-            göstergelerde ortak: kor (dinliyor), süsen (düşünüyor), şampanya (konuşuyor), grafit (boşta).
+            Tasarım dili: özenle yapılmış bir masaüstü aracı. Sıcak nötr bir zemin, tek bir vurgu rengi (seçili öğe, ana
+            düğme, ilerleme), 4/8 piksellik boşluk düzeni ve gerçek bir yazı ölçeği. Bölümler kutu değil, üstlerindeki ince
+            bir çizgiyle ayrılır; kutu yalnızca gerçekten kap olan şeylerde (yazma alanı, açılır kart, önizleme) kullanılır.
+            Renk değerleri Theme.cs'de açık ve koyu tema için ayrı ayrı boyanır; buradakiler yalnızca ilk çizim içindir.
         -->
-        <Color x:Key="AccentColor">#FF8A5B</Color>
-        <Color x:Key="ListeningColor">#FF8A5B</Color>
-        <Color x:Key="ThinkingColor">#B9A8FF</Color>
-        <Color x:Key="SpeakingColor">#F2CC8F</Color>
-        <Color x:Key="WarningColor">#FFB86B</Color>
-        <Color x:Key="CalmColor">#7FD4B0</Color>
+        <Color x:Key="AccentColor">#DAD6CF</Color>
+        <Color x:Key="ListeningColor">#DAD6CF</Color>
+        <Color x:Key="ThinkingColor">#A9A59E</Color>
+        <Color x:Key="SpeakingColor">#EDEBE7</Color>
+        <Color x:Key="WarningColor">#E2A35E</Color>
+        <Color x:Key="CalmColor">#78C29E</Color>
 
-        <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0E0E10"/>
-        <SolidColorBrush x:Key="SidebarBrush" Color="#0B0B0D"/>
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#151517"/>
-        <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#1B1B1E"/>
-        <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#222226"/>
-        <SolidColorBrush x:Key="LineBrush" Color="#16FFFFFF"/>
-        <SolidColorBrush x:Key="LineStrongBrush" Color="#26FFFFFF"/>
-        <SolidColorBrush x:Key="TextBrush" Color="#F2F1EE"/>
-        <SolidColorBrush x:Key="MutedBrush" Color="#A3A19B"/>
-        <SolidColorBrush x:Key="FaintBrush" Color="#6E6C67"/>
+        <SolidColorBrush x:Key="AppBackgroundBrush" Color="#1C1B1A"/>
+        <SolidColorBrush x:Key="SidebarBrush" Color="#171615"/>
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#232221"/>
+        <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#292827"/>
+        <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#31302E"/>
+        <SolidColorBrush x:Key="LineBrush" Color="#17FFFFFF"/>
+        <SolidColorBrush x:Key="LineStrongBrush" Color="#2BFFFFFF"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#EDEBE7"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#A9A59E"/>
+        <SolidColorBrush x:Key="FaintBrush" Color="#8A867F"/>
         <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}"/>
-        <SolidColorBrush x:Key="AccentSoftBrush" Color="#1FFF8A5B"/>
-        <SolidColorBrush x:Key="AccentInkBrush" Color="#1A0E08"/>
-        <SolidColorBrush x:Key="UserBubbleBrush" Color="#1E1E22"/>
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#24DAD6CF"/>
+        <SolidColorBrush x:Key="AccentInkBrush" Color="#1A1918"/>
+        <SolidColorBrush x:Key="AccentTextBrush" Color="{StaticResource AccentColor}"/>
+        <SolidColorBrush x:Key="UserBubbleBrush" Color="#2A2928"/>
         <SolidColorBrush x:Key="ListeningBrush" Color="{StaticResource ListeningColor}"/>
         <SolidColorBrush x:Key="SpeakingBrush" Color="{StaticResource SpeakingColor}"/>
         <SolidColorBrush x:Key="ThinkingBrush" Color="{StaticResource ThinkingColor}"/>
         <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}"/>
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#4C9BE8"/>
-        <SolidColorBrush x:Key="DisabledBrush" Color="#2E2E32"/>
-        <SolidColorBrush x:Key="SelectedBrush" Color="#323236"/>
-        <SolidColorBrush x:Key="SelectedLineBrush" Color="#803A8EE6"/>
-        <SolidColorBrush x:Key="TrackBrush" Color="#323236"/>
-        <SolidColorBrush x:Key="ScrollThumbBrush" Color="#3A3A3F"/>
-        <SolidColorBrush x:Key="WarningSoftBrush" Color="#1FFFB86B"/>
-        <SolidColorBrush x:Key="WarningLineBrush" Color="#40FFB86B"/>
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#E0DDD7"/>
+        <SolidColorBrush x:Key="DisabledBrush" Color="#2C2B29"/>
+        <SolidColorBrush x:Key="SelectedBrush" Color="#2C2B29"/>
+        <SolidColorBrush x:Key="SelectedLineBrush" Color="#99DAD6CF"/>
+        <SolidColorBrush x:Key="TrackBrush" Color="#393836"/>
+        <SolidColorBrush x:Key="ScrollThumbBrush" Color="#474543"/>
+        <SolidColorBrush x:Key="WarningSoftBrush" Color="#1CE2A35E"/>
+        <SolidColorBrush x:Key="WarningLineBrush" Color="#40E2A35E"/>
         <SolidColorBrush x:Key="OverlayBrush" Color="#99000000"/>
-        <SolidColorBrush x:Key="HoverWashBrush" Color="#10FFFFFF"/>
-        <SolidColorBrush x:Key="DangerBrush" Color="#E5534B"/>
+        <SolidColorBrush x:Key="HoverWashBrush" Color="#0FFFFFFF"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="#E5604F"/>
         <SolidColorBrush x:Key="CalmBrush" Color="{StaticResource CalmColor}"/>
+        <SolidColorBrush x:Key="ControlBrush" Color="#201F1E"/>
+        <SolidColorBrush x:Key="ControlBorderBrush" Color="#26FFFFFF"/>
 
-        <SolidColorBrush x:Key="CardBorderBrush" Color="#1FFFFFFF"/>
+        <SolidColorBrush x:Key="CardBorderBrush" Color="#1CFFFFFF"/>
 
         <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
         <FontFamily x:Key="TextFont">Segoe UI Variable Text, Segoe UI</FontFamily>
@@ -54,6 +59,13 @@
         <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
         <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
 
+        <!--
+            Sayfa kenar boşluğu. Kenar çubuğu daralınca (dar pencere, büyük arayüz ölçeği) PanelView bunu küçültür;
+            sayfalar DynamicResource ile kullandığı için hemen uyar. Kaydırma çubuğu pencerenin kenarında kalır.
+        -->
+        <Thickness x:Key="PageGutter">32,20,32,32</Thickness>
+
+        <!-- ================= Yazı ölçeği: 11 · 12 · 13 · 14 · 16 · 22 · 28 ================= -->
         <Style x:Key="Icon" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
             <Setter Property="FontSize" Value="16"/>
@@ -61,10 +73,18 @@
             <Setter Property="HorizontalAlignment" Value="Center"/>
         </Style>
 
-        <!-- Küçük, sakin etiket: kod yazı tipi ve büyük harf yerine. -->
+        <Style x:Key="PageTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource DisplayFont}"/>
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+
+        <!-- Küçük, sakin etiket: zaman, sayı, açıklama. -->
         <Style x:Key="Caption" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource SmallFont}"/>
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="Foreground" Value="{DynamicResource FaintBrush}"/>
             <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
         </Style>
@@ -74,15 +94,16 @@
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
 
         <Style x:Key="SectionTitle" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{StaticResource DisplayFont}"/>
-            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontFamily" Value="{StaticResource TextFont}"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
 
         <Style x:Key="Body" TargetType="TextBlock">
@@ -92,47 +113,108 @@
             <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
         </Style>
 
-        <Style x:Key="Card" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Padding" Value="18"/>
-            <!-- Üzerine gelince kenar belirginleşir: kartın etkileşimli olduğu anlaşılır, renk değişmez. -->
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}"/>
-                </Trigger>
-            </Style.Triggers>
+        <!-- Ayarlar ve formlarda bir satırın solundaki ad: sabit genişlik, dar pencerede değer alt satıra geçer. -->
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Width" Value="152"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
 
-        <!-- Düz düğme: ince kenar, üzerine gelince hafifçe aydınlanır. -->
+        <!-- Büyük sayı (istatistik). İnce ağırlık: sayı göze batmadan okunur. -->
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource DisplayFont}"/>
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
+
+        <!-- ================= Yüzeyler ================= -->
+        <!-- Bölüm: kutu değil, üstte ince bir çizgi. Sayfaların çoğu bununla bölünür. -->
+        <Style x:Key="Section" TargetType="Border">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="0,1,0,0"/>
+            <Setter Property="Padding" Value="0,16,0,24"/>
+        </Style>
+
+        <!-- İstatistik: solunda ince bir çizgi; sütunlar sarınca da her biri kendi çizgisiyle düzgün durur. -->
+        <Style x:Key="Stat" TargetType="Border">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}"/>
+            <Setter Property="BorderThickness" Value="1,0,0,0"/>
+            <Setter Property="Padding" Value="14,2,8,4"/>
+        </Style>
+
+        <!-- Kap: gerçekten bir kutu olması gereken şeyler (önizleme, açılır kart, düzenleyici). Gölge yok, köşe küçük. -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+
+        <!-- Küçük çerçeveli etiket (tür, yol, durum). -->
+        <Style x:Key="Tag" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="6,1,6,2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="TagText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource SmallFont}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        </Style>
+
+        <!-- Onay ve uyarı şeridi (silme onayı gibi). -->
+        <Style x:Key="Notice" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource WarningLineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="14,10"/>
+        </Style>
+
+        <!-- ================= Düğmeler ================= -->
+        <!-- İkincil düğme: ince kenar, üzerine gelince hafifçe aydınlanır. -->
         <Style x:Key="GhostButton" TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="MinHeight" Value="30"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Root" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
-                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource LineStrongBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource SelectedLineBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Root" Property="Opacity" Value="0.8"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
+                                <Setter TargetName="Root" Property="Opacity" Value="0.45"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -140,14 +222,21 @@
             </Setter>
         </Style>
 
-        <!-- Yalnızca simge: kenarsız, üzerine gelince belirir. -->
+        <!-- Yalnızca simge: kenarsız, üzerine gelince zemini belirir. -->
         <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Padding" Value="7"/>
+            <Setter Property="MinHeight" Value="0"/>
             <Setter Property="Foreground" Value="{DynamicResource FaintBrush}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
+        <!-- Ana düğme: vurgu renginde, sayfada bir tane. -->
         <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
@@ -156,8 +245,9 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -167,7 +257,7 @@
                                 <Setter TargetName="Root" Property="Opacity" Value="0.85"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <!-- Pasifken soluk turuncu değil, sakin bir gri: çamurlu görünmez. -->
+                                <!-- Pasifken soluk vurgu değil, sakin bir gri: çamurlu görünmez. -->
                                 <Setter TargetName="Root" Property="Background" Value="{DynamicResource DisabledBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource FaintBrush}"/>
                             </Trigger>
@@ -177,12 +267,18 @@
             </Setter>
         </Style>
 
-        <!-- Öneri çipi (sohbet boşken). -->
+        <!-- Öneri çipi: çerçeveli, zeminsiz. -->
         <Style x:Key="ChipButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Padding" Value="14,8"/>
-            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="Margin" Value="0,0,6,6"/>
             <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <!-- Düz metin bağlantı: çerçevesiz, üzerine gelince altı çizili. -->
@@ -190,6 +286,7 @@
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
             <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -205,23 +302,27 @@
             </Setter>
         </Style>
 
+        <!-- ================= Giriş alanları ================= -->
         <Style TargetType="TextBox">
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
             <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ControlBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="Padding" Value="10,7"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
                         <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
                             <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource LineStrongBrush}"/>
+                            </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource SelectedLineBrush}"/>
                             </Trigger>
@@ -234,16 +335,16 @@
 
         <Style TargetType="PasswordBox">
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
-            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ControlBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
+            <Setter Property="Padding" Value="10,7"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="PasswordBox">
                         <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="1" CornerRadius="6">
+                                BorderThickness="1" CornerRadius="4">
                             <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -265,7 +366,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Root" Background="Transparent" CornerRadius="4" Padding="13,6" Margin="2">
+                        <Border x:Name="Root" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="3" Padding="11,4" Margin="1">
                             <ContentPresenter HorizontalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -273,7 +374,8 @@
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -283,12 +385,13 @@
         </Style>
 
         <Style x:Key="SegmentTrack" TargetType="Border">
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="Background" Value="{DynamicResource ControlBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
             <Setter Property="Padding" Value="1"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
         </Style>
 
         <!-- Açma/kapama anahtarı (CheckBox). -->
@@ -305,9 +408,9 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <ContentPresenter VerticalAlignment="Center" Margin="0,0,16,0"/>
-                            <Border Grid.Column="1" x:Name="Track" Width="38" Height="22" CornerRadius="11" Background="{DynamicResource TrackBrush}"
+                            <Border Grid.Column="1" x:Name="Track" Width="34" Height="18" CornerRadius="9" Background="{DynamicResource TrackBrush}"
                                     BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1" VerticalAlignment="Center">
-                                <Ellipse x:Name="Knob" Width="14" Height="14" Fill="{DynamicResource MutedBrush}" HorizontalAlignment="Left" Margin="4,0,0,0"/>
+                                <Ellipse x:Name="Knob" Width="12" Height="12" Fill="{DynamicResource MutedBrush}" HorizontalAlignment="Left" Margin="2,0,0,0"/>
                             </Border>
                         </Grid>
                         <ControlTemplate.Triggers>
@@ -316,7 +419,13 @@
                                 <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                 <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource AccentInkBrush}"/>
                                 <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
-                                <Setter TargetName="Knob" Property="Margin" Value="0,0,4,0"/>
+                                <Setter TargetName="Knob" Property="Margin" Value="0,0,2,0"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource MutedBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -324,19 +433,22 @@
             </Setter>
         </Style>
 
-        <!-- Seçim kutusu (içe aktarma önizlemesi). -->
+        <!-- Seçim kutusu (yapılacaklar, içe aktarma önizlemesi). -->
         <Style x:Key="Tick" TargetType="CheckBox">
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
-                        <Border x:Name="Box" Width="18" Height="18" CornerRadius="6" BorderThickness="1"
-                                BorderBrush="{DynamicResource LineStrongBrush}" Background="Transparent">
+                        <Border x:Name="Box" Width="16" Height="16" CornerRadius="3" BorderThickness="1"
+                                BorderBrush="{DynamicResource LineStrongBrush}" Background="{DynamicResource ControlBrush}">
                             <TextBlock x:Name="Mark" Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="10"
                                        Foreground="{DynamicResource AccentInkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource MutedBrush}"/>
+                            </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
@@ -348,10 +460,10 @@
             </Setter>
         </Style>
 
-        <!-- İnce kaydırma çubuğu. -->
+        <!-- İnce kaydırma çubuğu: pencerenin kenarında, içerikten iki piksel uzakta. -->
         <Style TargetType="ScrollBar">
-            <Setter Property="Width" Value="6"/>
-            <Setter Property="MinWidth" Value="6"/>
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="MinWidth" Value="10"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -361,7 +473,14 @@
                                 <Thumb>
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Border Background="{DynamicResource ScrollThumbBrush}" CornerRadius="3"/>
+                                            <Border Background="Transparent">
+                                                <Border x:Name="Bar" Background="{DynamicResource ScrollThumbBrush}" CornerRadius="3" Width="6" HorizontalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bar" Property="Background" Value="{DynamicResource FaintBrush}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
                                         </ControlTemplate>
                                     </Thumb.Template>
                                 </Thumb>
@@ -376,7 +495,8 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}"/>
-            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="8,5"/>
         </Style>
 
         <!-- Sayfaların ortak kaynakları. -->
@@ -390,27 +510,27 @@
 
         <!-- Tuş görünümlü küçük kutu (Ctrl, Alt, F). -->
         <DataTemplate x:Key="KeyCap">
-            <Border CornerRadius="6" BorderThickness="1,1,1,2" BorderBrush="{DynamicResource LineStrongBrush}" Background="{DynamicResource SurfaceRaisedBrush}"
-                    Padding="7,1" Margin="2,0" MinWidth="22">
+            <Border CornerRadius="3" BorderThickness="1,1,1,2" BorderBrush="{DynamicResource LineStrongBrush}" Background="{DynamicResource SurfaceRaisedBrush}"
+                    Padding="6,1" Margin="2,0" MinWidth="22">
                 <TextBlock Text="{Binding}" FontFamily="{StaticResource SmallFont}" FontSize="11" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center"/>
             </Border>
         </DataTemplate>
 
-        <!-- Sohbet: Friday'in cevabı balonsuz, düz ve okunaklı; kullanıcının cümlesi sağda ince bir hap. -->
+        <!-- Sohbet: Friday'in cevabı balonsuz, solunda ince bir çizgiyle; kullanıcının cümlesi sağda sakin bir kutu. -->
         <DataTemplate x:Key="ChatLineTemplate" DataType="{x:Type local:ChatLine}">
-            <Grid x:Name="Line" Margin="0,0,0,18" Background="Transparent">
+            <Grid x:Name="Line" Margin="0,0,0,20" Background="Transparent">
                 <Grid x:Name="Friday">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="30"/>
+                        <ColumnDefinition Width="18"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Rectangle Width="2" VerticalAlignment="Stretch" HorizontalAlignment="Left" Margin="3,4,0,4" Fill="{DynamicResource LineStrongBrush}"/>
-                    <StackPanel Grid.Column="1" MaxWidth="620" HorizontalAlignment="Left">
-                        <TextBlock local:ChatText.Markup="{Binding Text}" TextWrapping="Wrap" LineHeight="23" FontSize="14.5" Foreground="{DynamicResource TextBrush}"/>
+                    <Rectangle Width="2" VerticalAlignment="Stretch" HorizontalAlignment="Left" Margin="0,3,0,3" Fill="{DynamicResource LineStrongBrush}"/>
+                    <StackPanel Grid.Column="1" MaxWidth="680" HorizontalAlignment="Left">
+                        <TextBlock local:ChatText.Markup="{Binding Text}" TextWrapping="Wrap" LineHeight="22" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
                         <!-- Saat ve üstüne gelince görünen düğmeler: kopyala, aynı soruyu yeniden sor. -->
-                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                            <TextBlock Text="{Binding Time}" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
-                            <StackPanel x:Name="LineActions" Orientation="Horizontal" Margin="8,0,0,0" Opacity="0">
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <TextBlock Text="{Binding Time}" Style="{StaticResource Caption}" FontSize="11" VerticalAlignment="Center"/>
+                            <StackPanel x:Name="LineActions" Orientation="Horizontal" Margin="6,0,0,0" Opacity="0">
                                 <Button Style="{StaticResource IconButton}" Padding="6,3" ToolTip="Kopyala"
                                         Command="{Binding DataContext.CopyLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                     <TextBlock x:Name="CopyGlyph" Style="{StaticResource Icon}" Text="&#xE8C8;" FontSize="10.5"/>
@@ -423,11 +543,11 @@
                         </StackPanel>
                     </StackPanel>
                 </Grid>
-                <StackPanel x:Name="User" HorizontalAlignment="Right" MaxWidth="520" Visibility="Collapsed">
-                    <Border CornerRadius="18" Padding="16,9" Background="{DynamicResource UserBubbleBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                <StackPanel x:Name="User" HorizontalAlignment="Right" MaxWidth="520" Visibility="Collapsed" Margin="48,0,0,0">
+                    <Border CornerRadius="6" Padding="14,8,14,9" Background="{DynamicResource UserBubbleBrush}">
                         <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="21" FontSize="14" Foreground="{DynamicResource TextBrush}"/>
                     </Border>
-                    <TextBlock Text="{Binding Time}" Style="{StaticResource Caption}" HorizontalAlignment="Right" Margin="0,5,6,0"/>
+                    <TextBlock Text="{Binding Time}" Style="{StaticResource Caption}" FontSize="11" HorizontalAlignment="Right" Margin="0,4,2,0"/>
                 </StackPanel>
             </Grid>
             <DataTemplate.Triggers>
@@ -445,16 +565,7 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!-- Ritim sayfasındaki küçük istatistik kutusu. -->
-        <Style x:Key="StatValue" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{StaticResource DisplayFont}"/>
-            <Setter Property="FontSize" Value="22"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
-            <Setter Property="Margin" Value="0,6,0,0"/>
-        </Style>
-
-        <!-- Ortak liste öğesi (ses, mikrofon seçimi). -->
+        <!-- Seçenek listesi (ses, mikrofon, hedef, kısayol): yan yana küçük kutular; seçili olan dolu. -->
         <Style x:Key="PillItem" TargetType="ListBoxItem">
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
@@ -462,21 +573,62 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Pill" CornerRadius="5" Padding="12,6" Margin="3" BorderThickness="1"
-                                BorderBrush="{DynamicResource LineBrush}" Background="{DynamicResource SurfaceRaisedBrush}">
-                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontSize="12.5"/>
+                        <Border x:Name="Pill" CornerRadius="4" Padding="11,5" Margin="0,0,6,6" BorderThickness="1" MinHeight="28"
+                                BorderBrush="{DynamicResource ControlBorderBrush}" Background="Transparent">
+                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontSize="12.5" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource HoverWashBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
                                 <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource SelectedLineBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Liste satırı (komut paleti): üstüne gelince hafif zemin, seçili olan bir ton açık; Windows'un mavi seçimi yok. -->
+        <Style x:Key="ListRow" TargetType="ListBoxItem">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" CornerRadius="4" Padding="8,5" Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverWashBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Seçenek listesinin kendisi: kenarsız, dar pencerede alt satıra sarar. -->
+        <Style x:Key="PillList" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource PillItem}"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ItemsPanel">
+                <Setter.Value>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
                 </Setter.Value>
             </Setter>
         </Style>

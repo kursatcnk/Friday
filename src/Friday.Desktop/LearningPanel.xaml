@@ -3,43 +3,46 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Friday.Desktop">
     <!-- Beyin sayfası: kendi kendine öğrenme (bkz. PanelViewModel.Learning). -->
-    <Border Style="{StaticResource Card}" Visibility="{Binding HasLearning, Converter={StaticResource Visible}}">
+    <!-- Kutusuz bir bölüm: üstte ince çizgi, Beyin sayfasının diğer bölümleriyle aynı. -->
+    <Border Style="{StaticResource Section}" Visibility="{Binding HasLearning, Converter={StaticResource Visible}}">
         <StackPanel>
             <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource ChipButton}" Content="Şimdi öğren" VerticalAlignment="Top"
+                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="Şimdi öğren" VerticalAlignment="Top" Margin="16,0,0,0"
                         Command="{Binding LearnNowCommand}" ToolTip="Sıradaki söyleyişleri şimdi öğren"/>
-                <StackPanel Margin="0,0,12,0">
-                    <TextBlock Text="Kendi kendine öğrenme" Style="{StaticResource Caption}"/>
-                    <TextBlock Text="{Binding LearningHeadline}" FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="SemiBold"
-                               TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <StackPanel>
+                    <TextBlock Text="Kendi kendine öğrenme" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="{Binding LearningHeadline}" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold"
+                               TextWrapping="Wrap" LineHeight="22" Margin="0,8,0,0"/>
                 </StackPanel>
             </DockPanel>
 
             <StackPanel Visibility="{Binding HasLearningChart, Converter={StaticResource Visible}}">
                 <local:LearningChart Points="{Binding LearningPoints}" Height="150" Margin="0,16,0,0"/>
-                <StackPanel Orientation="Horizontal" Margin="30,6,0,0">
+                <!-- Açıklama dar pencerede alt satıra sarar. -->
+                <WrapPanel Margin="30,8,0,0">
                     <Border Width="12" Height="2" CornerRadius="1" Background="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                     <TextBlock Text="Senin söyleyişlerin" Style="{StaticResource Caption}" Margin="6,0,18,0"/>
                     <Line X1="0" X2="12" Y1="1" Y2="1" Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.25" StrokeDashArray="3 3" VerticalAlignment="Center"/>
                     <TextBlock Text="Genel test (2.506 cümle)" Style="{StaticResource Caption}" Margin="6,0,18,0"/>
-                    <TextBlock Text="doğru araç ilk üçte" Style="{StaticResource Caption}" Foreground="{DynamicResource FaintBrush}"/>
-                </StackPanel>
+                    <TextBlock Text="doğru araç ilk üçte" Style="{StaticResource Caption}"/>
+                </WrapPanel>
             </StackPanel>
 
-            <TextBlock Text="{Binding LearningStatus}" FontSize="12" TextWrapping="Wrap" Margin="0,14,0,0"/>
+            <TextBlock Text="{Binding LearningStatus}" FontSize="13" TextWrapping="Wrap" LineHeight="19" Margin="0,16,0,0"/>
             <TextBlock Text="{Binding LearningNote}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
 
-            <ItemsControl ItemsSource="{Binding LearningItems}" Margin="0,10,0,0">
+            <!-- Söyleyişler: araç ve durum hizalı sütunlarda. -->
+            <ItemsControl ItemsSource="{Binding LearningItems}" Margin="0,10,0,0" Grid.IsSharedSizeScope="True">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type local:LearningItemView}">
                         <Grid Margin="0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="64"/>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="LearnTool"/>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="LearnState" MinWidth="64"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="{Binding Text, StringFormat=“{0}”}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
-                            <TextBlock Grid.Column="1" Text="{Binding Tool}" FontFamily="{StaticResource MonoFont}" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Tool}" FontFamily="{StaticResource MonoFont}" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,0,16,0"/>
                             <TextBlock x:Name="State" Grid.Column="2" Text="{Binding State}" FontSize="12" HorizontalAlignment="Right" Foreground="{DynamicResource FaintBrush}"/>
                         </Grid>
                         <DataTemplate.Triggers>
@@ -51,7 +54,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <TextBlock FontSize="12" Foreground="{DynamicResource FaintBrush}" TextWrapping="Wrap" Margin="0,12,0,0"
+            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="17" Margin="0,14,0,0"
                        Text="Doğru aracı geç bulduğum istekleri Gemma benzer cümlelerle çoğaltır, niyet modelimi bu bilgisayarda yeniden eğitirim. Yeni model yalnızca 2.506 cümlelik ayrı testte eskisinden kötü değilse devreye girer; hiçbir şey dışarı çıkmaz."/>
         </StackPanel>
     </Border>

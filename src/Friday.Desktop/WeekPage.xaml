@@ -4,65 +4,73 @@
              xmlns:local="clr-namespace:Friday.Desktop">
     <UserControl.Resources>
         <DataTemplate x:Key="WeekItemRow" DataType="{x:Type local:WeekItemView}">
-            <Grid Margin="0,5">
+            <Grid Margin="0,0,0,10">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel>
                     <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis"/>
-                    <Border Background="{DynamicResource MutedBrush}" Height="5" CornerRadius="2.5" Width="{Binding Width}"
-                            HorizontalAlignment="Left" Margin="0,4,0,0"/>
+                    <Border Background="{DynamicResource MutedBrush}" Height="3" CornerRadius="1.5" Width="{Binding Width}"
+                            HorizontalAlignment="Left" Margin="0,5,0,0" Opacity="0.7"/>
                 </StackPanel>
-                <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="12,0,0,0"/>
+                <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{StaticResource Caption}" Foreground="{DynamicResource MutedBrush}" Margin="12,1,0,0"/>
             </Grid>
         </DataTemplate>
     </UserControl.Resources>
-    <Grid Margin="36,4,24,24">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="0,0,12,0" MaxWidth="1180" HorizontalAlignment="Stretch">
-                <TextBlock Text="{Binding WeekRange}" Style="{StaticResource Caption}" Margin="2,0,0,4"/>
-                <TextBlock Text="{Binding WeekComment}" FontFamily="{StaticResource DisplayFont}" FontSize="17" TextWrapping="Wrap" Margin="2,0,0,14"/>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="{DynamicResource PageGutter}" MaxWidth="1180" HorizontalAlignment="Left">
+            <TextBlock Text="{Binding WeekRange}" Style="{StaticResource Caption}" Margin="0,0,0,4"/>
+            <TextBlock Text="{Binding WeekComment}" FontFamily="{StaticResource DisplayFont}" FontSize="18" TextWrapping="Wrap" LineHeight="25" Margin="0,0,0,24"/>
 
-                <UniformGrid Columns="4" Margin="0,0,0,14">
-                    <Border Style="{StaticResource Card}" Margin="0,0,7,0">
-                        <StackPanel>
-                            <TextBlock Text="Odak" Style="{StaticResource Caption}"/>
-                            <TextBlock Text="{Binding WeekFocus}" Style="{StaticResource StatValue}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}" Margin="7,0">
-                        <StackPanel>
-                            <TextBlock Text="Bilgisayar başında" Style="{StaticResource Caption}"/>
-                            <TextBlock Text="{Binding WeekActive}" Style="{StaticResource StatValue}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}" Margin="7,0">
-                        <StackPanel>
-                            <TextBlock Text="Harcama" Style="{StaticResource Caption}"/>
-                            <TextBlock Text="{Binding WeekSpent}" Style="{StaticResource StatValue}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}" Margin="7,0,0,0">
-                        <StackPanel>
-                            <TextBlock Text="Biten iş" Style="{StaticResource Caption}"/>
-                            <TextBlock Text="{Binding WeekTodos}" Style="{StaticResource StatValue}"/>
-                        </StackPanel>
-                    </Border>
-                </UniformGrid>
-
-                <!-- Günler: bilgisayar başında (soluk) ve odak (vurgu) -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+            <!-- Haftanın sayıları: kutu yerine solunda ince çizgi; dar pencerede ikişer satıra iner. -->
+            <ItemsControl Margin="0,0,0,28" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <local:AdaptiveGrid MinItemWidth="150" Gap="16" RowGap="16" MaxColumns="4"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <Border Style="{StaticResource Stat}">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,10">
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource LineStrongBrush}" Margin="0,0,6,0"/>
-                                <TextBlock Text="Bilgisayar başında" Style="{StaticResource Caption}" Margin="0,0,14,0"/>
-                                <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource TextBrush}" Margin="0,0,6,0"/>
-                                <TextBlock Text="Odak" Style="{StaticResource Caption}"/>
-                            </StackPanel>
-                            <TextBlock Text="Günler" Style="{StaticResource SectionTitle}"/>
-                        </DockPanel>
+                        <TextBlock Text="Odak" Style="{StaticResource Caption}"/>
+                        <TextBlock Text="{Binding WeekFocus}" Style="{StaticResource StatValue}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Stat}">
+                    <StackPanel>
+                        <TextBlock Text="Bilgisayar başında" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding WeekActive}" Style="{StaticResource StatValue}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Stat}">
+                    <StackPanel>
+                        <TextBlock Text="Harcama" Style="{StaticResource Caption}"/>
+                        <TextBlock Text="{Binding WeekSpent}" Style="{StaticResource StatValue}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Stat}">
+                    <StackPanel>
+                        <TextBlock Text="Biten iş" Style="{StaticResource Caption}"/>
+                        <TextBlock Text="{Binding WeekTodos}" Style="{StaticResource StatValue}"/>
+                    </StackPanel>
+                </Border>
+            </ItemsControl>
+
+            <!-- Günler: bilgisayar başında (soluk) ve odak (yazı renginde) -->
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,16">
+                        <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <Border Width="8" Height="8" CornerRadius="1" Background="{DynamicResource LineStrongBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Bilgisayar başında" Style="{StaticResource Caption}" Margin="0,0,14,0"/>
+                            <Border Width="8" Height="8" CornerRadius="1" Background="{DynamicResource TextBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Odak" Style="{StaticResource Caption}"/>
+                        </WrapPanel>
+                        <TextBlock Text="Günler" Style="{StaticResource SectionTitle}" Margin="0"/>
+                    </DockPanel>
+                    <Grid>
+                        <!-- Taban çizgisi: çubuklar havada durmasın. -->
+                        <Border Height="1" Background="{DynamicResource LineStrongBrush}" VerticalAlignment="Top" Margin="0,120,0,0"/>
                         <ItemsControl ItemsSource="{Binding WeekDays}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -71,45 +79,51 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type local:WeekDayView}">
-                                    <StackPanel ToolTip="{Binding Tip}">
+                                    <StackPanel ToolTip="{Binding Tip}" Background="Transparent">
                                         <Grid Height="120" HorizontalAlignment="Center">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
-                                                <Border Width="16" Height="{Binding ActiveHeight}" CornerRadius="3,3,0,0" Background="{DynamicResource LineStrongBrush}" VerticalAlignment="Bottom" Margin="0,0,3,0"/>
-                                                <Border Width="16" Height="{Binding FocusHeight}" CornerRadius="3,3,0,0" Background="{DynamicResource TextBrush}" VerticalAlignment="Bottom"/>
+                                                <Border Width="14" Height="{Binding ActiveHeight}" CornerRadius="2,2,0,0" Background="{DynamicResource LineStrongBrush}" VerticalAlignment="Bottom" Margin="0,0,3,0"/>
+                                                <Border Width="14" Height="{Binding FocusHeight}" CornerRadius="2,2,0,0" Background="{DynamicResource TextBrush}" VerticalAlignment="Bottom"/>
                                             </StackPanel>
                                         </Grid>
-                                        <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
                                     </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Uygulamalar, alışkanlıklar, harcamalar: üç sütun; dar pencerede alt alta. -->
+            <ItemsControl Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <local:AdaptiveGrid MinItemWidth="240" Gap="40" RowGap="0" MaxColumns="3"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <Border Style="{StaticResource Section}">
+                    <StackPanel>
+                        <TextBlock Text="En çok kullanılanlar" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+                        <ItemsControl ItemsSource="{Binding WeekApps}" ItemTemplate="{StaticResource WeekItemRow}"/>
+                        <TextBlock Text="Henüz kayıt yok." Style="{StaticResource Caption}" Visibility="{Binding WeekAppsEmpty, Converter={StaticResource Visible}}"/>
                     </StackPanel>
                 </Border>
-
-                <UniformGrid Columns="3">
-                    <Border Style="{StaticResource Card}" Margin="0,0,7,0">
-                        <StackPanel>
-                            <TextBlock Text="En çok kullanılanlar" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
-                            <ItemsControl ItemsSource="{Binding WeekApps}" ItemTemplate="{StaticResource WeekItemRow}"/>
-                            <TextBlock Text="Henüz kayıt yok." Style="{StaticResource Caption}" Visibility="{Binding WeekAppsEmpty, Converter={StaticResource Visible}}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}" Margin="7,0">
-                        <StackPanel>
-                            <TextBlock Text="Alışkanlıklar" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
-                            <ItemsControl ItemsSource="{Binding WeekHabits}" ItemTemplate="{StaticResource WeekItemRow}"/>
-                            <TextBlock Text="Henüz kayıt yok." Style="{StaticResource Caption}" Visibility="{Binding WeekHabitsEmpty, Converter={StaticResource Visible}}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}" Margin="7,0,0,0">
-                        <StackPanel>
-                            <TextBlock Text="Harcamalar" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
-                            <ItemsControl ItemsSource="{Binding WeekSpending}" ItemTemplate="{StaticResource WeekItemRow}"/>
-                            <TextBlock Text="Henüz kayıt yok." Style="{StaticResource Caption}" Visibility="{Binding WeekSpendingEmpty, Converter={StaticResource Visible}}"/>
-                        </StackPanel>
-                    </Border>
-                </UniformGrid>
-            </StackPanel>
-        </ScrollViewer>
-    </Grid>
+                <Border Style="{StaticResource Section}">
+                    <StackPanel>
+                        <TextBlock Text="Alışkanlıklar" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+                        <ItemsControl ItemsSource="{Binding WeekHabits}" ItemTemplate="{StaticResource WeekItemRow}"/>
+                        <TextBlock Text="Henüz kayıt yok." Style="{StaticResource Caption}" Visibility="{Binding WeekHabitsEmpty, Converter={StaticResource Visible}}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Section}">
+                    <StackPanel>
+                        <TextBlock Text="Harcamalar" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+                        <ItemsControl ItemsSource="{Binding WeekSpending}" ItemTemplate="{StaticResource WeekItemRow}"/>
+                        <TextBlock Text="Henüz kayıt yok." Style="{StaticResource Caption}" Visibility="{Binding WeekSpendingEmpty, Converter={StaticResource Visible}}"/>
+                    </StackPanel>
+                </Border>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

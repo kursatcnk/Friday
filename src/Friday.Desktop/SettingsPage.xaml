@@ -3,12 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Friday.Desktop">
     <UserControl.Resources>
-        <Style x:Key="SettingsCard" TargetType="Border">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
-            <Setter Property="BorderThickness" Value="0,1,0,0"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
-            <Setter Property="Padding" Value="2,20,2,8"/>
+        <Style x:Key="SettingsCard" TargetType="Border" BasedOn="{StaticResource Section}">
+            <Setter Property="Padding" Value="0,18,0,26"/>
         </Style>
         <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource Body}">
             <Setter Property="FontSize" Value="12"/>
@@ -21,7 +17,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root" Background="Transparent" CornerRadius="5" Padding="10,7">
+                        <Border x:Name="Root" Background="Transparent" CornerRadius="4" Padding="10,6">
                             <ContentPresenter HorizontalAlignment="Left" TextElement.FontSize="13"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -37,59 +33,86 @@
         <Style x:Key="Row" TargetType="StackPanel">
             <Setter Property="Margin" Value="0,0,0,18"/>
         </Style>
-        <Style x:Key="Pills" TargetType="ListBox">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Margin" Value="-3,0,0,0"/>
-            <Setter Property="ItemContainerStyle" Value="{StaticResource PillItem}"/>
-            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
-            <Setter Property="ItemsPanel">
-                <Setter.Value>
-                    <ItemsPanelTemplate>
-                        <WrapPanel/>
-                    </ItemsPanelTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="Pills" TargetType="ListBox" BasedOn="{StaticResource PillList}"/>
+
+        <!-- Dar pencerede (kenar çubuğu simgeye inince) bölüm listesi gizlenir, arama içeriğin üstüne geçer. -->
+        <Style x:Key="SearchSlot" TargetType="Grid">
+            <Setter Property="Grid.Row" Value="0"/>
+            <Setter Property="Grid.Column" Value="0"/>
+            <Setter Property="Width" Value="168"/>
+            <Setter Property="Margin" Value="32,20,16,12"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Compact, RelativeSource={RelativeSource AncestorType=local:PanelView}}" Value="True">
+                    <Setter Property="Grid.Column" Value="1"/>
+                    <Setter Property="Width" Value="NaN"/>
+                    <Setter Property="Margin" Value="20,16,20,0"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CategorySlot" TargetType="ScrollViewer">
+            <Setter Property="Grid.Row" Value="1"/>
+            <Setter Property="Grid.RowSpan" Value="2"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Compact, RelativeSource={RelativeSource AncestorType=local:PanelView}}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ContentSlot" TargetType="ScrollViewer">
+            <Setter Property="Grid.Row" Value="0"/>
+            <Setter Property="Grid.RowSpan" Value="2"/>
+            <Setter Property="Grid.Column" Value="1"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Compact, RelativeSource={RelativeSource AncestorType=local:PanelView}}" Value="True">
+                    <Setter Property="Grid.Row" Value="1"/>
+                    <Setter Property="Grid.RowSpan" Value="1"/>
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
     </UserControl.Resources>
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="204"/>
+            <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- Solda arama ve bölümler: Windows Ayarlar gibi dikey bir liste. -->
-        <StackPanel Grid.RowSpan="2" Margin="36,0,16,16">
-            <Grid Margin="0,0,0,14">
+        <Grid Style="{StaticResource SearchSlot}">
             <TextBox x:Name="SearchBox" Padding="30,6,10,6" FontSize="12.5" TextChanged="OnSearch" AutomationProperties.Name="Ayarlarda ara"/>
             <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="11" Foreground="{DynamicResource FaintBrush}" Margin="11,0,0,0"
                        VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False"/>
             <TextBlock x:Name="SearchHint" Text="Ayarlarda ara" Foreground="{DynamicResource FaintBrush}" FontSize="12.5" Margin="31,0,0,0"
                        VerticalAlignment="Center" IsHitTestVisible="False"/>
         </Grid>
-                <Button Style="{StaticResource CategoryLink}" Content="Görünüm" Tag="SectionLook" Click="OnJump"/>
-                <Button Style="{StaticResource CategoryLink}" Content="Kısayollar" Tag="Section1" Click="OnJump"/>
-                <Button Style="{StaticResource CategoryLink}" Content="Uyandırma" Tag="Section2" Click="OnJump"/>
-                <Button Style="{StaticResource CategoryLink}" Content="Ritim" Tag="Section3" Click="OnJump"/>
-                <Button Style="{StaticResource CategoryLink}" Content="Karakter" Tag="Section4" Click="OnJump"/>
-                <Button Style="{StaticResource CategoryLink}" Content="Yardımcılar" Tag="Section5" Click="OnJump"/>
-                <Button Style="{StaticResource CategoryLink}" Content="Belgeler" Tag="SectionDocs" Click="OnJump"/>
-                <Button Style="{StaticResource CategoryLink}" Content="Telefon" Tag="SectionRemote" Click="OnJump"/>
-                <Button Style="{StaticResource CategoryLink}" Content="Takvim" Tag="Section6" Click="OnJump"/>
-                <Button Style="{StaticResource CategoryLink}" Content="Ses" Tag="Section7" Click="OnJump"/>
-                <Button Style="{StaticResource CategoryLink}" Content="Mikrofon" Tag="Section8" Click="OnJump"/>
-                <Button Style="{StaticResource CategoryLink}" Content="Akıl" Tag="Section9" Click="OnJump"/>
-                <Button Style="{StaticResource CategoryLink}" Content="Verilerin" Tag="Section10" Click="OnJump"/>
-                <Button Style="{StaticResource CategoryLink}" Content="Hakkında" Tag="Section11" Click="OnJump"/>
+        <ScrollViewer Style="{StaticResource CategorySlot}">
+        <StackPanel Width="168" Margin="32,0,16,16">
+            <Button Style="{StaticResource CategoryLink}" Content="Görünüm" Tag="SectionLook" Click="OnJump"/>
+            <Button Style="{StaticResource CategoryLink}" Content="Kısayollar" Tag="Section1" Click="OnJump"/>
+            <Button Style="{StaticResource CategoryLink}" Content="Uyandırma" Tag="Section2" Click="OnJump"/>
+            <Button Style="{StaticResource CategoryLink}" Content="Ritim" Tag="Section3" Click="OnJump"/>
+            <Button Style="{StaticResource CategoryLink}" Content="Karakter" Tag="Section4" Click="OnJump"/>
+            <Button Style="{StaticResource CategoryLink}" Content="Yardımcılar" Tag="Section5" Click="OnJump"/>
+            <Button Style="{StaticResource CategoryLink}" Content="Belgeler" Tag="SectionDocs" Click="OnJump"/>
+            <Button Style="{StaticResource CategoryLink}" Content="Telefon" Tag="SectionRemote" Click="OnJump"/>
+            <Button Style="{StaticResource CategoryLink}" Content="Takvim" Tag="Section6" Click="OnJump"/>
+            <Button Style="{StaticResource CategoryLink}" Content="Ses" Tag="Section7" Click="OnJump"/>
+            <Button Style="{StaticResource CategoryLink}" Content="Mikrofon" Tag="Section8" Click="OnJump"/>
+            <Button Style="{StaticResource CategoryLink}" Content="Akıl" Tag="Section9" Click="OnJump"/>
+            <Button Style="{StaticResource CategoryLink}" Content="Verilerin" Tag="Section10" Click="OnJump"/>
+            <Button Style="{StaticResource CategoryLink}" Content="Hakkında" Tag="Section11" Click="OnJump"/>
         </StackPanel>
+        </ScrollViewer>
 
-        <ScrollViewer x:Name="Scroller" Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="8,0,24,0">
-            <StackPanel x:Name="Sections" Margin="0,0,12,16" MaxWidth="760" HorizontalAlignment="Left">
+        <ScrollViewer x:Name="Scroller" Style="{StaticResource ContentSlot}">
+            <StackPanel x:Name="Sections" Margin="{DynamicResource PageGutter}" MaxWidth="824" HorizontalAlignment="Left">
                 <TextBlock x:Name="NoResults" Style="{StaticResource Body}" Margin="0,8,0,14" Visibility="Collapsed"
                            Text="Bu aramayla eşleşen bir ayar yok. Ör. &quot;ses&quot;, &quot;kısayol&quot;, &quot;görüşme&quot;, &quot;yedek&quot;."/>
 
@@ -167,8 +190,8 @@
                                            Text="Mikrofon açık kalır ama ses yalnızca bellekte, 80 ms'lik parçalar halinde puanlanıp atılır. Kapalıyken yalnızca kısayol çalışır."/>
                             </StackPanel>
                         </CheckBox>
-                        <StackPanel Orientation="Horizontal" Margin="0,12,0,18" Visibility="{Binding WakeEnabled, Converter={StaticResource Visible}}">
-                            <TextBlock Text="Hassasiyet" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                        <WrapPanel Margin="0,12,0,18" Visibility="{Binding WakeEnabled, Converter={StaticResource Visible}}">
+                            <TextBlock Text="Hassasiyet" Style="{StaticResource FieldLabel}"/>
                             <Border Style="{StaticResource SegmentTrack}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Kolay uyan" IsChecked="{Binding WakeSensitive}"/>
@@ -176,9 +199,9 @@
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Seçici" IsChecked="{Binding WakeStrict}"/>
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                            <TextBlock Text="Sustuğumda bekle" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                        </WrapPanel>
+                        <WrapPanel Margin="0,0,0,12">
+                            <TextBlock Text="Sustuğumda bekle" Style="{StaticResource FieldLabel}"/>
                             <Border Style="{StaticResource SegmentTrack}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="0,8 sn · hızlı" IsChecked="{Binding ListenQuick}"/>
@@ -186,9 +209,9 @@
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="1,8 sn · sabırlı" IsChecked="{Binding ListenPatient}"/>
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Devam sorusu bekle" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                        </WrapPanel>
+                        <WrapPanel>
+                            <TextBlock Text="Devam sorusu bekle" Style="{StaticResource FieldLabel}"/>
                             <Border Style="{StaticResource SegmentTrack}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Kapalı" IsChecked="{Binding FollowUpOff}"/>
@@ -197,7 +220,7 @@
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Sohbet modu · 15 sn" IsChecked="{Binding FollowUpChat}"/>
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
 
@@ -212,8 +235,8 @@
                             </StackPanel>
                         </CheckBox>
                         <StackPanel Margin="0,12,0,18" Visibility="{Binding RhythmEnabled, Converter={StaticResource Visible}}">
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <TextBlock Text="Mola öner" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                            <WrapPanel Margin="0,0,0,10">
+                                <TextBlock Text="Mola öner" Style="{StaticResource FieldLabel}"/>
                                 <Border Style="{StaticResource SegmentTrack}">
                                     <StackPanel Orientation="Horizontal">
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="30 dk'da bir" IsChecked="{Binding BreakEvery30}"/>
@@ -221,9 +244,9 @@
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="90 dk'da bir" IsChecked="{Binding BreakEvery90}"/>
                                     </StackPanel>
                                 </Border>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Mola süresi" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                            </WrapPanel>
+                            <WrapPanel>
+                                <TextBlock Text="Mola süresi" Style="{StaticResource FieldLabel}"/>
                                 <Border Style="{StaticResource SegmentTrack}">
                                     <StackPanel Orientation="Horizontal">
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="5 dk" IsChecked="{Binding BreakLength5}"/>
@@ -231,7 +254,7 @@
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="15 dk" IsChecked="{Binding BreakLength15}"/>
                                     </StackPanel>
                                 </Border>
-                            </StackPanel>
+                            </WrapPanel>
                         </StackPanel>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MorningEnabled}" Margin="0,4,0,0">
                             <StackPanel>
@@ -246,31 +269,24 @@
                 <Border x:Name="Section4" Style="{StaticResource SettingsCard}">
                     <StackPanel>
                         <TextBlock Text="Karakter ve sohbet" Style="{StaticResource SectionTitle}" Margin="0,0,0,14"/>
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="12"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="12"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
+                        <local:AdaptiveGrid MinItemWidth="150" Gap="12" RowGap="12" MaxColumns="3" Margin="0,0,0,8">
                             <StackPanel>
                                 <TextBlock Text="Adın" Style="{StaticResource Label}"/>
                                 <TextBox Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Hitap (ör. patron)" Style="{StaticResource Label}"/>
+                            <StackPanel>
+                                <TextBlock Text="Hitap (ör. patron)" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis"/>
                                 <TextBox Text="{Binding AddressAs, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="4">
-                                <TextBlock Text="Varsayılan şehir" Style="{StaticResource Label}"/>
+                            <StackPanel>
+                                <TextBlock Text="Varsayılan şehir" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis"/>
                                 <TextBox Text="{Binding City, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
-                        </Grid>
+                        </local:AdaptiveGrid>
                         <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,16"
                                    Text="Hitap boşsa adınla konuşur. Doluysa ara sıra, selamlaşırken ya da bir şeyi onaylarken öyle seslenir: &quot;Rica ederim, patron.&quot;"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                            <TextBlock Text="Kişilik" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                        <WrapPanel Margin="0,0,0,12">
+                            <TextBlock Text="Kişilik" Style="{StaticResource FieldLabel}"/>
                             <Border Style="{StaticResource SegmentTrack}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Esprili" IsChecked="{Binding PersonalityWitty}"/>
@@ -278,9 +294,9 @@
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Resmi" IsChecked="{Binding PersonalityFormal}"/>
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <TextBlock Text="Yeni sohbete geç" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                        </WrapPanel>
+                        <WrapPanel Margin="0,0,0,4">
+                            <TextBlock Text="Yeni sohbete geç" Style="{StaticResource FieldLabel}"/>
                             <Border Style="{StaticResource SegmentTrack}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="10 dk sessizlikte" IsChecked="{Binding ChatAfter10}"/>
@@ -288,8 +304,8 @@
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="2 saat" IsChecked="{Binding ChatAfter120}"/>
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource Hint}" Margin="150,4,0,14"
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Hint}" Margin="152,4,0,14"
                                    Text="Bu kadar konuşulmazsa sonraki soru yeni bir sohbet olur; eskisi Sohbet sayfasında durur."/>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding KeepHistory}">
                             <StackPanel>
@@ -374,8 +390,8 @@
                                            Text="&quot;Tercüman modunu aç&quot; dersen mikrofonu dinler: sen Türkçe konuşunca karşı tarafın dilinde, karşı taraf konuşunca Türkçe sesli söyler; konuşma sağda baloncuklarla görünür. &quot;Almanca tercüman ol&quot; diyerek başka dil de seçebilirsin. Hepsi bu bilgisayarda çalışır. Ses motoru Piper olsa da yabancı cümleleri XTTS o dilde okur (XTTS kurulu olmalı)."/>
                             </StackPanel>
                         </CheckBox>
-                        <StackPanel Orientation="Horizontal" Margin="46,0,0,14" Visibility="{Binding Interpreter, Converter={StaticResource Visible}}">
-                            <TextBlock Text="Karşı tarafın dili" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                        <WrapPanel Margin="46,0,0,14" Visibility="{Binding Interpreter, Converter={StaticResource Visible}}">
+                            <TextBlock Text="Karşı tarafın dili" Style="{StaticResource FieldLabel}"/>
                             <Border Style="{StaticResource SegmentTrack}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="İngilizce" IsChecked="{Binding InterpreterEn}"/>
@@ -384,7 +400,7 @@
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Arapça" IsChecked="{Binding InterpreterAr}"/>
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
+                        </WrapPanel>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ScreenLookCard}" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="Ekrana bakarken göster" FontWeight="SemiBold"/>
@@ -403,8 +419,8 @@
                             <TextBlock Text="İzlenecek klasörler (her satıra bir tane)" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6"/>
                             <TextBox Text="{Binding FileHistoryFoldersText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="46" TextWrapping="NoWrap"
                                      AutomationProperties.Name="Zaman makinesinin izleyeceği klasörler"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,12,0,10">
-                                <TextBlock Text="Toplam yer" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                            <WrapPanel Margin="0,12,0,10">
+                                <TextBlock Text="Toplam yer" Style="{StaticResource FieldLabel}"/>
                                 <Border Style="{StaticResource SegmentTrack}">
                                     <StackPanel Orientation="Horizontal">
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="5 GB" IsChecked="{Binding HistorySpace5}"/>
@@ -412,9 +428,9 @@
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="25 GB" IsChecked="{Binding HistorySpace25}"/>
                                     </StackPanel>
                                 </Border>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <TextBlock Text="Saklama süresi" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                            </WrapPanel>
+                            <WrapPanel Margin="0,0,0,10">
+                                <TextBlock Text="Saklama süresi" Style="{StaticResource FieldLabel}"/>
                                 <Border Style="{StaticResource SegmentTrack}">
                                     <StackPanel Orientation="Horizontal">
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="30 gün" IsChecked="{Binding HistoryKeep30}"/>
@@ -422,9 +438,9 @@
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="180 gün" IsChecked="{Binding HistoryKeep180}"/>
                                     </StackPanel>
                                 </Border>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <TextBlock Text="En büyük dosya" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                            </WrapPanel>
+                            <WrapPanel Margin="0,0,0,10">
+                                <TextBlock Text="En büyük dosya" Style="{StaticResource FieldLabel}"/>
                                 <Border Style="{StaticResource SegmentTrack}">
                                     <StackPanel Orientation="Horizontal">
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="50 MB" IsChecked="{Binding HistoryFile50}"/>
@@ -432,7 +448,7 @@
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="500 MB" IsChecked="{Binding HistoryFile500}"/>
                                     </StackPanel>
                                 </Border>
-                            </StackPanel>
+                            </WrapPanel>
                             <TextBlock Text="Saklanmayacak uzantılar (örnek: .psd, .zip)" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6"/>
                             <TextBox Text="{Binding FileHistoryExcludedText, UpdateSourceTrigger=PropertyChanged}"
                                      AutomationProperties.Name="Zaman makinesinin saklamayacağı uzantılar"/>
@@ -445,8 +461,8 @@
                             </StackPanel>
                         </CheckBox>
                         <StackPanel Margin="46,0,0,14" Visibility="{Binding PhoneSend, Converter={StaticResource Visible}}">
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <TextBlock Text="Bağlantı süresi" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                            <WrapPanel Margin="0,0,0,10">
+                                <TextBlock Text="Bağlantı süresi" Style="{StaticResource FieldLabel}"/>
                                 <Border Style="{StaticResource SegmentTrack}">
                                     <StackPanel Orientation="Horizontal">
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="5 dk" IsChecked="{Binding PhoneLink5}"/>
@@ -454,9 +470,9 @@
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="30 dk" IsChecked="{Binding PhoneLink30}"/>
                                     </StackPanel>
                                 </Border>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <TextBlock Text="Dosya gelince" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                            </WrapPanel>
+                            <WrapPanel Margin="0,0,0,10">
+                                <TextBlock Text="Dosya gelince" Style="{StaticResource FieldLabel}"/>
                                 <Border Style="{StaticResource SegmentTrack}">
                                     <StackPanel Orientation="Horizontal">
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="Sorsun" IsChecked="{Binding PhoneArriveAsk}"/>
@@ -464,9 +480,9 @@
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="Sessiz" IsChecked="{Binding PhoneArriveQuiet}"/>
                                     </StackPanel>
                                 </Border>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <TextBlock Text="Dosya başına en çok" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                            </WrapPanel>
+                            <WrapPanel Margin="0,0,0,10">
+                                <TextBlock Text="Dosya başına en çok" Style="{StaticResource FieldLabel}"/>
                                 <Border Style="{StaticResource SegmentTrack}">
                                     <StackPanel Orientation="Horizontal">
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="1 GB" IsChecked="{Binding PhoneMax1}"/>
@@ -474,7 +490,7 @@
                                         <RadioButton Style="{StaticResource SegmentOption}" Content="10 GB" IsChecked="{Binding PhoneMax10}"/>
                                     </StackPanel>
                                 </Border>
-                            </StackPanel>
+                            </WrapPanel>
                             <TextBlock Text="Gelen dosyaların klasörü (boş bırakırsan İndirilenler › Telefondan)" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6"/>
                             <TextBox Text="{Binding PhoneInboxText, UpdateSourceTrigger=PropertyChanged}"
                                      AutomationProperties.Name="Telefondan gelen dosyaların klasörü"/>
@@ -533,8 +549,8 @@
                                            Text="Kopyaladığın son 30 metni hatırlar ve Pano sayfasında listeler: &quot;az önce kopyaladığım linki yapıştır&quot;, &quot;kopyaladığım linki not al&quot;, &quot;2. kopyaladığımı yapıştır&quot;. Parola, kart numarası, doğrulama kodu ve giriş bağlantıları saklanmaz. Yalnızca bellekte tutulur, diske yazılmaz, Friday kapanınca silinir."/>
                             </StackPanel>
                         </CheckBox>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Ortam sesleri" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                        <WrapPanel>
+                            <TextBlock Text="Ortam sesleri" Style="{StaticResource FieldLabel}"/>
                             <Border Style="{StaticResource SegmentTrack}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Kısık" IsChecked="{Binding AmbientLow}"/>
@@ -542,8 +558,8 @@
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Yüksek" IsChecked="{Binding AmbientHigh}"/>
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource Hint}" Margin="150,4,0,0"
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Hint}" Margin="152,4,0,0"
                                    Text="&quot;Yağmur sesi aç&quot;, &quot;30 dakika beyaz gürültü aç&quot;, &quot;dalga sesi aç&quot;: ses bilgisayarda üretilir, indirilmez."/>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ScreenTimeEnabled}" Margin="0,14,0,0">
                             <StackPanel>
@@ -616,8 +632,8 @@
                             </ListBox>
                         </StackPanel>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,8,0,10">
-                            <TextBlock Text="Konuşma hızı" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                        <WrapPanel Margin="0,8,0,10">
+                            <TextBlock Text="Konuşma hızı" Style="{StaticResource FieldLabel}"/>
                             <Border Style="{StaticResource SegmentTrack}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Yavaş" IsChecked="{Binding SpeedSlow}"/>
@@ -626,9 +642,9 @@
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Çok hızlı" IsChecked="{Binding SpeedFaster}"/>
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                            <TextBlock Text="Oda yankısı" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                        </WrapPanel>
+                        <WrapPanel Margin="0,0,0,18">
+                            <TextBlock Text="Oda yankısı" Style="{StaticResource FieldLabel}"/>
                             <Border Style="{StaticResource SegmentTrack}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Kuru" IsChecked="{Binding RoomDry}"/>
@@ -636,11 +652,11 @@
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Sıcak" IsChecked="{Binding RoomWarm}"/>
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
+                        </WrapPanel>
 
                         <StackPanel Visibility="{Binding EngineXtts, Converter={StaticResource Visible}}">
                             <TextBlock Text="XTTS sesi" Style="{StaticResource Label}"/>
-                            <ListBox Style="{StaticResource Pills}" ItemsSource="{Binding Voices}" SelectedItem="{Binding SelectedVoice}" Margin="-3,0,0,8">
+                            <ListBox Style="{StaticResource Pills}" ItemsSource="{Binding Voices}" SelectedItem="{Binding SelectedVoice}" Margin="0,0,0,8">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding Label}"/>
@@ -710,10 +726,10 @@
                                    Text="Yarım dakikadan uzun baktığın PDF ve Word belgelerinin metni bu bilgisayarda saklanır: &quot;geçen hafta okuduğum sözleşmede depozito ne kadardı&quot;, &quot;bunun öncekinden farkı ne&quot;. Ekran görüntüsü alınmaz. &quot;Okuduklarımı unut&quot; hepsini siler."/>
                         <TextBlock Text="Klasörler (her satıra bir tane)" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6"/>
                         <TextBox Text="{Binding DocumentFoldersText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="58" TextWrapping="NoWrap"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                            <Button Style="{StaticResource GhostButton}" Content="Şimdi tara" Command="{Binding ScanDocumentsCommand}" Margin="0,0,12,0"/>
-                            <TextBlock Text="{Binding DocumentStatus}" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
-                        </StackPanel>
+                        <DockPanel Margin="0,10,0,0">
+                            <Button Style="{StaticResource GhostButton}" Content="Şimdi tara" Command="{Binding ScanDocumentsCommand}" Margin="0,0,12,0" VerticalAlignment="Top"/>
+                            <TextBlock Text="{Binding DocumentStatus}" Style="{StaticResource Hint}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </DockPanel>
                     </StackPanel>
                 </Border>
 
@@ -728,10 +744,10 @@
                         </CheckBox>
                         <TextBox Text="{Binding RemoteAddress, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
                                  Visibility="{Binding RemoteAddress, Converter={StaticResource TextVisible}}"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0" Visibility="{Binding RemoteAddress, Converter={StaticResource TextVisible}}">
-                            <Button Style="{StaticResource GhostButton}" Content="Bağlantıyı kopyala" Command="{Binding CopyRemoteAddressCommand}" Margin="0,0,8,0"/>
-                            <Button Style="{StaticResource GhostButton}" Content="Anahtarı yenile" Command="{Binding NewRemoteKeyCommand}"/>
-                        </StackPanel>
+                        <WrapPanel Margin="0,10,0,0" Visibility="{Binding RemoteAddress, Converter={StaticResource TextVisible}}">
+                            <Button Style="{StaticResource GhostButton}" Content="Bağlantıyı kopyala" Command="{Binding CopyRemoteAddressCommand}" Margin="0,0,8,8"/>
+                            <Button Style="{StaticResource GhostButton}" Content="Anahtarı yenile" Command="{Binding NewRemoteKeyCommand}" Margin="0,0,8,8"/>
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
 
@@ -739,19 +755,19 @@
                 <Border x:Name="Section9" Style="{StaticResource SettingsCard}">
                     <StackPanel>
                         <TextBlock Text="Akıl ve performans" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                            <TextBlock Text="Akıl" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                        <WrapPanel Margin="0,0,0,6">
+                            <TextBlock Text="Akıl" Style="{StaticResource FieldLabel}"/>
                             <Border Style="{StaticResource SegmentTrack}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Hızlı · E4B" IsChecked="{Binding BrainFast}"/>
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="Akıllı · 12B" IsChecked="{Binding BrainSmart}" IsEnabled="{Binding CanUseSmartBrain}"/>
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource Hint}" Text="{Binding BrainHint}" Margin="150,2,0,4"/>
-                        <TextBlock Style="{StaticResource Hint}" Text="{Binding LastLatency}" Margin="150,0,0,16" Foreground="{DynamicResource AccentBrush}"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <TextBlock Text="Ekran kartını boşalt" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="150"/>
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Hint}" Text="{Binding BrainHint}" Margin="152,2,0,4"/>
+                        <TextBlock Style="{StaticResource Hint}" Text="{Binding LastLatency}" Margin="152,0,0,16" Foreground="{DynamicResource AccentBrush}"/>
+                        <WrapPanel Margin="0,0,0,10">
+                            <TextBlock Text="Ekran kartını boşalt" Style="{StaticResource FieldLabel}"/>
                             <Border Style="{StaticResource SegmentTrack}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="1 dk sonra" IsChecked="{Binding Gpu1}"/>
@@ -760,7 +776,7 @@
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="15 dk" IsChecked="{Binding Gpu15}"/>
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
+                        </WrapPanel>
                         <TextBlock Style="{StaticResource Hint}" Text="Kısa süre, oyun ve video düzenleme gibi işlere ekran kartını hemen geri verir; uzun süre, art arda sorularda yeniden yüklemeyi (~3 sn) önler."/>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding YieldToFullScreen}" Margin="0,14,0,0">
                             <StackPanel>
@@ -784,27 +800,31 @@
                         <TextBlock Text="Verilerin" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
                         <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
                                    Text="Sohbetler, hafıza, hatırlatmalar, notlar ve ritim kayıtları yalnızca D:\Friday\data altında durur."/>
-                        <WrapPanel Margin="-4,0,0,0">
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Content="Veri klasörü" Command="{Binding OpenDataFolderCommand}"/>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Content="Günlükler" Command="{Binding OpenLogsCommand}"/>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Content="settings.json" Command="{Binding OpenSettingsFileCommand}"/>
+                        <WrapPanel>
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Content="Veri klasörü" Command="{Binding OpenDataFolderCommand}"/>
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Content="Günlükler" Command="{Binding OpenLogsCommand}"/>
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Content="settings.json" Command="{Binding OpenSettingsFileCommand}"/>
                         </WrapPanel>
-                        <WrapPanel Margin="-4,8,0,0">
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding AskClearCommand}" CommandParameter="chats">
+                        <WrapPanel Margin="0,4,0,0">
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding AskClearCommand}" CommandParameter="chats">
                                 <TextBlock Text="Bütün sohbetleri sil" Foreground="{DynamicResource WarningBrush}"/>
                             </Button>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding AskClearCommand}" CommandParameter="memory">
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding AskClearCommand}" CommandParameter="memory">
                                 <TextBlock Text="Hafızayı sil" Foreground="{DynamicResource WarningBrush}"/>
                             </Button>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding AskClearCommand}" CommandParameter="reminders">
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding AskClearCommand}" CommandParameter="reminders">
                                 <TextBlock Text="Hatırlatmaları sil" Foreground="{DynamicResource WarningBrush}"/>
                             </Button>
                         </WrapPanel>
-                        <Border CornerRadius="6" Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningLineBrush}" BorderThickness="1" Padding="14,10" Margin="0,10,0,0"
+                        <Border Style="{StaticResource Notice}" Margin="0,4,0,0"
                                 Visibility="{Binding IsConfirmingClear, Converter={StaticResource Visible}}">
                             <Grid>
-                                <TextBlock Text="{Binding ClearQuestion}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,190,0"/>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding ClearQuestion}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <Button Style="{StaticResource GhostButton}" Content="Vazgeç" Command="{Binding CancelClearCommand}" Margin="0,0,6,0"/>
                                     <Button Style="{StaticResource AccentButton}" Content="Kalıcı olarak sil" Command="{Binding ConfirmClearCommand}"/>
                                 </StackPanel>
@@ -815,33 +835,37 @@
                         <TextBlock Text="Yedek ve yer" FontWeight="SemiBold" Margin="0,16,0,2"/>
                         <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8"
                                    Text="Yedek yalnızca kişisel verilerini içerir (birkaç MB). Friday'i silip yeniden kurduğunda setup.ps1 modelleri indirir, yedeği geri yüklersin; her şey kaldığı yerden devam eder."/>
-                        <WrapPanel Margin="-4,0,0,0">
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding BackupCommand}">
+                        <WrapPanel>
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding BackupCommand}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Icon}" Text="&#xE74E;" FontSize="12" Margin="0,0,8,0" Foreground="{DynamicResource AccentBrush}"/>
                                     <TextBlock Text="Yedekle"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding RestoreCommand}">
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding RestoreCommand}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Icon}" Text="&#xE777;" FontSize="12" Margin="0,0,8,0"/>
                                     <TextBlock Text="Yedekten geri yükle"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource GhostButton}" Margin="4" Command="{Binding ScanReclaimCommand}">
+                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ScanReclaimCommand}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Icon}" Text="&#xEA99;" FontSize="12" Margin="0,0,8,0"/>
                                     <TextBlock Text="Yer aç"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource AccentButton}" Margin="4" Content="Şimdi yeniden başlat" Command="{Binding RestartNowCommand}"
+                            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,8" Content="Şimdi yeniden başlat" Command="{Binding RestartNowCommand}"
                                     Visibility="{Binding NeedsRestart, Converter={StaticResource Visible}}"/>
                         </WrapPanel>
-                        <Border CornerRadius="6" Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningLineBrush}" BorderThickness="1" Padding="14,10" Margin="0,10,0,0"
+                        <Border Style="{StaticResource Notice}" Margin="0,4,0,0"
                                 Visibility="{Binding IsConfirmingReclaim, Converter={StaticResource Visible}}">
                             <Grid>
-                                <TextBlock Text="{Binding ReclaimQuestion}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,150,0"/>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding ReclaimQuestion}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <Button Style="{StaticResource GhostButton}" Content="Vazgeç" Command="{Binding CancelReclaimCommand}" Margin="0,0,6,0"/>
                                     <Button Style="{StaticResource AccentButton}" Content="Sil" Command="{Binding ConfirmReclaimCommand}"/>
                                 </StackPanel>
@@ -854,12 +878,16 @@
                 <!-- ================= Hakkında ================= -->
                 <Border x:Name="Section11" Style="{StaticResource SettingsCard}">
                     <Grid>
-                        <StackPanel>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0">
                             <TextBlock Text="{Binding VersionText}" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
-                            <TextBlock Style="{StaticResource Hint}" Text="Yerel, Türkçe sesli asistan · github.com/kursatcnk/Friday"/>
-                            <TextBlock Text="{Binding UpdateMessage}" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,8,0,0"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Yerel, Türkçe sesli asistan · github.com/kursatcnk/Friday" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding UpdateMessage}" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                             <Button Style="{StaticResource AccentButton}" Content="İndir" Command="{Binding OpenUpdateCommand}" Margin="0,0,8,0"
                                     Visibility="{Binding HasUpdate, Converter={StaticResource Visible}}"/>
                             <Button Style="{StaticResource GhostButton}" Content="Güncellemeleri denetle" Command="{Binding CheckUpdateCommand}"/>
@@ -870,7 +898,7 @@
         </ScrollViewer>
 
         <!-- Değişiklikler anında kaydedilir; burada yalnızca sonucu yazılır. -->
-        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SavedMessage}" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="38,6,36,12"
+        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SavedMessage}" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="32,6,32,12"
                    Visibility="{Binding SavedMessage, Converter={StaticResource TextVisible}}"/>
     </Grid>
 </UserControl>

@@ -4,26 +4,13 @@
              xmlns:local="clr-namespace:Friday.Desktop"
              xmlns:core="clr-namespace:Friday.Core;assembly=Friday.Core">
     <UserControl.Resources>
-        <Style x:Key="RoutinePills" TargetType="ListBox">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Margin" Value="-3,0,0,0"/>
-            <Setter Property="ItemContainerStyle" Value="{StaticResource PillItem}"/>
-            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
-            <Setter Property="ItemsPanel">
-                <Setter.Value>
-                    <ItemsPanelTemplate>
-                        <WrapPanel/>
-                    </ItemsPanelTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        <Style x:Key="RoutinePills" TargetType="ListBox" BasedOn="{StaticResource PillList}"/>
     </UserControl.Resources>
-    <Grid Margin="36,4,24,24">
+    <Grid>
         <!-- ================= Liste ================= -->
         <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding IsEditingRoutine, Converter={StaticResource Hidden}}">
-            <StackPanel Margin="0,0,12,0">
-                <Grid Margin="0,0,0,14">
+            <StackPanel Margin="{DynamicResource PageGutter}" MaxWidth="1180" HorizontalAlignment="Left">
+                <Grid Margin="0,0,0,16">
                     <TextBlock Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,0,170,0" TextWrapping="Wrap"
                                Text=""/>
                     <Button Style="{StaticResource AccentButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding NewRoutineCommand}" Padding="14,9">
@@ -34,7 +21,7 @@
                     </Button>
                 </Grid>
 
-                <Border CornerRadius="6" Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningLineBrush}" BorderThickness="1" Padding="14,10" Margin="0,0,0,14"
+                <Border Style="{StaticResource Notice}" Margin="0,0,0,14"
                         Visibility="{Binding IsConfirmingRoutineDelete, Converter={StaticResource Visible}}">
                     <Grid>
                         <TextBlock Text="{Binding RoutineDeleteQuestion}" VerticalAlignment="Center"/>
@@ -59,15 +46,15 @@
                 <ItemsControl ItemsSource="{Binding Routines}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <local:AdaptiveGrid MinItemWidth="240" Gap="14" Margin="0,0,0,14"/>
+                            <local:AdaptiveGrid MinItemWidth="240" Gap="40" RowGap="4" Margin="0,0,0,16"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type local:RoutineView}">
-                            <Border x:Name="Card" Style="{StaticResource Card}" Margin="0">
+                            <Border x:Name="Card" Style="{StaticResource Section}">
                                 <DockPanel>
-                                    <Grid DockPanel.Dock="Bottom" Margin="0,16,0,0">
-                                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left"
+                                    <Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Padding="10,4" MinHeight="28"
                                                 Command="{Binding DataContext.RunRoutineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}">
                                             <StackPanel Orientation="Horizontal">
@@ -90,20 +77,19 @@
                                     </Grid>
                                     <StackPanel>
                                         <Grid>
-                                            <TextBlock Text="{Binding Name}" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold"
-                                                       TextTrimming="CharacterEllipsis" Margin="0,0,90,0"/>
-                                            <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="8" Padding="8,2" Background="{DynamicResource AccentSoftBrush}"
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource SectionTitle}" Margin="0,0,90,0"/>
+                                            <Border HorizontalAlignment="Right" Style="{StaticResource Tag}"
                                                     Visibility="{Binding IsTrigger, Converter={StaticResource Visible}}">
-                                                <TextBlock Text="Özel komut" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
+                                                <TextBlock Text="Özel komut" Style="{StaticResource TagText}"/>
                                             </Border>
                                         </Grid>
                                         <TextBlock Text="{Binding Phrase}" Style="{StaticResource Caption}" Margin="0,3,0,4"/>
-                                        <TextBlock Text="{Binding When}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,10"
+                                        <TextBlock Text="{Binding When}" Style="{StaticResource Caption}" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,10"
                                                    Visibility="{Binding When, Converter={StaticResource TextVisible}}"/>
                                         <ItemsControl ItemsSource="{Binding Steps}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate DataType="{x:Type local:RoutineStepView}">
-                                                    <StackPanel Orientation="Horizontal" Margin="0,4">
+                                                    <StackPanel Orientation="Horizontal" Margin="0,3">
                                                         <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="12" Foreground="{DynamicResource FaintBrush}"
                                                                    Width="18" VerticalAlignment="Top" Margin="0,2,0,0"/>
                                                         <TextBlock x:Name="StepText" Text="{Binding Text}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
@@ -124,17 +110,21 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <TextBlock Text="Şablondan başla" Style="{StaticResource SectionTitle}" Margin="2,10,0,4"/>
-                <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="2,0,0,10" Text="Birine tıkla; düzenleyip kendine göre kaydet."/>
+                <Border Style="{StaticResource Section}" Padding="0,16,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Şablondan başla" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Birine tıkla; düzenleyip kendine göre kaydet."/>
+                    </StackPanel>
+                </Border>
                 <ItemsControl ItemsSource="{Binding RoutineTemplates}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <local:AdaptiveGrid MinItemWidth="240" Gap="14" Margin="0,0,0,10"/>
+                            <local:AdaptiveGrid MinItemWidth="240" Gap="12" Margin="0,0,0,10"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type core:RoutineTemplate}">
-                            <Button Style="{StaticResource GhostButton}" Margin="0" Padding="16,12" HorizontalContentAlignment="Left"
+                            <Button Style="{StaticResource GhostButton}" Margin="0" Padding="14,10" HorizontalContentAlignment="Left" Background="Transparent"
                                     Command="{Binding DataContext.UseTemplateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}">
                                 <StackPanel>
@@ -154,10 +144,10 @@
 
         <!-- ================= Düzenleyici ================= -->
         <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding IsEditingRoutine, Converter={StaticResource Visible}}">
-            <Border Style="{StaticResource Card}" Padding="24,22" Margin="0,0,12,0" MaxWidth="820" HorizontalAlignment="Left">
+            <Border Margin="{DynamicResource PageGutter}" MaxWidth="760" HorizontalAlignment="Left">
                 <StackPanel>
                     <Grid Margin="0,0,0,16">
-                        <TextBlock Text="{Binding EditorTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="20" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding EditorTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="18" FontWeight="SemiBold"/>
                         <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" ToolTip="Kapat" Command="{Binding CancelRoutineCommand}">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="11"/>
                         </Button>
@@ -202,8 +192,8 @@
                     <ItemsControl ItemsSource="{Binding EditorSteps}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type local:RoutineStepEditor}">
-                                <Border Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="12"
-                                        Padding="12,8" Margin="0,0,0,8">
+                                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="4"
+                                        Padding="10,6" Margin="0,0,0,6">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="26"/>
@@ -214,7 +204,7 @@
                                         <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                                         <TextBlock Grid.Column="1" Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                         <Grid Grid.Column="2" Visibility="{Binding NeedsValue, Converter={StaticResource Visible}}">
-                                            <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource SurfaceBrush}" Padding="10,7"/>
+                                            <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Padding="10,6"/>
                                             <TextBlock Text="{Binding Hint}" Foreground="{DynamicResource FaintBrush}" IsHitTestVisible="False" Margin="12,0,0,0"
                                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
                                                 <TextBlock.Style>
@@ -250,7 +240,7 @@
                     </ItemsControl>
 
                     <TextBlock Text="Adım ekle" Style="{StaticResource Label}" Margin="0,10,0,4"/>
-                    <ItemsControl ItemsSource="{Binding StepKinds}" Margin="-4,0,0,0">
+                    <ItemsControl ItemsSource="{Binding StepKinds}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <WrapPanel/>
@@ -294,7 +284,7 @@
                             </StackPanel>
                         </Button>
                     </Grid>
-                    <Border CornerRadius="6" Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningLineBrush}" BorderThickness="1" Padding="14,10" Margin="0,14,0,0"
+                    <Border Style="{StaticResource Notice}" Margin="0,14,0,0"
                             Visibility="{Binding IsConfirmingRoutineDelete, Converter={StaticResource Visible}}">
                         <Grid>
                             <TextBlock Text="{Binding RoutineDeleteQuestion}" VerticalAlignment="Center"/>

@@ -3,110 +3,115 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Friday.Desktop"
              xmlns:core="clr-namespace:Friday.Core;assembly=Friday.Core">
-    <Grid Margin="36,4,24,24">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="0,0,12,0" MaxWidth="1180" HorizontalAlignment="Stretch">
-                <DockPanel Margin="2,0,0,14">
-                    <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding ToggleMemoryMapCommand}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8FD;" FontSize="12" Margin="0,0,8,0"/>
-                            <TextBlock Text="Liste olarak gör"/>
-                        </StackPanel>
-                    </Button>
-                    <TextBlock Text="{Binding MemoryMapSummary}" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
-                </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="{DynamicResource PageGutter}" MaxWidth="1180" HorizontalAlignment="Left">
+            <DockPanel Margin="0,0,0,16">
+                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding ToggleMemoryMapCommand}" VerticalAlignment="Top" Margin="16,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8FD;" FontSize="12" Margin="0,0,8,0"/>
+                        <TextBlock Text="Liste olarak gör"/>
+                    </StackPanel>
+                </Button>
+                <TextBlock Text="{Binding MemoryMapSummary}" Style="{StaticResource Body}" VerticalAlignment="Center"/>
+            </DockPanel>
 
-                <Border Style="{StaticResource Card}" Margin="0,0,0,14" Padding="10">
-                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
-                        <Grid Width="900" Height="420">
-                            <ItemsControl ItemsSource="{Binding MapLines}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <Canvas/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type local:MapLineView}">
-                                        <Line X1="{Binding X1}" Y1="{Binding Y1}" X2="{Binding X2}" Y2="{Binding Y2}"
-                                              Stroke="{DynamicResource LineStrongBrush}" StrokeThickness="1.5"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <ItemsControl ItemsSource="{Binding MapNodes}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <Canvas/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemContainerStyle>
-                                    <Style TargetType="ContentPresenter">
-                                        <Setter Property="Canvas.Left" Value="{Binding X}"/>
-                                        <Setter Property="Canvas.Top" Value="{Binding Y}"/>
-                                    </Style>
-                                </ItemsControl.ItemContainerStyle>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type local:MapNodeView}">
-                                        <Border x:Name="Node" Width="150" Height="54" CornerRadius="27" BorderThickness="1"
-                                                BorderBrush="{DynamicResource CardBorderBrush}" Background="{DynamicResource SurfaceRaisedBrush}">
-                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                <TextBlock x:Name="Title" Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center"
-                                                           TextTrimming="CharacterEllipsis" MaxWidth="132"/>
-                                                <TextBlock x:Name="Facts" Text="{Binding Count}" FontSize="11" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <DataTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding IsSelf}" Value="True">
-                                                <Setter TargetName="Node" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                                <Setter TargetName="Node" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                                <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource AccentInkBrush}"/>
-                                                <Setter TargetName="Facts" Property="Foreground" Value="{DynamicResource AccentInkBrush}"/>
-                                            </DataTrigger>
-                                        </DataTemplate.Triggers>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Grid>
-                    </Viewbox>
-                </Border>
+            <!-- Harita bir çizim alanı: sınırı belli olsun diye bu sayfadaki tek kutu. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,24" Padding="12">
+                <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+                    <Grid Width="900" Height="420">
+                        <ItemsControl ItemsSource="{Binding MapLines}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type local:MapLineView}">
+                                    <Line X1="{Binding X1}" Y1="{Binding Y1}" X2="{Binding X2}" Y2="{Binding Y2}"
+                                          Stroke="{DynamicResource LineStrongBrush}" StrokeThickness="1"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding MapNodes}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                                    <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type local:MapNodeView}">
+                                    <Border x:Name="Node" Width="150" Height="54" CornerRadius="6" BorderThickness="1"
+                                            BorderBrush="{DynamicResource LineStrongBrush}" Background="{DynamicResource SurfaceRaisedBrush}">
+                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <TextBlock x:Name="Title" Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" MaxWidth="132"/>
+                                            <TextBlock x:Name="Facts" Text="{Binding Count}" FontSize="11" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsSelf}" Value="True">
+                                            <Setter TargetName="Node" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                            <Setter TargetName="Node" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                            <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource AccentInkBrush}"/>
+                                            <Setter TargetName="Facts" Property="Foreground" Value="{DynamicResource AccentInkBrush}"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </Viewbox>
+            </Border>
 
-                <ItemsControl ItemsSource="{Binding MapNodes}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <local:AdaptiveGrid MinItemWidth="340" Gap="14" MaxColumns="3"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type local:MapNodeView}">
-                            <Border Style="{StaticResource Card}" Margin="0">
-                                <StackPanel>
-                                    <DockPanel Margin="0,0,0,6">
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Style="{StaticResource Caption}"/>
-                                        <TextBlock Text="{Binding Name}" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold"/>
-                                    </DockPanel>
-                                    <ItemsControl ItemsSource="{Binding Facts}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate DataType="{x:Type core:MapFact}">
-                                                <Grid Margin="0,3" Background="Transparent">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding Text}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                                                    <Button Grid.Column="1" Style="{StaticResource IconButton}" ToolTip="Unut" Margin="6,0,0,0"
-                                                            Command="{Binding DataContext.ForgetMemoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                            CommandParameter="{Binding Id}">
-                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="10"/>
-                                                    </Button>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-        </ScrollViewer>
-    </Grid>
+            <!-- Kişiler: kutusuz sütunlar, üstte ince çizgi. -->
+            <ItemsControl ItemsSource="{Binding MapNodes}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <local:AdaptiveGrid MinItemWidth="300" Gap="40" RowGap="8" MaxColumns="3"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:MapNodeView}">
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource SectionTitle}" Margin="0"/>
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding Facts}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type core:MapFact}">
+                                            <Grid x:Name="Row" Margin="0,0,0,4" Background="Transparent">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Text}" FontSize="13" TextWrapping="Wrap" LineHeight="19" VerticalAlignment="Center"/>
+                                                <Button x:Name="Forget" Grid.Column="1" Style="{StaticResource IconButton}" ToolTip="Unut" Margin="6,0,-6,0" Padding="6" Opacity="0.4"
+                                                        Command="{Binding DataContext.ForgetMemoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding Id}">
+                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="10"/>
+                                                </Button>
+                                            </Grid>
+                                            <DataTemplate.Triggers>
+                                                <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Forget" Property="Opacity" Value="1"/>
+                                                </Trigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

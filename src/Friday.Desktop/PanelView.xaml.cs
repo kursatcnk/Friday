@@ -7,6 +7,39 @@ namespace Friday.Desktop;
 
 public partial class PanelView : UserControl
 {
+    /// <summary>Bu genişliğin altında kenar çubuğu yalnızca simgelere iner ve sayfa kenar boşlukları daralır.</summary>
+    private const double CompactBelow = 940;
+    private static int s_navGroups;
+
+    /// <summary>Gezinme düğmelerinin grup adı; her görünüm kendi grubunu kullanır, iki görünüm birbirinin seçimini bozmaz.</summary>
+    public string NavGroup { get; } = "Nav" + Interlocked.Increment(ref s_navGroups);
+
+    public static readonly DependencyProperty CompactProperty = DependencyProperty.Register(
+        nameof(Compact), typeof(bool), typeof(PanelView), new PropertyMetadata(false, (view, change) => ((PanelView)view).ApplyCompact((bool)change.NewValue)));
+
+    /// <summary>Dar düzen: pencere küçükken ya da arayüz ölçeği büyükken içerik yer kazansın diye.</summary>
+    public bool Compact
+    {
+        get => (bool)GetValue(CompactProperty);
+        set => SetValue(CompactProperty, value);
+    }
+
+    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    {
+        base.OnRenderSizeChanged(sizeInfo);
+        if (sizeInfo.WidthChanged)
+        {
+            Compact = sizeInfo.NewSize.Width < CompactBelow;
+        }
+    }
+
+    private void ApplyCompact(bool compact)
+    {
+        NavColumn.Width = new GridLength(compact ? 56 : 204);
+        Resources["PageGutter"] = compact ? new Thickness(20, 16, 20, 24) : new Thickness(32, 20, 32, 32);
+        Resources["HeaderGutter"] = compact ? new Thickness(20, 16, 20, 14) : new Thickness(32, 22, 32, 16);
+    }
+
     public PanelView()
     {
         InitializeComponent();

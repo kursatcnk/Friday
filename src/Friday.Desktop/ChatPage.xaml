@@ -19,15 +19,14 @@
         </Style>
 
         <DataTemplate DataType="{x:Type local:ChatGroupView}">
-            <TextBlock Text="{Binding Title}" Style="{StaticResource Caption}" Margin="10,14,0,5"/>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Caption}" FontSize="11" Margin="10,16,0,4"/>
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type local:ChatItemView}">
             <Grid x:Name="Row" Margin="0,1">
-                <Border x:Name="Back" CornerRadius="10" Background="Transparent"/>
-                <Rectangle x:Name="Bar" Width="2" Height="16" RadiusX="1" RadiusY="1" HorizontalAlignment="Left" Fill="{DynamicResource AccentBrush}"
-                           Opacity="0" Margin="1,0,0,0"/>
-                <Button Style="{StaticResource RowButton}" Padding="11,8,30,8"
+                <Border x:Name="Back" CornerRadius="4" Background="Transparent"/>
+                <Rectangle x:Name="Bar" Width="2" Height="16" HorizontalAlignment="Left" Fill="{DynamicResource AccentBrush}" Opacity="0"/>
+                <Button Style="{StaticResource RowButton}" Padding="10,7,30,7"
                         Command="{Binding DataContext.OpenChatCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         CommandParameter="{Binding Id}">
                     <StackPanel>
@@ -63,7 +62,7 @@
                     <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource TextBrush}"/>
                 </Trigger>
                 <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                    <Setter TargetName="Back" Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+                    <Setter TargetName="Back" Property="Background" Value="{DynamicResource SelectedBrush}"/>
                     <Setter TargetName="Bar" Property="Opacity" Value="1"/>
                     <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource TextBrush}"/>
                 </DataTrigger>
@@ -71,26 +70,28 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid Margin="20,4,32,24">
+    <!-- Liste solda, kendi sütununda; konuşmadan ince bir dikey çizgiyle ayrılır. Liste sütunu pencereyle esner. -->
+    <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="248"/>
+            <ColumnDefinition Width="0.3*" MinWidth="200" MaxWidth="280"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- ================= Sohbet listesi ================= -->
-        <DockPanel Margin="0,0,20,0">
-            <Button DockPanel.Dock="Top" Style="{StaticResource AccentButton}" Command="{Binding NewChatCommand}" HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Left" Padding="14,10" ToolTip="Yeni sohbet (sesle: &quot;yeni sohbet&quot;)">
+        <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+        <DockPanel Margin="12,16,8,0">
+            <Button DockPanel.Dock="Top" Style="{StaticResource GhostButton}" Command="{Binding NewChatCommand}" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left" Padding="10,6" ToolTip="Yeni sohbet (sesle: &quot;yeni sohbet&quot;)">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="12" Margin="0,0,10,0" Foreground="{DynamicResource AccentInkBrush}"/>
-                    <TextBlock Text="Yeni sohbet" FontWeight="SemiBold" Foreground="{DynamicResource AccentInkBrush}"/>
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="11" Margin="0,0,10,0"/>
+                    <TextBlock Text="Yeni sohbet"/>
                 </StackPanel>
             </Button>
-            <Grid DockPanel.Dock="Top" Margin="0,12,0,4">
-                <TextBox Text="{Binding ChatSearch, UpdateSourceTrigger=PropertyChanged}" Padding="34,8,30,8" FontSize="12.5"/>
+            <Grid DockPanel.Dock="Top" Margin="0,8,0,4">
+                <TextBox Text="{Binding ChatSearch, UpdateSourceTrigger=PropertyChanged}" Padding="30,6,28,6" FontSize="12.5"/>
                 <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="11" Foreground="{DynamicResource FaintBrush}" IsHitTestVisible="False"
-                           Margin="13,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                <TextBlock Text="Sohbetlerde ara" Foreground="{DynamicResource FaintBrush}" IsHitTestVisible="False" Margin="35,0,0,0"
+                           Margin="11,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                <TextBlock Text="Sohbetlerde ara" Foreground="{DynamicResource FaintBrush}" IsHitTestVisible="False" Margin="31,0,0,0"
                            VerticalAlignment="Center" FontSize="12.5">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
@@ -103,7 +104,7 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-                <Button HorizontalAlignment="Right" Margin="0,0,6,0" Padding="5" ToolTip="Aramayı temizle" Command="{Binding ClearChatSearchCommand}">
+                <Button HorizontalAlignment="Right" Margin="0,0,4,0" Padding="5" ToolTip="Aramayı temizle" Command="{Binding ClearChatSearchCommand}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
                             <Style.Triggers>
@@ -127,13 +128,14 @@
                     </Style>
                 </TextBlock.Style>
             </TextBlock>
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="-4,0,0,0">
-                <ItemsControl ItemsSource="{Binding ChatList}" Margin="0,0,8,0"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-8,0">
+                <ItemsControl ItemsSource="{Binding ChatList}" Margin="0,0,8,16"/>
             </ScrollViewer>
         </DockPanel>
+        </Border>
 
         <!-- ================= Açık sohbet ================= -->
-        <Grid Grid.Column="1">
+        <Grid Grid.Column="1" Margin="28,16,28,20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -149,7 +151,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Visibility="{Binding IsRenaming, Converter={StaticResource Hidden}}">
-                        <TextBlock Text="{Binding CurrentChatTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding CurrentChatTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold"
                                    TextTrimming="CharacterEllipsis"/>
                         <TextBlock Text="{Binding CurrentChatMeta}" Style="{StaticResource Caption}" Margin="0,3,0,0"/>
                     </StackPanel>
@@ -207,11 +209,15 @@
 
             <!-- Silme onayı ve kısa bildirimler. -->
             <StackPanel Grid.Row="1">
-                <Border CornerRadius="6" Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningLineBrush}" BorderThickness="1" Padding="14,10" Margin="0,12,0,0"
+                <Border Style="{StaticResource Notice}" Margin="0,12,0,0"
                         Visibility="{Binding IsConfirmingChatDelete, Converter={StaticResource Visible}}">
                     <Grid>
-                        <TextBlock Text="{Binding ChatDeleteQuestion}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,180,0"/>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding ChatDeleteQuestion}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button Style="{StaticResource GhostButton}" Content="Vazgeç" Command="{Binding CancelDeleteChatCommand}" Margin="0,0,6,0"/>
                             <Button Style="{StaticResource AccentButton}" Content="Kalıcı olarak sil" Command="{Binding ConfirmDeleteChatCommand}"/>
                         </StackPanel>
@@ -231,11 +237,11 @@
             </StackPanel>
 
             <!-- Boş durum: birkaç örnek, düz bağlantılar halinde. -->
-            <StackPanel Grid.Row="2" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="2,28,0,0"
+            <StackPanel Grid.Row="2" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,28,0,0"
                         Visibility="{Binding HasLines, Converter={StaticResource Hidden}}">
                 <local:AudioRing x:Name="HeroRing" Width="0" Height="0" Visibility="Collapsed"/>
-                <TextBlock Text="Ne yapalım?" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                <TextBlock Text="Yaz ya da &quot;Hey Friday&quot; de. Hatırlatma, not, hesap, belge, ekran, Windows ayarları…" Style="{StaticResource Caption}" Margin="0,0,0,22"/>
+                <TextBlock Text="Ne yapalım?" FontFamily="{StaticResource DisplayFont}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <TextBlock Text="Yaz ya da &quot;Hey Friday&quot; de. Hatırlatma, not, hesap, belge, ekran, Windows ayarları…" Style="{StaticResource Body}" Margin="0,0,0,24"/>
                 <TextBlock Text="Örneğin" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
                 <ItemsControl ItemsSource="{Binding Suggestions}">
                     <ItemsControl.ItemTemplate>
@@ -260,23 +266,32 @@
                 </ItemsControl>
             </StackPanel>
 
-            <ScrollViewer Grid.Row="2" x:Name="Transcript" VerticalScrollBarVisibility="Auto" Margin="0,14,0,0"
+            <ScrollViewer Grid.Row="2" x:Name="Transcript" VerticalScrollBarVisibility="Auto" Margin="0,14,-20,0"
                           Visibility="{Binding HasLines, Converter={StaticResource Visible}}">
-                <ItemsControl ItemsSource="{Binding Lines}" ItemTemplate="{StaticResource ChatLineTemplate}" Margin="0,8,14,0"/>
+                <ItemsControl ItemsSource="{Binding Lines}" ItemTemplate="{StaticResource ChatLineTemplate}" Margin="0,8,20,0"/>
             </ScrollViewer>
 
-            <!-- Yazma alanı: yüzen, yumuşak köşeli bir kutu. -->
-            <Border Grid.Row="3" Margin="0,16,0,0" CornerRadius="8" Background="{DynamicResource SurfaceBrush}"
-                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
+            <!-- Yazma alanı: sayfadaki tek kutu; odaktayken kenarı belirginleşir. -->
+            <Border Grid.Row="3" Margin="0,12,0,0" CornerRadius="6" Background="{DynamicResource ControlBrush}" BorderThickness="1">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource Self}}" Value="True">
+                                <Setter Property="BorderBrush" Value="{DynamicResource SelectedLineBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <Grid>
-                    <TextBox x:Name="DraftBox" Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}" Padding="18,13,60,13" FontSize="14"
+                    <TextBox x:Name="DraftBox" Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}" Padding="14,12,56,12" FontSize="14"
                              Background="Transparent" BorderThickness="0" AutomationProperties.Name="Mesaj">
                         <TextBox.InputBindings>
                             <KeyBinding Key="Enter" Command="{Binding SendCommand}"/>
                         </TextBox.InputBindings>
                     </TextBox>
                     <TextBlock Text="Friday'e yaz…" Foreground="{DynamicResource FaintBrush}" IsHitTestVisible="False"
-                               Margin="20,0,0,0" VerticalAlignment="Center" FontSize="14">
+                               Margin="16,0,0,0" VerticalAlignment="Center" FontSize="14">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -289,8 +304,8 @@
                         </TextBlock.Style>
                     </TextBlock>
                     <Button Style="{StaticResource AccentButton}" Command="{Binding SendCommand}" HorizontalAlignment="Right"
-                            Width="36" Height="36" Padding="0" Margin="0,0,8,0" AutomationProperties.Name="Gönder" ToolTip="Gönder (Enter)">
-                        <TextBlock Style="{StaticResource Icon}" Text="&#xE724;" FontSize="13"/>
+                            Width="32" Height="32" MinHeight="0" Padding="0" Margin="0,0,7,0" AutomationProperties.Name="Gönder" ToolTip="Gönder (Enter)">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE724;" FontSize="12"/>
                     </Button>
                 </Grid>
             </Border>

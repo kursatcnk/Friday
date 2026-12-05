@@ -64,7 +64,7 @@ public sealed class LearningChart : FrameworkElement
             drawingContext.DrawText(label, new Point(left - label.Width - 6, y - (label.Height / 2)));
         }
 
-        var background = Theme("SurfaceBrush", Color.FromRgb(0x17, 0x17, 0x19));
+        var background = Theme("AppBackgroundBrush", Color.FromRgb(0x1C, 0x1B, 0x1A));
         double? labelAt = null;
         Series(points.Select(point => point.General).ToList(), Theme("MutedBrush", Color.FromRgb(0xA3, 0xA1, 0x9B)), 1.25, dashed: true);
         Series(points.Select(point => point.Own).ToList(), Theme("TextBrush", Color.FromRgb(0xF2, 0xF1, 0xEE)), 2, dashed: false);

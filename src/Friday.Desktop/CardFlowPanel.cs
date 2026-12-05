@@ -4,9 +4,11 @@ using System.Windows.Controls;
 namespace Friday.Desktop;
 
 /// <summary>
-/// Bugün ekranının kart düzeni: kartlar kullanıcının seçtiği sırayla dizilir, gizlenenler yer kaplamaz. Geniş kartlar
-/// tam satır, dar kartlar ikişer yan yana durur; bir satırdaki kartlar aynı yükseklikte olur. Yeni kart eklemek için
-/// XAML'de <c>local:CardFlowPanel.Key="..."</c> vermek yeter.
+/// Bugün ekranının kart düzeni: kartlar kullanıcının seçtiği sırayla dizilir, gizlenenler yer kaplamaz. Dar pencerede
+/// tek sütundur ve satır boyu okunaklı kalsın diye <see cref="ColumnMaxWidth"/>'i geçmez. Pencere
+/// <see cref="TwoColumnsFrom"/>'dan genişse kartlar iki sütuna yayılır: her kart o an kısa kalan sütunun altına
+/// yerleşir, böylece boy farkı boşluk bırakmaz. Geniş kartlar (selam, tanışma) iki sütunu birden kaplar. Yeni kart
+/// eklemek için XAML'de <c>local:CardFlowPanel.Key="..."</c> vermek yeter.
 /// </summary>
 public sealed class CardFlowPanel : Panel
 {
@@ -19,7 +21,17 @@ public sealed class CardFlowPanel : Panel
     public static readonly DependencyProperty GapProperty = DependencyProperty.Register(
         nameof(Gap), typeof(double), typeof(CardFlowPanel), new FrameworkPropertyMetadata(14.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
+    public static readonly DependencyProperty ColumnGapProperty = DependencyProperty.Register(
+        nameof(ColumnGap), typeof(double), typeof(CardFlowPanel), new FrameworkPropertyMetadata(40.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
+    public static readonly DependencyProperty ColumnMaxWidthProperty = DependencyProperty.Register(
+        nameof(ColumnMaxWidth), typeof(double), typeof(CardFlowPanel), new FrameworkPropertyMetadata(760.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
+    public static readonly DependencyProperty TwoColumnsFromProperty = DependencyProperty.Register(
+        nameof(TwoColumnsFrom), typeof(double), typeof(CardFlowPanel), new FrameworkPropertyMetadata(1080.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
     private IReadOnlyList<string> _order = [];
+    private readonly Dictionary<UIElement, Rect> _places = [];
 
     public static string GetKey(DependencyObject element) => (string)element.GetValue(KeyProperty);
 
@@ -29,10 +41,32 @@ public sealed class CardFlowPanel : Panel
 
     public static void SetWide(DependencyObject element, bool value) => element.SetValue(WideProperty, value);
 
+    /// <summary>Kartlar arasındaki dikey boşluk.</summary>
     public double Gap
     {
         get => (double)GetValue(GapProperty);
         set => SetValue(GapProperty, value);
+    }
+
+    /// <summary>İki sütun arasındaki yatay boşluk.</summary>
+    public double ColumnGap
+    {
+        get => (double)GetValue(ColumnGapProperty);
+        set => SetValue(ColumnGapProperty, value);
+    }
+
+    /// <summary>Bir sütunun en geniş hâli.</summary>
+    public double ColumnMaxWidth
+    {
+        get => (double)GetValue(ColumnMaxWidthProperty);
+        set => SetValue(ColumnMaxWidthProperty, value);
+    }
+
+    /// <summary>Bu genişlikten itibaren iki sütun.</summary>
+    public double TwoColumnsFrom
+    {
+        get => (double)GetValue(TwoColumnsFromProperty);
+        set => SetValue(TwoColumnsFromProperty, value);
     }
 
     /// <summary>Görünecek kartların anahtarları, sırasıyla. Boşsa XAML'deki sıra kullanılır. "intro" her zaman en üsttedir.</summary>
@@ -48,9 +82,13 @@ public sealed class CardFlowPanel : Panel
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var width = double.IsInfinity(availableSize.Width) ? 900 : availableSize.Width;
-        var half = Math.Max(0, (width - Gap) / 2);
+        var available = double.IsInfinity(availableSize.Width) ? ColumnMaxWidth : availableSize.Width;
+        var twoColumns = available >= TwoColumnsFrom;
+        var total = twoColumns ? Math.Min(available, (ColumnMaxWidth * 2) + ColumnGap) : Math.Min(available, ColumnMaxWidth);
+        var column = twoColumns ? Math.Max(0, (total - ColumnGap) / 2) : total;
+
         var shown = Shown();
+        _places.Clear();
         foreach (UIElement child in InternalChildren)
         {
             if (!shown.Contains(child))
@@ -59,51 +97,41 @@ public sealed class CardFlowPanel : Panel
             }
         }
 
-        var height = 0.0;
-        foreach (var row in Rows(shown))
+        // Sütunların o anki dibi; tek sütunda ikisi hep eşittir.
+        var left = 0.0;
+        var right = 0.0;
+        foreach (var child in shown)
         {
-            var rowHeight = 0.0;
-            foreach (var child in row)
+            if (!twoColumns || GetWide(child))
             {
-                child.Measure(new Size(row.Count == 1 && GetWide(child) ? width : half, double.PositiveInfinity));
-                rowHeight = Math.Max(rowHeight, child.DesiredSize.Height);
+                child.Measure(new Size(total, double.PositiveInfinity));
+                var top = Math.Max(left, right);
+                _places[child] = new Rect(0, top, total, child.DesiredSize.Height);
+                left = right = top + child.DesiredSize.Height + Gap;
+                continue;
             }
 
-            height += rowHeight + Gap;
+            child.Measure(new Size(column, double.PositiveInfinity));
+            if (right < left)
+            {
+                _places[child] = new Rect(column + ColumnGap, right, column, child.DesiredSize.Height);
+                right += child.DesiredSize.Height + Gap;
+            }
+            else
+            {
+                _places[child] = new Rect(0, left, column, child.DesiredSize.Height);
+                left += child.DesiredSize.Height + Gap;
+            }
         }
 
-        return new Size(width, Math.Max(0, height - Gap));
+        return new Size(total, Math.Max(0, Math.Max(left, right) - Gap));
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var half = Math.Max(0, (finalSize.Width - Gap) / 2);
-        var shown = Shown();
         foreach (UIElement child in InternalChildren)
         {
-            if (!shown.Contains(child))
-            {
-                child.Arrange(new Rect(0, 0, 0, 0));
-            }
-        }
-
-        var top = 0.0;
-        foreach (var row in Rows(shown))
-        {
-            var rowHeight = row.Max(child => child.DesiredSize.Height);
-            if (row.Count == 1 && GetWide(row[0]))
-            {
-                row[0].Arrange(new Rect(0, top, finalSize.Width, rowHeight));
-            }
-            else
-            {
-                for (var index = 0; index < row.Count; index++)
-                {
-                    row[index].Arrange(new Rect(index * (half + Gap), top, half, rowHeight));
-                }
-            }
-
-            top += rowHeight + Gap;
+            child.Arrange(_places.TryGetValue(child, out var place) ? place : new Rect(0, 0, 0, 0));
         }
 
         return finalSize;
@@ -125,39 +153,5 @@ public sealed class CardFlowPanel : Panel
         }
 
         return shown;
-    }
-
-    /// <summary>Geniş kart tek başına bir satır; dar kartlar ikişer. Geniş karttan önce tek kalan dar kart yarım satır olur.</summary>
-    private static IEnumerable<List<UIElement>> Rows(List<UIElement> shown)
-    {
-        List<UIElement>? pending = null;
-        foreach (var child in shown)
-        {
-            if (GetWide(child))
-            {
-                if (pending is not null)
-                {
-                    yield return pending;
-                    pending = null;
-                }
-
-                yield return [child];
-            }
-            else if (pending is null)
-            {
-                pending = [child];
-            }
-            else
-            {
-                pending.Add(child);
-                yield return pending;
-                pending = null;
-            }
-        }
-
-        if (pending is not null)
-        {
-            yield return pending;
-        }
     }
 }
