@@ -105,6 +105,7 @@ public sealed partial class AssistantTools
                 "kronometre" => StopwatchCommand(Arg("islem")),
                 "ozel_komut" => AddCustomCommand(Arg("ifade"), Arg("adim")),
                 "tetik" => await TriggerReplyAsync(Arg("ad"), cancellationToken).ConfigureAwait(false),
+                "otomasyon" => AutomationCommand(Arg("islem"), Arg("tetik"), Arg("deger"), Arg("eylem"), Arg("sessiz")),
                 "secili" => await SelectionAsync(Arg("islem"), Arg("dil"), cancellationToken).ConfigureAwait(false),
                 "yaz" => TypeText(Arg("metin")),
                 "pencere" => WindowCommand(Arg("islem")),

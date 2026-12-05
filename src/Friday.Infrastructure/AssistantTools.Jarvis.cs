@@ -245,6 +245,13 @@ public sealed partial class AssistantTools
             return new QuickReply("Bu komutu anlayamadım; \"X dediğimde Y de\" ya da \"X dediğimde Spotify'ı aç\" gibi söyle.");
         }
 
+        // Yeni söz komutları otomasyon kuralı olur (okunur, onaylanır, Otomasyonlar sayfasında görünür); eskiden
+        // tanımlanmış bir sözün komutu Rutinler'de kaldığı için orada güncellenir.
+        if (Automations is not null && !Settings.Triggers.ContainsKey(phrase))
+        {
+            return AddAutomation(AutomationText.Key(AutomationTrigger.Phrase), phrase, parsed.Format(), silent: false);
+        }
+
         Settings.Triggers[phrase] = [parsed.Format()];
         SaveSettings?.Invoke(Settings);
         SettingsChanged?.Invoke(this, EventArgs.Empty);
@@ -260,7 +267,7 @@ public sealed partial class AssistantTools
         var match = Settings.Triggers.FirstOrDefault(trigger => string.Equals(trigger.Key, name, StringComparison.OrdinalIgnoreCase));
         if (match.Key is null)
         {
-            return null;
+            return await PhraseAutomationReplyAsync(name, cancellationToken).ConfigureAwait(false);
         }
 
         var reply = await RunStepsAsync(match.Value, cancellationToken).ConfigureAwait(false);

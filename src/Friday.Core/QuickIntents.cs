@@ -112,6 +112,13 @@ public static partial class QuickIntents
             return Command("ozel_komut", ("ifade", custom.Phrase), ("adim", custom.Step));
         }
 
+        // "Spotify açılınca sesi 30 yap", "ekranda X görünce Y": olunca-yap kuralı. Genel kalıplardan önce bakılır;
+        // yoksa "Spotify açılınca Discord'u aç" düz uygulama açma sanılır.
+        if (AutomationCommand(text) is { } automation)
+        {
+            return automation;
+        }
+
         if (WritingRequest(text) is { } writing)
         {
             return writing;

@@ -389,6 +389,7 @@ public sealed partial class App : Application, IDisposable
         var habits = new HabitTracker(Path.Combine(paths.Data, "habits.json"));
         var habitBook = new HabitBook(Path.Combine(paths.Data, "habit-book.json"));
         var expenses = new ExpenseBook(Path.Combine(paths.Data, "expenses.json"));
+        var automations = new AutomationBook(Path.Combine(paths.Data, "automations.json"));
 
         // Yerel model yanıtları uzun sürebilir; zaman aşımını istekler kendi belirler.
         _http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
@@ -398,7 +399,7 @@ public sealed partial class App : Application, IDisposable
         var chronometer = new Chronometer(Path.Combine(paths.Data, "chronometer.json"));
         var tools = new AssistantTools(_http, chat, memory, ledger, chats, reminders, notes) { SaveSettings = store.Save, Todos = todos, Habits = habits, HabitBook = habitBook, Expenses = expenses, Nudges = new NudgePolicy(Path.Combine(paths.Data, "nudges.json")),
             Reading = new ReadingLog(Path.Combine(paths.Data, "reading.json")), WritingStyle = new WritingStyle(Path.Combine(paths.Data, "writing-style.json")),
-            Chronometer = chronometer };
+            Chronometer = chronometer, Automations = automations };
         StoreApps.Warm();
         _tools = tools;
         var assistant = _assistant = new FridayAssistant(

@@ -21,7 +21,7 @@ public sealed record AssistantStatus(AssistantState State, string Message);
 /// Sesli turu yönetir: kısayol → mikrofon açılır → konuşma bitince kapanır → Whisper yazıya döker → yerel dil
 /// modeli cevaplar (gerekirse araç kullanır) → Piper cümle cümle seslendirir → kısa bir süre devam sorusu beklenir.
 /// </summary>
-public sealed class FridayAssistant : IDisposable
+public sealed partial class FridayAssistant : IDisposable
 {
     private const int MaxToolRounds = 4;
     private static readonly HashSet<string> SlowTools =
@@ -261,13 +261,19 @@ public sealed class FridayAssistant : IDisposable
     }
 
     /// <summary>Telefondan gelen mesaj: yazılmış gibi cevaplanır; istenmediyse bilgisayarda sesli okunmaz.</summary>
-    public async Task<string> AskRemoteAsync(string text, bool speak, CancellationToken cancellationToken)
+    public Task<string> AskRemoteAsync(string text, bool speak, CancellationToken cancellationToken)
+    {
+        _ledger.Record(DataFlow.Local, "Telefondan erişim", "Telefondan bir mesaj geldi");
+        return RunTextAsync(text, speak, cancellationToken);
+    }
+
+    /// <summary>Yazılmış gibi bir tur işletir ve cevabı bekler; speak yanlışsa cevap sesli okunmaz.</summary>
+    private async Task<string> RunTextAsync(string text, bool speak, CancellationToken cancellationToken)
     {
         var done = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         void Finished(object? sender, TurnResult result) => done.TrySetResult(result.Reply);
         TurnFinished += Finished;
         _quiet = !speak;
-        _ledger.Record(DataFlow.Local, "Telefondan erişim", "Telefondan bir mesaj geldi");
         try
         {
             SubmitText(text);
@@ -1291,7 +1297,7 @@ public sealed class FridayAssistant : IDisposable
 
         try
         {
-            return QuickIntents.Match(text, _settings.Routines.Keys, _settings.Triggers.Keys) ?? _tools.Shortcuts?.Find(text);
+            return QuickIntents.Match(text, _settings.Routines.Keys, _settings.Triggers.Keys.Concat(_tools.AutomationPhrases)) ?? _tools.Shortcuts?.Find(text);
         }
         catch (Exception exception) when (exception is KeyNotFoundException or ArgumentException or FormatException
                                               or InvalidOperationException or IndexOutOfRangeException or OverflowException)
@@ -2478,6 +2484,7 @@ public sealed class FridayAssistant : IDisposable
             _activity.Returned += (_, _) => OnReturned();
             _activity.Looked += (_, title) => _tools.NoticeReading(title, ActivityTracker.Seconds);
             _activity.Start();
+            StartAutomations(_activity);
         }
 
         if (_settings.ScreenTime && _tools.Activity is null)
@@ -3472,6 +3479,7 @@ public sealed class FridayAssistant : IDisposable
         _habitTimer?.Dispose();
         _meetingTimer?.Dispose();
         _routineTimer?.Dispose();
+        _automation?.Dispose();
         _activity?.Dispose();
         _careTimer?.Dispose();
         _tools.Documents?.Dispose();

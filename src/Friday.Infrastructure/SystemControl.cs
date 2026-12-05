@@ -121,6 +121,12 @@ internal static partial class SystemControl
         return result == NoShutdownPending ? "Kurulu bir kapanma yoktu." : "Kapatmayı iptal ettim.";
     }
 
+    /// <summary>Pil yüzdesi ve prizde olup olmadığı; pil yoksa ya da okunamazsa null (otomasyonlar için).</summary>
+    public static (int Percent, bool Charging)? BatteryLevel() =>
+        NativeMethods.GetSystemPowerStatus(out var status) && (status.BatteryFlag & 128) == 0 && status.BatteryLifePercent != 255
+            ? (status.BatteryLifePercent, status.ACLineStatus == 1)
+            : null;
+
     /// <summary>Pil yüzdesi, şarj ve kalan süre; masaüstünde pil yoksa öyle söyler.</summary>
     public static string Battery()
     {
