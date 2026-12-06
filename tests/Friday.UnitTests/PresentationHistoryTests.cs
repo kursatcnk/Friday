@@ -70,4 +70,28 @@ public sealed class PresentationHistoryTests : IDisposable
         Assert.True(learning.Pending.Count >= 2);
         Assert.StartsWith("Bu hafta", learning.Summary(now, stamp).Headline(), StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void KeepsRealRecordsInTheFolder()
+    {
+        var data = _temp.Path;
+        var now = new DateTime(2026, 12, 6, 22, 30, 0);
+        var yesterday = now.Date.AddDays(-1);
+        var rhythm = Directory.CreateDirectory(Path.Combine(data, "rhythm")).FullName;
+        var real = new RhythmDay { Date = DateOnly.FromDateTime(yesterday), ActiveMinutes = 40, Water = 2 };
+        real.Segments.Add(new RhythmSegment(yesterday.AddHours(12), yesterday.AddHours(12).AddMinutes(40), RhythmSegmentKind.Work));
+        File.WriteAllText(Path.Combine(rhythm, "2026-12-05.json"), System.Text.Json.JsonSerializer.Serialize(real));
+        var screen = new ScreenTimeLog();
+        screen.Add(yesterday.AddHours(12), "Friday", 2400);
+        File.WriteAllText(Path.Combine(data, "screentime.json"), screen.ToJson());
+
+        Assert.True(PresentationHistory.Seed(data, Path.Combine(AppContext.BaseDirectory, "Models"), now));
+
+        var day = System.Text.Json.JsonSerializer.Deserialize<RhythmDay>(File.ReadAllText(Path.Combine(rhythm, "2026-12-05.json")))!;
+        Assert.Contains(day.Segments, segment => segment.Start == yesterday.AddHours(12) && segment.End == yesterday.AddHours(12).AddMinutes(40));
+        Assert.True(day.ActiveMinutes > 40);
+        // Örnek aralıklar gerçek aralıkla çakışmaz.
+        Assert.All(day.Segments.Zip(day.Segments.Skip(1)), pair => Assert.True(pair.First.End <= pair.Second.Start));
+        Assert.Contains(ScreenTimeLog.FromJson(File.ReadAllText(Path.Combine(data, "screentime.json"))).Day(yesterday), app => app.App == "Friday");
+    }
 }

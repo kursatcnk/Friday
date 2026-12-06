@@ -77,9 +77,10 @@ public static class PresentationHistory
     /// </summary>
     private static List<RhythmDay> Activity(string data, DateTime now, Random random)
     {
-        var screen = new ScreenTimeLog();
-        var hourly = new HourlyActivity();
-        var hours = new ActiveHours();
+        // Klasörde gerçek kayıtlar varsa korunur: örnekler onların üstüne eklenir, gerçek aralıklarla çakışan örnek atlanır.
+        var screen = Read(Path.Combine(data, "screentime.json"), ScreenTimeLog.FromJson) ?? new ScreenTimeLog();
+        var hourly = Read(Path.Combine(data, "screen-time-by-hour.json"), HourlyActivity.FromJson) ?? new HourlyActivity();
+        var hours = Read(Path.Combine(data, "active-hours.json"), ActiveHours.FromJson) ?? new ActiveHours();
         var rhythm = Path.Combine(data, "rhythm");
         Directory.CreateDirectory(rhythm);
         var result = new List<RhythmDay>();
@@ -109,7 +110,11 @@ public static class PresentationHistory
                     break;
             }
 
-            var day = new RhythmDay { Date = DateOnly.FromDateTime(date), Water = random.Next(3, 8) };
+            var file = Path.Combine(rhythm, $"{date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.json");
+            var water = random.Next(3, 8);
+            var day = Read(file, json => JsonSerializer.Deserialize<RhythmDay>(json)) ?? new RhythmDay { Date = DateOnly.FromDateTime(date) };
+            day.Water = Math.Max(day.Water, water);
+            var real = day.Segments.ToList();
             foreach (var (start, blockEnd, kind) in blocks)
             {
                 var end = back == 0 && blockEnd > now.AddMinutes(-2) ? now.AddMinutes(-2) : blockEnd;
@@ -123,6 +128,12 @@ public static class PresentationHistory
                     if (stop - at < TimeSpan.FromMinutes(5))
                     {
                         break;
+                    }
+
+                    if (real.Any(segment => segment.Start < stop && at < segment.End))
+                    {
+                        at = stop.AddMinutes(random.Next(5, 16));
+                        continue;
                     }
 
                     var task = kind switch
@@ -155,14 +166,30 @@ public static class PresentationHistory
                 }
             }
 
+            day.Segments.Sort((a, b) => a.Start.CompareTo(b.Start));
+            day.Sessions.Sort((a, b) => a.Start.CompareTo(b.Start));
             result.Add(day);
-            File.WriteAllText(Path.Combine(rhythm, $"{day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.json"), JsonSerializer.Serialize(day, RhythmJson));
+            File.WriteAllText(file, JsonSerializer.Serialize(day, RhythmJson));
         }
 
         File.WriteAllText(Path.Combine(data, "screentime.json"), screen.ToJson());
         File.WriteAllText(Path.Combine(data, "screen-time-by-hour.json"), hourly.ToJson());
         File.WriteAllText(Path.Combine(data, "active-hours.json"), hours.ToJson());
         return result;
+    }
+
+    /// <summary>Var olan bir kayıt dosyasını okur; yoksa ya da okunamıyorsa null.</summary>
+    private static T? Read<T>(string file, Func<string, T?> parse)
+        where T : class
+    {
+        try
+        {
+            return File.Exists(file) && File.ReadAllText(file) is { Length: > 0 } json ? parse(json) : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     private static string App(bool focus, string task, string kind, Random random)
@@ -202,7 +229,7 @@ public static class PresentationHistory
         (12, "Diş kliniği sitesinin ana rengi açık mavi."),
         (9, "Bilişim hukuku ödevinin konusu KVKK ve çerezler."),
         (6, "Yöneticim haftalık raporu cuma öğlene kadar istiyor."),
-        (3, "Annemin doğum günü 14 Mart.")
+        (3, "Toplantı notlarını Confluence'ta tutuyorum.")
     ];
 
     private static void Chats(string data, DateTime now, IReadOnlyList<RhythmDay> days, IReadOnlyList<(DateTime At, decimal Amount)> coffee)
@@ -360,7 +387,7 @@ public static class PresentationHistory
         reminders.Add(Next(now, DayOfWeek.Monday).AddHours(10), "Sprint planlama", now);
         reminders.Add(workshop.AddHours(14), "Ödeme modülü gereksinim çalıştayı", now);
         reminders.Add(Next(now, DayOfWeek.Saturday).AddHours(11), "Kliniğe tasarım sunumu (online)", now);
-        reminders.Add(now.Date.AddDays(1).AddHours(20), "Annemi ara", now);
+        reminders.Add(Next(now, DayOfWeek.Friday).AddHours(11), "Haftalık raporu yöneticine gönder", now);
 
         var habits = new HabitBook(Path.Combine(data, "habit-book.json"));
         var start = today.AddDays(-Days);

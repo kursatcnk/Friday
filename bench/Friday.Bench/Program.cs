@@ -23,6 +23,14 @@ if (args is ["--learn-live"])
     return await LearnEval.RunLiveAsync();
 }
 
+if (args is ["--seed-history", var historyFolder])
+{
+    // Örnek dört haftalık kullanımı verilen veri klasörüne yazar; var olan kayıtlarla birleştirir (bir kez).
+    var seeded = Friday.Infrastructure.PresentationHistory.Seed(historyFolder, Path.Combine(AppContext.BaseDirectory, "Models"), DateTime.Now);
+    Console.WriteLine(seeded ? "Geçmiş yazıldı: " + historyFolder : "Bu klasöre geçmiş daha önce yazılmış.");
+    return 0;
+}
+
 if (args is ["--wer", var werFile])
 {
     return await WerEval.RunAsync(werFile);
@@ -42,6 +50,7 @@ if (options is null)
           --intent-eval a.jsonl [b.jsonl]    Niyet modeli ölçümü (dil modeli gerekmez)
           --learn-eval training/intent/data  Kendi kendine öğrenme ölçümü (ince ayar önce/sonra)
           --learn-live                       Uçtan uca öğrenme turu: Gemma benzer cümle üretir, model ince ayarlanır
+          --seed-history D:\Friday\data      Örnek dört haftalık kullanımı klasöre yazar (var olanla birleştirir)
           --wer cumleler.jsonl               Konuşma tanıma kelime hata oranı (Piper sesleri + Whisper)
         """);
     return 1;
