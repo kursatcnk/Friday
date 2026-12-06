@@ -1,0 +1,70 @@
+using Friday.Core;
+using Friday.Infrastructure;
+
+namespace Friday.UnitTests;
+
+/// <summary>Sunum geçmişi: dört haftalık kayıtlar Friday'in kendi depolarıyla okunabiliyor ve tutarlı.</summary>
+public sealed class PresentationHistoryTests : IDisposable
+{
+    private readonly TempDirectory _temp = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    [Fact]
+    public void FillsEveryPageWithFourWeeksOfUse()
+    {
+        var data = _temp.Path;
+        var models = Path.Combine(AppContext.BaseDirectory, "Models");
+        var now = new DateTime(2026, 12, 6, 15, 30, 0);
+
+        Assert.True(PresentationHistory.Seed(data, models, now));
+        Assert.False(PresentationHistory.Seed(data, models, now));
+
+        var screen = ScreenTimeLog.FromJson(File.ReadAllText(Path.Combine(data, "screentime.json")));
+        Assert.True(screen.Day(now.AddDays(-1)).Sum(app => app.Seconds) > 3 * 3600);
+        Assert.Contains(screen.Day(now.AddDays(-2)), app => app.App == "Chrome");
+        Assert.Equal(PresentationHistory.Days, Directory.GetFiles(Path.Combine(data, "rhythm"), "*.json").Length);
+
+        var chats = new ChatStore(Path.Combine(data, "chats"));
+        Assert.Equal(8, chats.List().Count);
+        Assert.All(chats.List(), chat => Assert.True(chat.Updated <= now));
+
+        Assert.Equal(10, new MemoryStore(Path.Combine(data, "memory.json")).Items.Count);
+
+        var todos = new TodoStore(Path.Combine(data, "todos.json"));
+        Assert.True(todos.DoneSince(now.AddDays(-7)) >= 4);
+        Assert.Contains(todos.Visible(now), item => item.Done is null && item.Important);
+
+        var reminders = new ReminderStore(Path.Combine(data, "reminders.json"));
+        Assert.Empty(reminders.TakeDue(now));
+
+        var habits = new HabitBook(Path.Combine(data, "habit-book.json"));
+        Assert.True(HabitBook.Streak(habits.Find("Kitap okuma")!, DateOnly.FromDateTime(now)) >= 9);
+
+        var expenses = new ExpenseBook(Path.Combine(data, "expenses.json"));
+        Assert.Equal(3, expenses.Bills.Count);
+        Assert.NotNull(expenses.Newest());
+
+        var automations = new AutomationBook(Path.Combine(data, "automations.json"));
+        Assert.Equal(6, automations.Rules.Count);
+        Assert.Equal(11, automations.Rules.Single(rule => rule.Trigger == AutomationTrigger.AppOpened).FireCount);
+        Assert.False(automations.Rules.Single(rule => rule.Trigger == AutomationTrigger.ScreenText).Enabled);
+
+        Assert.Equal(3, new LearnedShortcuts(Path.Combine(data, "shortcuts.json")).Learned.Count);
+
+        if (IntentModel.TryLoad(Path.Combine(models, "intent.bin")) is null)
+        {
+            return;
+        }
+
+        var learning = new IntentLearning(Path.Combine(data, "learning"));
+        var stamp = new IntentLearner(learning, models, null).BaseStamp;
+        Assert.Equal(3, learning.Runs.Count);
+        Assert.Contains(learning.Runs, run => run.Deployed);
+        Assert.All(learning.Runs, run => Assert.True(run.At < now && run.GeneralTop3Before > 0.5));
+        Assert.NotNull(learning.Live(stamp));
+        // Kapıdan geçemeyen turun söyleyişleri de sırada kalır: en az sona eklenen iki söyleyiş.
+        Assert.True(learning.Pending.Count >= 2);
+        Assert.StartsWith("Bu hafta", learning.Summary(now, stamp).Headline(), StringComparison.Ordinal);
+    }
+}

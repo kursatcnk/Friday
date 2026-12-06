@@ -166,18 +166,65 @@ public sealed partial class App : Application, IDisposable
     /// <summary>Sunum modunda örneklerin henüz eklenmediği veri klasörü ("" eklenmişse); normal açılışta null.</summary>
     private string? _presentation;
 
-    /// <summary>Sunum klasörünü hazırlar: FRIDAY_DATA oraya döner, ilk açılışta ayarlar kopyalanır. Örnekler eklenecekse klasör döner.</summary>
-    private static string PreparePresentation()
+    /// <summary>"--sayfa haftam": panel bu sayfayla açılır (sunumda doğrudan bir sayfaya gitmek için).</summary>
+    private string? _startPage;
+
+    /// <summary>Açılış sayfası adları (Türkçe ya da İngilizce) → panel sayfası.</summary>
+    private static string? StartPage(string name) => name.ToLowerInvariant() switch
+    {
+        "sohbet" or "chat" => "chat",
+        "ajanda" or "agenda" => "agenda",
+        "haftam" or "hafta" or "week" => "week",
+        "beyin" or "brain" => "brain",
+        "otomasyonlar" or "otomasyon" or "automations" => "automations",
+        "ritim" or "rhythm" => "rhythm",
+        "hafiza" or "hafıza" or "memory" => "memory",
+        "ogrendikleri" or "öğrendikleri" or "learned" => "learned",
+        "pano" or "clipboard" => "clipboard",
+        "rutinler" or "routines" => "routines",
+        "ayarlar" or "settings" => "settings",
+        _ => null
+    };
+
+    /// <summary>
+    /// Sunum klasörünü hazırlar: FRIDAY_DATA oraya döner, ilk açılışta ayarlar kopyalanır ve dört haftalık kullanım geçmişi
+    /// yazılır (<see cref="PresentationHistory"/>). <paramref name="fresh"/> ise klasör silinip baştan kurulur (tarihler
+    /// bugüne göre yenilenir). Örnek cümleler eklenecekse klasör döner.
+    /// </summary>
+    private static string PreparePresentation(bool fresh = false)
     {
         var real = FridayPaths.Resolve();
         var folder = real.PresentationData;
+        if (fresh && Directory.Exists(folder))
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+
         Directory.CreateDirectory(folder);
         if (!File.Exists(Path.Combine(folder, "settings.json")) && File.Exists(real.SettingsFile))
         {
             File.Copy(real.SettingsFile, Path.Combine(folder, "settings.json"));
         }
 
+        var seeded = false;
+        try
+        {
+            seeded = PresentationHistory.Seed(folder, Path.Combine(AppContext.BaseDirectory, "Models"), DateTime.Now);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException or System.Text.Json.JsonException)
+        {
+            FridayLog.Error("Sunum geçmişi yazılamadı", exception);
+        }
+
         Environment.SetEnvironmentVariable("FRIDAY_DATA", folder);
+        if (seeded)
+        {
+            // Örnek ekran süresi Haftam'da görünsün (yalnızca sunum ayarlarında; gerçek ayarlar değişmez).
+            var store = new JsonSettingsStore(FridayPaths.Resolve());
+            var settings = store.Load();
+            settings.ScreenTime = true;
+            store.Save(settings);
+        }
         return File.Exists(Path.Combine(folder, "ornekler-eklendi")) ? "" : folder;
     }
 
@@ -218,10 +265,26 @@ public sealed partial class App : Application, IDisposable
         }
 
         // Sunum modu: gerçek kayıtlar yerine D:\Friday\sunum klasöründeki örnek kayıtlar (ilk açılışta ayarlar kopyalanır,
-        // örnekler Friday'in kendi komutlarıyla eklenir). Perdede kişisel hatırlatma, sohbet ya da ekran süresi görünmez.
-        if (e.Args.Contains("--sunum", StringComparer.OrdinalIgnoreCase))
+        // dört haftalık geçmiş yazılır, örnekler Friday'in kendi komutlarıyla eklenir). Perdede kişisel hatırlatma, sohbet
+        // ya da ekran süresi görünmez. --sunum-yenile klasörü bugünün tarihleriyle baştan kurar; --sunum-hazirla yalnızca
+        // geçmişi yazıp çıkar (arayüz açılmaz).
+        if (e.Args.Contains("--sunum-hazirla", StringComparer.OrdinalIgnoreCase))
         {
-            _presentation = PreparePresentation();
+            FridayLog.Initialize(FridayPaths.Resolve().Logs);
+            PreparePresentation(fresh: e.Args.Contains("--sunum-yenile", StringComparer.OrdinalIgnoreCase));
+            Shutdown();
+            return;
+        }
+
+        var pageAt = Array.FindIndex(e.Args, arg => arg.Equals("--sayfa", StringComparison.OrdinalIgnoreCase));
+        if (pageAt >= 0 && pageAt + 1 < e.Args.Length)
+        {
+            _startPage = StartPage(e.Args[pageAt + 1]);
+        }
+
+        if (e.Args.Contains("--sunum", StringComparer.OrdinalIgnoreCase) || e.Args.Contains("--sunum-yenile", StringComparer.OrdinalIgnoreCase))
+        {
+            _presentation = PreparePresentation(fresh: e.Args.Contains("--sunum-yenile", StringComparer.OrdinalIgnoreCase));
         }
 
         // Tek Friday: ikinci kopya Ollama portu, mikrofon ve kısayol için ilkiyle yarışırdı. İkinci açılış yalnızca
@@ -936,6 +999,11 @@ public sealed partial class App : Application, IDisposable
             _window.Show();
         }
 
+        if (_startPage is { } startPage)
+        {
+            panel.GoToCommand.Execute(startPage);
+        }
+
         RegisterRoutineKeys();
 
         // Ritim düğmeleri (panel, tepsi) koçu doğrudan yönetir: sohbete yazılmaz, sesli cevap verilmez.
@@ -1027,6 +1095,12 @@ public sealed partial class App : Application, IDisposable
         try
         {
             await assistant.InitializeAsync(settings, cancellationToken).ConfigureAwait(true);
+
+            // Ekran süresi kaydı hazırlıkta açılır; Haftam o sırada açıksa uygulamalar listesi boş kalmasın.
+            if (panel.IsWeek)
+            {
+                panel.RefreshWeek();
+            }
         }
         catch (OperationCanceledException)
         {

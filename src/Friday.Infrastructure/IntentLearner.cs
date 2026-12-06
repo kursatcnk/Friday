@@ -54,6 +54,9 @@ public sealed class IntentLearner : IDisposable
     /// <summary>Devreye alınan modeli araç seçimine verir.</summary>
     public Action<IntentModel> Deploy { get; init; } = model => ToolRouter.Learned = model;
 
+    /// <summary>Saat (sunum geçmişi eski tarihli turlar yazar).</summary>
+    public Func<DateTime> Clock { get; init; } = () => DateTime.Now;
+
     /// <summary>Sorun kaydı (issues.jsonl); "yinelendi" turları da öğrenilecekler arasına alınır.</summary>
     public string? IssuesFile { get; set; }
 
@@ -99,7 +102,7 @@ public sealed class IntentLearner : IDisposable
             return false;
         }
 
-        return Store.Observe(question, tool, source, DateTime.Now);
+        return Store.Observe(question, tool, source, Clock());
     }
 
     /// <summary>Kullanıcı cevaptan yakındı: o söyleyiş yanlış araçla öğrenilmesin.</summary>
@@ -130,7 +133,7 @@ public sealed class IntentLearner : IDisposable
     /// <summary>Konuşmada okunacak durum: bu hafta ne öğrenildi, sırada ne var.</summary>
     public string Describe()
     {
-        var summary = Store.Summary(DateTime.Now, BaseStamp);
+        var summary = Store.Summary(Clock(), BaseStamp);
         if (Busy)
         {
             return $"Şu an öğreniyorum: {Status}";
@@ -244,7 +247,8 @@ public sealed class IntentLearner : IDisposable
     private (LearningRun Run, IntentModel Model) Train(IntentModel current, int version, int phrasings, int produced, IReadOnlyList<LearnedPhrase> fresh,
         CancellationToken cancellationToken)
     {
-        var started = DateTime.Now;
+        var started = Clock();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         var phrases = Store.Phrases.Concat(fresh).ToList();
         var training = phrases.Where(phrase => !phrase.HeldOut).Select(phrase => new IntentExample(phrase.Text, phrase.Label)).ToList();
         var own = phrases.Where(phrase => phrase.HeldOut).Select(phrase => new IntentExample(phrase.Text, phrase.Label)).ToList();
@@ -280,7 +284,7 @@ public sealed class IntentLearner : IDisposable
             OwnTotal = own.Count,
             Deployed = note is null,
             Note = note ?? "",
-            Seconds = Math.Round((DateTime.Now - started).TotalSeconds, 1)
+            Seconds = Math.Round(clock.Elapsed.TotalSeconds, 1)
         };
         return (run, tuned);
     }

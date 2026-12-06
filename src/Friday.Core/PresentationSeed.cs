@@ -9,7 +9,7 @@ public static class PresentationSeed
     public static IReadOnlyList<string> Sentences { get; } =
     [
         "yarın saat 9'da matematik dersi hatırlat",
-        "cuma 14:30'da proje toplantısını hatırlat",
+        "cuma 14:30'da proje toplantısı hatırlat",
         "her ayın 1'inde yurt ücretini hatırlat",
         "fizik ödevini perşembeye kadar yapılacaklara ekle",
         "yapılacaklara ekle: kütüphaneden veri yapıları kitabını al",
