@@ -5,11 +5,14 @@ using Friday.Core;
 namespace Friday.Infrastructure;
 
 /// <summary>
-/// Sunum modunun geçmişi: Friday dört haftadır kullanılıyormuş gibi kayıtlar (bir yüksek lisans öğrencisinin haftaları).
-/// Ekran süresi ve ritim, sohbetler, hafıza, işler, alışkanlıklar, harcamalar, notlar, günlük, otomasyonlar, öğrenilmiş
-/// kısayollar, gizlilik kaydı ve kendi kendine öğrenme turları. Kayıtlar Friday'in kendi depolarıyla, geçmiş tarihli saatle
-/// yazılır (dosya biçimi elle yazılmaz); öğrenme turları gerçek ince ayar ve gerçek ölçümdür. Yalnızca sunum klasörüne
-/// (D:\Friday\sunum) yazılır, gerçek kayıtlara dokunulmaz. Kişisel bilgi yoktur; rastgelelik sabit tohumludur.
+/// Sunum modunun geçmişi: Friday dört haftadır kullanılıyormuş gibi kayıtlar. Tek bir kişinin hayatı: hafta içi 09.00–18.00
+/// iş analisti (Jira, Confluence, Power BI, gereksinim dokümanları, toplantılar), akşamları okul ödevleri (veri bilimi, bilişim
+/// hukuku), salı-perşembe akşamları ve cumartesi serbest web tasarımı. Ekran süresi ve ritim, sohbetler, hafıza, işler,
+/// alışkanlıklar, harcamalar, notlar, günlük, otomasyonlar, öğrenilmiş kısayollar, gizlilik kaydı ve kendi kendine öğrenme
+/// turları. Kayıtlar Friday'in kendi depolarıyla, geçmiş tarihli saatle yazılır (dosya biçimi elle yazılmaz); sohbetlerdeki
+/// sayılar (ödev süresi, kahve harcaması) aynı kayıtlardan hesaplanır, sunumda sorulunca çelişmez. Öğrenme turları gerçek ince
+/// ayar ve gerçek ölçümdür. Yalnızca sunum klasörüne (D:\Friday\sunum) yazılır, gerçek kayıtlara dokunulmaz. Kişisel bilgi
+/// yoktur; rastgelelik sabit tohumludur.
 /// </summary>
 public static class PresentationHistory
 {
@@ -20,6 +23,7 @@ public static class PresentationHistory
     public const int Days = 28;
 
     private static readonly JsonSerializerOptions RhythmJson = new() { WriteIndented = true };
+    private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
 
     /// <summary>Geçmişi yazar (daha önce yazılmadıysa). Öğrenme turları birkaç saniye sürer.</summary>
     /// <param name="data">Sunum veri klasörü.</param>
@@ -33,11 +37,11 @@ public static class PresentationHistory
 
         Directory.CreateDirectory(data);
         var random = new Random(2026);
-        Activity(data, now, random);
-        Chats(data, now);
+        var days = Activity(data, now, random);
+        var coffee = Money(data, now, random);
+        Chats(data, now, days, coffee);
         Memory(data, now);
         Work(data, now);
-        Money(data, now, random);
         Writing(data, now);
         Automations(data, now);
         Shortcuts(data);
@@ -45,6 +49,13 @@ public static class PresentationHistory
         Learning(data, models, now);
         File.WriteAllText(Path.Combine(data, Marker), now.ToString("O", CultureInfo.InvariantCulture));
         return true;
+    }
+
+    /// <summary>Bilişim hukuku ödevinin teslimi: 22 Aralık (geçtiyse bir sonraki yılın).</summary>
+    public static DateOnly LawDue(DateOnly today)
+    {
+        var due = new DateOnly(today.Year, 12, 22);
+        return due < today ? due.AddYears(1) : due;
     }
 
     /// <summary>Elle ayarlanan saat: depolar kaydın zamanını buradan alır.</summary>
@@ -57,170 +68,190 @@ public static class PresentationHistory
 
     // ---- Ekran süresi ve ritim -------------------------------------------------------------------------------------
 
-    private static readonly string[] FocusTasks = ["tez yazımı", "literatür taraması", "Friday geliştirme", "makine öğrenmesi ödevi", "sunum hazırlığı"];
+    private const string DataScience = "veri bilimi ödevi";
+    private const string Law = "bilişim hukuku ödevi";
 
-    private static void Activity(string data, DateTime now, Random random)
+    /// <summary>
+    /// Hafta içi 09.00–18.00 iş (öğle arası bir saat); akşamları pazartesi-çarşamba ödev, salı-perşembe web tasarımı, cuma
+    /// boş. Cumartesi öğlen web işi, pazar ödev günü. Son on günde ödevlerin çoğu bugün teslim edilecek veri bilimi ödevine gider.
+    /// </summary>
+    private static List<RhythmDay> Activity(string data, DateTime now, Random random)
     {
         var screen = new ScreenTimeLog();
         var hourly = new HourlyActivity();
         var hours = new ActiveHours();
         var rhythm = Path.Combine(data, "rhythm");
         Directory.CreateDirectory(rhythm);
+        var result = new List<RhythmDay>();
         for (var back = Days - 1; back >= 0; back--)
         {
             var date = now.Date.AddDays(-back);
-            var weekend = date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
-            var start = date.AddHours(weekend ? 11 : 9).AddMinutes(random.Next(0, 75));
-            var end = date.AddHours(weekend ? 21 : 23).AddMinutes(random.Next(0, 70));
-            if (back == 0)
+            var blocks = new List<(DateTime Start, DateTime End, string Kind)>();
+            switch (date.DayOfWeek)
             {
-                end = now.AddMinutes(-2);
+                case DayOfWeek.Saturday:
+                    blocks.Add((date.AddHours(11).AddMinutes(random.Next(0, 40)), date.AddHours(16).AddMinutes(random.Next(0, 40)), "web"));
+                    break;
+                case DayOfWeek.Sunday:
+                    blocks.Add((date.AddHours(12).AddMinutes(random.Next(0, 40)), date.AddHours(17).AddMinutes(random.Next(0, 30)), "odev"));
+                    blocks.Add((date.AddHours(20).AddMinutes(random.Next(0, 30)), date.AddHours(22).AddMinutes(random.Next(0, 40)), "bos"));
+                    break;
+                default:
+                    blocks.Add((date.AddHours(9).AddMinutes(random.Next(0, 15)), date.AddHours(12).AddMinutes(random.Next(25, 45)), "is"));
+                    blocks.Add((date.AddHours(13).AddMinutes(random.Next(25, 45)), date.AddHours(18).AddMinutes(random.Next(0, 35)), "is"));
+                    var evening = date.DayOfWeek switch
+                    {
+                        DayOfWeek.Monday or DayOfWeek.Wednesday => "odev",
+                        DayOfWeek.Tuesday or DayOfWeek.Thursday => "web",
+                        _ => "bos"
+                    };
+                    blocks.Add((date.AddHours(20).AddMinutes(random.Next(15, 50)), date.AddHours(23).AddMinutes(random.Next(0, 40)), evening));
+                    break;
             }
 
             var day = new RhythmDay { Date = DateOnly.FromDateTime(date), Water = random.Next(3, 8) };
-            var at = start;
-            var lunch = false;
-            var dinner = false;
-            while (at < end)
+            foreach (var (start, blockEnd, kind) in blocks)
             {
-                var focus = !weekend && random.NextDouble() < 0.45;
-                var length = focus ? (random.NextDouble() < 0.6 ? 50 : 25) : random.Next(30, 85);
-                var stop = at.AddMinutes(length) > end ? end : at.AddMinutes(length);
-                if (stop - at < TimeSpan.FromMinutes(5))
+                var end = back == 0 && blockEnd > now.AddMinutes(-2) ? now.AddMinutes(-2) : blockEnd;
+                var at = start;
+                while (at < end)
                 {
-                    break;
-                }
+                    var chance = kind switch { "is" => 0.35, "odev" => 0.6, "web" => 0.55, _ => 0.0 };
+                    var focus = random.NextDouble() < chance;
+                    var length = focus ? (random.NextDouble() < 0.5 ? 25 : 50) : random.Next(20, 70);
+                    var stop = at.AddMinutes(length) > end ? end : at.AddMinutes(length);
+                    if (stop - at < TimeSpan.FromMinutes(5))
+                    {
+                        break;
+                    }
 
-                var task = FocusTasks[random.Next(FocusTasks.Length)];
-                for (var slice = at; slice < stop; slice = slice.AddMinutes(5))
-                {
-                    var seconds = (int)Math.Min(300, (stop - slice).TotalSeconds);
-                    var app = App(focus, task, weekend, slice, random);
-                    screen.Add(slice, app, seconds);
-                    hourly.Add(slice, app, seconds);
-                    hours.Add(slice, seconds);
-                }
+                    var task = kind switch
+                    {
+                        "is" => random.NextDouble() < 0.6 ? "gereksinim analizi" : "Power BI raporu",
+                        "odev" => random.NextDouble() < (back <= 10 ? 0.8 : 0.5) ? DataScience : Law,
+                        _ => "klinik sitesi tasarımı"
+                    };
+                    for (var slice = at; slice < stop; slice = slice.AddMinutes(5))
+                    {
+                        var seconds = (int)Math.Min(300, (stop - slice).TotalSeconds);
+                        var app = App(focus, task, kind, random);
+                        screen.Add(slice, app, seconds);
+                        hourly.Add(slice, app, seconds);
+                        hours.Add(slice, seconds);
+                    }
 
-                var minutes = (stop - at).TotalMinutes;
-                day.Segments.Add(new RhythmSegment(at, stop, focus ? RhythmSegmentKind.Focus : RhythmSegmentKind.Work));
-                day.ActiveMinutes += minutes;
-                day.LongestStretchMinutes = Math.Max(day.LongestStretchMinutes, minutes);
-                if (focus)
-                {
-                    day.FocusMinutes += minutes;
-                    day.Sessions.Add(new FocusSession(at, Math.Round(minutes), task));
-                }
+                    var minutes = (stop - at).TotalMinutes;
+                    day.Segments.Add(new RhythmSegment(at, stop, focus ? RhythmSegmentKind.Focus : RhythmSegmentKind.Work));
+                    day.ActiveMinutes += minutes;
+                    day.LongestStretchMinutes = Math.Max(day.LongestStretchMinutes, minutes);
+                    if (focus)
+                    {
+                        day.FocusMinutes += minutes;
+                        day.Sessions.Add(new FocusSession(at, Math.Round(minutes), task));
+                    }
 
-                // Mola: öğle ve akşam yemeği uzun, diğerleri kısa.
-                var pause = random.Next(5, 22);
-                if (!lunch && stop.Hour >= 13)
-                {
-                    (lunch, pause) = (true, random.Next(45, 75));
+                    day.Breaks++;
+                    at = stop.AddMinutes(random.Next(5, 16));
                 }
-                else if (!dinner && stop.Hour >= 19)
-                {
-                    (dinner, pause) = (true, random.Next(50, 80));
-                }
-
-                day.Breaks++;
-                at = stop.AddMinutes(pause);
             }
 
+            result.Add(day);
             File.WriteAllText(Path.Combine(rhythm, $"{day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.json"), JsonSerializer.Serialize(day, RhythmJson));
         }
 
         File.WriteAllText(Path.Combine(data, "screentime.json"), screen.ToJson());
         File.WriteAllText(Path.Combine(data, "screen-time-by-hour.json"), hourly.ToJson());
         File.WriteAllText(Path.Combine(data, "active-hours.json"), hours.ToJson());
+        return result;
     }
 
-    private static string App(bool focus, string task, bool weekend, DateTime at, Random random)
+    private static string App(bool focus, string task, string kind, Random random)
     {
         var roll = random.NextDouble();
         if (focus)
         {
             return task switch
             {
-                "tez yazımı" => roll < 0.7 ? "Word" : roll < 0.9 ? "Chrome" : "Zotero",
-                "literatür taraması" => roll < 0.6 ? "Chrome" : roll < 0.85 ? "Adobe Acrobat" : "Zotero",
-                "sunum hazırlığı" => roll < 0.7 ? "PowerPoint" : "Chrome",
-                _ => roll < 0.7 ? "Visual Studio" : roll < 0.9 ? "Windows Terminal" : "Chrome"
+                "gereksinim analizi" => roll < 0.4 ? "Confluence" : roll < 0.65 ? "Word" : roll < 0.85 ? "Jira" : "Miro",
+                "Power BI raporu" => roll < 0.6 ? "Power BI" : roll < 0.9 ? "Excel" : "DBeaver",
+                DataScience => roll < 0.65 ? "Visual Studio Code" : roll < 0.9 ? "Chrome" : "Excel",
+                Law => roll < 0.6 ? "Word" : "Chrome",
+                _ => roll < 0.55 ? "Figma" : roll < 0.85 ? "Visual Studio Code" : "Chrome"
             };
         }
 
-        if (weekend)
+        return kind switch
         {
-            return roll < 0.3 ? "Steam" : roll < 0.55 ? "YouTube" : roll < 0.75 ? "Chrome" : roll < 0.9 ? "Discord" : "Spotify";
-        }
-
-        return at.Hour >= 21
-            ? roll < 0.35 ? "YouTube" : roll < 0.6 ? "Discord" : roll < 0.8 ? "Chrome" : "Spotify"
-            : roll < 0.3 ? "Visual Studio" : roll < 0.55 ? "Chrome" : roll < 0.68 ? "Word" : roll < 0.78 ? "Teams" : roll < 0.9 ? "Spotify" : "Discord";
+            "is" => roll < 0.3 ? "Teams" : roll < 0.5 ? "Outlook" : roll < 0.65 ? "Jira" : roll < 0.8 ? "Excel" : roll < 0.9 ? "Chrome" : "Confluence",
+            "odev" => roll < 0.4 ? "Chrome" : roll < 0.6 ? "Visual Studio Code" : roll < 0.75 ? "Word" : roll < 0.9 ? "YouTube" : "WhatsApp",
+            "web" => roll < 0.35 ? "Figma" : roll < 0.6 ? "Chrome" : roll < 0.8 ? "Visual Studio Code" : roll < 0.9 ? "WhatsApp" : "Spotify",
+            _ => roll < 0.35 ? "YouTube" : roll < 0.55 ? "Netflix" : roll < 0.75 ? "WhatsApp" : roll < 0.9 ? "Chrome" : "Spotify"
+        };
     }
 
     // ---- Sohbetler ve hafıza -----------------------------------------------------------------------------------------
 
-    private static readonly (int DaysAgo, int Hour, (string User, string Friday)[] Turns)[] Conversations =
-    [
-        (19, 10, [
-            ("yerel çalışan konuşma tanıma modelleri hakkında tezime koyabileceğim üç kaynak öner",
-             "Üç sağlam başlangıç: Whisper'ın makalesi (Radford ve ark., 2022, büyük ölçekli zayıf denetim), Wav2Vec 2.0 (Baevski ve ark., 2020, öz-denetimli ön eğitim) ve Distil-Whisper (Gandhi ve ark., 2023, damıtma ile hızlandırma). Üçü de çevrimdışı çalışmayı tartışıyor."),
-            ("distil-whisper türkçe destekliyor mu",
-             "Hayır, Distil-Whisper yalnızca İngilizce için damıtıldı. Türkçe için Whisper'ın çok dilli küçük ya da orta modelini, ya da Türkçe veriyle ince ayarlanmış bir sürümünü kullanmak gerekir.")
-        ]),
-        (16, 21, [
-            ("kira sözleşmesinde erken çıkışla ilgili madde neydi",
-             "Kira Sözleşmesi.pdf, madde 9: kiracı iki ay önceden yazılı bildirimle sözleşmeyi feshedebilir; bildirim süresine uyulmazsa bir aylık kira tutarında tazminat öder."),
-        ]),
-        (12, 15, [
-            ("danışmanıma toplantıyı perşembeye ertelemek için kibar bir ingilizce mail yaz",
-             "Dear Professor, I hope you are doing well. Would it be possible to move our meeting to Thursday at the same time? I am finishing the evaluation chapter and would like to bring the latest results. Thank you for your understanding. Best regards"),
-            ("biraz daha kısa olsun",
-             "Dear Professor, could we move our meeting to Thursday, same time? I would like to bring the new evaluation results. Thank you, best regards")
-        ]),
-        (9, 13, [
-            ("bu hafta kahveye ne kadar harcadım",
-             "Bu hafta kahveye 6 kez, toplam 410 lira harcadın; geçen haftadan 70 lira fazla."),
-        ]),
-        (6, 18, [
-            ("evde yumurta, peynir ve biraz ıspanak var, akşama ne yapabilirim",
-             "Ispanaklı omlet iyi gider: ıspanağı tavada iki dakika söndür, çırpılmış yumurtayı ekle, üstüne peyniri rendele ve kapağı kapalı pişir. 15 dakikada hazır."),
-        ]),
-        (3, 11, [
-            ("geçen hafta tez için ne kadar çalışmışım",
-             "Geçen hafta 9 odak oturumunda 6 saat 40 dakika tez üzerinde çalıştın; en verimli günün çarşambaydı (2 saat 30 dakika)."),
-            ("bu hafta nasıl gidiyor",
-             "Bu hafta şimdiye kadar 4 oturumda 3 saat 15 dakika. Bu tempoyla geçen haftayı yakalarsın.")
-        ]),
-        (1, 20, [
-            ("yarınki sunum için bana üç maddelik bir açılış cümlesi öner",
-             "1) \"Bugün size bilgisayarınızda, internete hiçbir şey göndermeden çalışan bir asistanı göstereceğim.\" 2) \"Friday, kaçırdığı istekleri kendi kendine öğreniyor.\" 3) \"Ve bunu yaparken eskisinden kötü olmayacağını kendisi ölçüyor.\""),
-        ]),
-        (0, 9, [
-            ("günaydın, bugün neler var",
-             "Günaydın. Bugün takvimin boş; fizik ödevinin son günü perşembe, cuma 14:30'da proje toplantın var. Hava 15 derece, parçalı bulutlu."),
-        ])
-    ];
-
     private static readonly (int DaysAgo, string Fact)[] Facts =
     [
-        (26, "Yüksek lisans tezim bilgisayarda yerel çalışan sesli asistanlar üzerine."),
-        (25, "Tez danışmanımla görüşmeler perşembe günleri."),
-        (24, "Kahveyi sütsüz içerim."),
-        (22, "Laktoza toleransım düşük."),
-        (20, "Sabahları genelde 9 gibi çalışmaya başlarım."),
-        (17, "En sevdiğim dizi Dark."),
-        (15, "Annemin doğum günü 14 Mart."),
-        (11, "Spor salonuna salı, perşembe ve cumartesi gidiyorum."),
-        (8, "Tez savunmam ocağın son haftasında."),
-        (4, "Bilgisayarımda 16 GB ekran kartı var.")
+        (27, "İş analisti olarak çalışıyorum; ekipte Jira ve Confluence kullanıyoruz."),
+        (25, "Her sabah 09.30'da daily toplantımız var."),
+        (23, "Sprintlerimiz iki haftalık."),
+        (21, "Veri bilimi ödevlerini Python ile yapıyorum."),
+        (18, "Kahveyi sütsüz içerim."),
+        (15, "Hafta sonları serbest web tasarımı işlerine bakıyorum."),
+        (12, "Diş kliniği sitesinin ana rengi açık mavi."),
+        (9, "Bilişim hukuku ödevinin konusu KVKK ve çerezler."),
+        (6, "Yöneticim haftalık raporu cuma öğlene kadar istiyor."),
+        (3, "Annemin doğum günü 14 Mart.")
     ];
 
-    private static void Chats(string data, DateTime now)
+    private static void Chats(string data, DateTime now, IReadOnlyList<RhythmDay> days, IReadOnlyList<(DateTime At, decimal Amount)> coffee)
     {
+        var conversations = new List<(int DaysAgo, int Hour, (string User, string Friday)[] Turns)>
+        {
+            (24, 11, [
+                ("şifre sıfırlama user story'si için kabul kriterlerini given when then formatında yaz",
+                 "Senaryo 1, kayıtlı e-posta: Given kullanıcı giriş sayfasında \"Şifremi unuttum\"a tıkladı, When kayıtlı e-posta adresini girip gönderdiğinde, Then 15 dakika geçerli bir sıfırlama bağlantısı e-postasına gönderilir.\n"
+                 + "Senaryo 2, kayıtsız e-posta: Given kullanıcı sıfırlama formunda, When sistemde olmayan bir adres girdiğinde, Then aynı genel mesaj gösterilir; hesabın var olup olmadığı belli edilmez.\n"
+                 + "Senaryo 3, süresi dolmuş bağlantı: Given bağlantı 15 dakikadan eski, When kullanıcı bağlantıya tıkladığında, Then \"Bağlantının süresi doldu\" mesajı ve yeni bağlantı isteme seçeneği gösterilir."),
+                ("yeni şifre kuralını da ekle",
+                 "Senaryo 4, zayıf şifre: Given kullanıcı yeni şifre ekranında, When 8 karakterden kısa ya da rakam içermeyen bir şifre girdiğinde, Then kaydet düğmesi pasif kalır ve eksik kural kırmızıyla gösterilir.")
+            ]),
+            (21, 21, [
+                ("pandas'ta eksik değerleri sütun ortalamasıyla nasıl doldururum",
+                 "Bütün sayısal sütunlar için: df = df.fillna(df.mean(numeric_only=True)). Tek bir sütun için: df[\"yas\"] = df[\"yas\"].fillna(df[\"yas\"].mean()). Aykırı değer çoksa ortalama yerine medyan (median()) daha güvenli."),
+                ("kategorik sütunlarda ne yapayım",
+                 "En sık görülen değerle doldurabilirsin: df[\"sehir\"] = df[\"sehir\"].fillna(df[\"sehir\"].mode()[0]). Eksik oranı yüksekse \"Bilinmiyor\" diye ayrı bir kategori açmak bilgiyi kaybetmemek için daha iyi olabilir.")
+            ]),
+            (18, 16, [
+                ("iş birimine UAT'nin bir hafta kayacağını bildiren kibar bir mail yaz",
+                 "Konu: UAT tarihinde güncelleme\n\nMerhaba,\n\nÖdeme modülündeki iade akışında yapılan son değişikliklerin testleri planlanandan uzun sürdüğü için kullanıcı kabul testlerini bir hafta ileri almamız gerekiyor. Yeni başlangıç tarihini ve güncel test senaryolarını yarın paylaşacağım.\n\nAnlayışınız için teşekkür ederim.\nİyi çalışmalar"),
+                ("biraz daha kısa olsun",
+                 "Merhaba, iade akışındaki son değişikliklerin testleri uzadığı için UAT bir hafta kayacak. Yeni tarihi ve senaryoları yarın paylaşacağım. Teşekkürler, iyi çalışmalar.")
+            ]),
+            (15, 22, [
+                ("diş kliniği sitesinin ana sayfasında hangi bölümler olmalı",
+                 "Sırayla: 1) kısa bir karşılama cümlesi ve \"Randevu al\" düğmesi, 2) hizmetler (implant, ortodonti, beyazlatma…), 3) hekimler ve kısa özgeçmişleri, 4) hasta yorumları, 5) sık sorulan sorular, 6) adres, harita ve çalışma saatleri. Telefonda randevu düğmesi her zaman görünür kalsın.")
+            ]),
+            (12, 23, [
+                ("kvkk'da açık rıza ile aydınlatma yükümlülüğü arasındaki fark ne",
+                 "Aydınlatma yükümlülüğü (KVKK m. 10) her veri işlemede geçerli: kimin, hangi amaçla ve hangi hukuki sebeple veri işlediği ve kişinin hakları anlatılır; onay alınmaz, yalnızca bilgi verilir. Açık rıza ise işleme şartlarından yalnızca biri (m. 5 ve 6): sözleşmenin kurulması, kanuni yükümlülük ya da meşru menfaat gibi başka bir sebep yoksa gerekir ve belirli bir konuya ilişkin, bilgilendirilmiş, özgür iradeyle verilmiş olmalıdır. Bu yüzden iki metin ayrı hazırlanır; aydınlatma metnine onay kutusu konmaz.")
+            ]),
+            (9, 22, [
+                ("akşam izlemek için kısa ve gerilimli bir dizi önerir misin",
+                 "Adolescence iyi bir seçim: 4 bölüm, her bölüm tek plan çekilmiş. Biraz daha uzun ve gizemli bir şey istersen Severance.")
+            ]),
+            (6, 11, [("son bir haftada ödevlere ne kadar çalışmışım", StudyAnswer(now.Date.AddDays(-6), days))]),
+            (4, 13, [("son bir haftada kahveye ne kadar harcamışım", CoffeeAnswer(now.Date.AddDays(-4).AddHours(13), coffee))]),
+            (1, 23, [
+                ("confusion matrix'te precision ve recall'u nasıl yorumlarım, ödevde soruyor",
+                 "Precision: modelin \"pozitif\" dediklerinin ne kadarı gerçekten pozitif, TP / (TP + FP). Recall: gerçek pozitiflerin ne kadarını yakalamış, TP / (TP + FN). Yanlış alarm pahalıysa (ör. spam filtresi) precision'a, kaçırmak pahalıysa (ör. hastalık taraması) recall'a bakılır. İkisini birlikte özetlemek için F1 skorunu da rapora ekleyebilirsin.")
+            ])
+        };
+
         var clock = new SeedClock(now);
         var chats = new ChatStore(Path.Combine(data, "chats"), clock);
-        foreach (var (daysAgo, hour, turns) in Conversations)
+        foreach (var (daysAgo, hour, turns) in conversations)
         {
             clock.Now = now.Date.AddDays(-daysAgo).AddHours(hour).AddMinutes(12);
             if (clock.Now > now)
@@ -237,6 +268,33 @@ public static class PresentationHistory
         }
 
         chats.NewChat();
+    }
+
+    /// <summary>Sohbet gününden önceki 7 günde ödevlere ayrılan odak süresi (Ritim'de görünenlerle aynı kayıtlar).</summary>
+    private static string StudyAnswer(DateTime asked, IReadOnlyList<RhythmDay> days)
+    {
+        var week = days.Where(day => day.Date >= DateOnly.FromDateTime(asked.AddDays(-7)) && day.Date < DateOnly.FromDateTime(asked)).ToList();
+        var homework = week.SelectMany(day => day.Sessions.Where(session => session.Task is DataScience or Law).Select(session => (day.Date, Session: session))).ToList();
+        if (homework.Count == 0)
+        {
+            return "Son 7 günde ödevler için kayıtlı bir odak oturumun yok.";
+        }
+
+        string Spoken(double minutes) => ScreenTimeLog.Spoken((int)(minutes * 60));
+        double Of(string task) => homework.Where(item => item.Session.Task == task).Sum(item => item.Session.Minutes);
+        var parts = new[] { ("veri bilimi", Of(DataScience)), ("bilişim hukuku", Of(Law)) }.Where(part => part.Item2 > 0)
+            .Select(part => $"{part.Item1} {Spoken(part.Item2)}");
+        var best = homework.GroupBy(item => item.Date).MaxBy(group => group.Sum(item => item.Session.Minutes))!;
+        return $"Son 7 günde ödevlere {homework.Count} odak oturumunda {Spoken(homework.Sum(item => item.Session.Minutes))} ayırmışsın: {string.Join(", ", parts)}. "
+            + $"En çok {best.Key.ToString("dddd", Turkish).ToLower(Turkish)} günü çalışmışsın ({Spoken(best.Sum(item => item.Session.Minutes))}).";
+    }
+
+    private static string CoffeeAnswer(DateTime asked, IReadOnlyList<(DateTime At, decimal Amount)> coffee)
+    {
+        var week = coffee.Where(item => item.At >= asked.AddDays(-7) && item.At < asked).ToList();
+        var total = week.Sum(item => item.Amount);
+        return $"Son 7 günde {week.Count} kez kahve almışsın, toplam {ExpenseBook.Money(total)}. "
+            + $"Bu gidişle ayda {ExpenseBook.Money(Math.Round(total * 30 / 7 / 10) * 10)} civarı ediyor.";
     }
 
     private static void Memory(string data, DateTime now)
@@ -256,34 +314,52 @@ public static class PresentationHistory
     {
         var todos = new TodoStore(Path.Combine(data, "todos.json"));
         var today = DateOnly.FromDateTime(now);
-        (string Text, int Created, int? Done, int? Due, bool Important)[] items =
+        (string Text, int Created, int? Done, DateOnly? Due, bool Important)[] items =
         [
-            ("literatür tablosunu güncelle", 20, 17, null, false),
-            ("etik kurul formunu imzalat", 18, 14, null, true),
-            ("veri setini temizle", 15, 11, null, false),
-            ("deney sonuçlarını grafiğe dök", 12, 8, null, false),
-            ("danışmana ara rapor gönder", 9, 6, null, true),
-            ("niyet modelini yeniden eğit", 7, 5, null, false),
-            ("bench sonuçlarını tabloya ekle", 5, 2, null, false),
-            ("sunum slaytlarının ilk taslağı", 4, 1, null, true),
-            ("tez 4. bölüm: değerlendirme", 6, null, 5, true),
-            ("sunum provası yap", 2, null, 1, true),
-            ("kaynakçayı APA biçimine çevir", 3, null, 9, false),
-            ("kütüphaneye kitapları iade et", 1, null, 3, false)
+            ("Q4 satış panosunu Power BI'da güncelle", 20, 17, null, false),
+            ("ödeme modülü için BRD taslağı", 18, 13, null, true),
+            ("klinik sitesi: ana sayfa tasarımı", 15, 11, null, false),
+            ("UAT senaryolarını test ekibiyle paylaş", 10, 6, null, true),
+            ("veri bilimi: veri setini temizle", 9, 5, null, false),
+            ("sprint review sunumu", 6, 3, null, false),
+            ("kliniğe revize tasarımı gönder", 4, 2, null, false),
+            ("bilişim hukuku: kaynakları topla", 3, 1, null, false),
+            ("veri bilimi ödevini teslim et", 7, null, today, true),
+            ("bilişim hukuku ödevi", 10, null, LawDue(today), true),
+            ("iade süreci için as-is / to-be akışını çiz", 2, null, today.AddDays(3), false),
+            ("klinik sitesine randevu formunu ekle", 2, null, today.AddDays(6), false)
         ];
         foreach (var (text, created, done, due, important) in items)
         {
-            var item = todos.Add(text, now.AddDays(-created).Date.AddHours(10), due is { } days ? today.AddDays(days) : null, important);
+            var item = todos.Add(text, now.AddDays(-created).Date.AddHours(18).AddMinutes(30), due, important);
             if (done is { } finished)
             {
                 todos.Complete(item.Id, now.AddDays(-finished).Date.AddHours(17).AddMinutes(created * 3));
             }
         }
 
+        static DateTime Next(DateTime from, DayOfWeek day)
+        {
+            var date = from.Date.AddDays(1);
+            while (date.DayOfWeek != day)
+            {
+                date = date.AddDays(1);
+            }
+
+            return date;
+        }
+
+        // Çalıştay iki gün sonra, hafta sonuna denk gelirse pazartesiye.
+        var workshop = now.Date.AddDays(2);
+        while (workshop.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+        {
+            workshop = workshop.AddDays(1);
+        }
+
         var reminders = new ReminderStore(Path.Combine(data, "reminders.json"));
-        reminders.Add(now.Date.AddDays(1).AddHours(10), "Danışmanla tez görüşmesi", now);
-        reminders.Add(now.Date.AddDays(2).AddHours(19), "Spor salonu", now);
-        reminders.Add(now.Date.AddDays(4).AddHours(9).AddMinutes(30), "Sunum provası, laboratuvarda", now);
+        reminders.Add(Next(now, DayOfWeek.Monday).AddHours(10), "Sprint planlama", now);
+        reminders.Add(workshop.AddHours(14), "Ödeme modülü gereksinim çalıştayı", now);
+        reminders.Add(Next(now, DayOfWeek.Saturday).AddHours(11), "Kliniğe tasarım sunumu (online)", now);
         reminders.Add(now.Date.AddDays(1).AddHours(20), "Annemi ara", now);
 
         var habits = new HabitBook(Path.Combine(data, "habit-book.json"));
@@ -300,6 +376,7 @@ public static class PresentationHistory
                 habits.Mark("Kitap okuma", day);
             }
 
+            // Spor: salı ve perşembe iş çıkışı, cumartesi öğleden sonra.
             if (day.DayOfWeek is DayOfWeek.Tuesday or DayOfWeek.Thursday or DayOfWeek.Saturday && offset != 12)
             {
                 habits.Mark("Spor", day);
@@ -312,41 +389,63 @@ public static class PresentationHistory
         }
 
         var lists = new ListStore(Path.Combine(data, "lists.json"));
-        lists.Add("market", "ekmek, peynir, ıspanak, domates");
+        lists.Add("market", "su, yoğurt, makarna, meyve");
     }
 
-    private static void Money(string data, DateTime now, Random random)
+    /// <summary>Çalışan bütçesi: hafta içi kahve ve öğle yemeği, ara sıra yemek siparişi, haftada iki market. Kahveler sohbette sayılır.</summary>
+    private static List<(DateTime At, decimal Amount)> Money(string data, DateTime now, Random random)
     {
         var expenses = new ExpenseBook(Path.Combine(data, "expenses.json"));
+        var coffee = new List<(DateTime At, decimal Amount)>();
         expenses.AddBill("Spotify", 99, 12);
-        expenses.AddBill("İnternet", 450, 20);
-        expenses.AddBill("Telefon", 380, 5);
+        expenses.AddBill("Telefon faturası", 450, 5);
+        expenses.AddBill("İnternet", 600, 20);
         for (var back = Days - 1; back >= 0; back--)
         {
             var day = now.Date.AddDays(-back);
-            if (random.NextDouble() < 0.75)
+            var weekend = day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+            void Spend(decimal amount, string note, DateTime at)
             {
-                expenses.Add(random.Next(6, 12) * 10, "kahve", day.AddHours(10).AddMinutes(random.Next(0, 50)));
+                if (at < now)
+                {
+                    expenses.Add(amount, note, at);
+                }
             }
 
-            if (random.NextDouble() < 0.5)
+            if (random.NextDouble() < (weekend ? 0.4 : 0.7))
             {
-                expenses.Add(random.Next(12, 30) * 10, random.NextDouble() < 0.5 ? "öğle yemeği" : "döner", day.AddHours(13).AddMinutes(random.Next(0, 40)));
+                var at = day.AddHours(weekend ? 14 : 10).AddMinutes(random.Next(0, 50));
+                decimal amount = random.Next(9, 15) * 10;
+                Spend(amount, "kahve", at);
+                if (at < now)
+                {
+                    coffee.Add((at, amount));
+                }
             }
 
-            if (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Wednesday)
+            if (!weekend && random.NextDouble() < 0.8)
             {
-                expenses.Add(random.Next(25, 60) * 10, "market", day.AddHours(18).AddMinutes(random.Next(0, 50)));
+                Spend(random.Next(22, 39) * 10, "öğle yemeği", day.AddHours(12).AddMinutes(random.Next(35, 59)));
             }
 
             if (random.NextDouble() < 0.3)
             {
-                expenses.Add(random.Next(2, 6) * 10 + 5, "ulaşım", day.AddHours(8).AddMinutes(30));
+                Spend(random.Next(30, 50) * 10, "yemek siparişi", day.AddHours(19).AddMinutes(random.Next(0, 50)));
+            }
+
+            if (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Wednesday)
+            {
+                Spend(random.Next(40, 110) * 10, "market", day.AddHours(day.DayOfWeek == DayOfWeek.Saturday ? 17 : 19).AddMinutes(random.Next(0, 50)));
+            }
+
+            if (day.DayOfWeek == DayOfWeek.Monday)
+            {
+                Spend(500, "İstanbulkart dolum", day.AddHours(8).AddMinutes(20));
             }
         }
 
-        expenses.Add(250, "kitap", now.Date.AddDays(-11).AddHours(16));
-        expenses.Add(420, "sinema ve yemek", now.Date.AddDays(-8).AddHours(21));
+        expenses.Add(400, "Udemy kursu", now.Date.AddDays(-16).AddHours(21));
+        expenses.Add(300, "sinema", now.Date.AddDays(-8).AddHours(21));
         foreach (var bill in expenses.Bills)
         {
             var paid = new DateTime(now.Year, now.Month, 1).AddMonths(-1).AddDays(bill.Day - 1).AddHours(12);
@@ -355,6 +454,8 @@ public static class PresentationHistory
                 expenses.PayBill(bill.Name, paid);
             }
         }
+
+        return coffee;
     }
 
     // ---- Notlar, günlük, otomasyonlar, kısayollar, gizlilik --------------------------------------------------------------
@@ -362,14 +463,14 @@ public static class PresentationHistory
     private static void Writing(string data, DateTime now)
     {
         var notes = new NoteStore(Path.Combine(data, "notes.md"));
-        notes.Add("Tez başlığı önerisi: Yerel Büyük Dil Modelleriyle Gizliliği Koruyan Türkçe Sesli Asistan", now.AddDays(-21));
-        notes.Add("Danışman: değerlendirme bölümünde hem genel test hem kullanıcıya özgü söyleyişler ayrı raporlansın", now.AddDays(-13));
-        notes.Add("Sunum 5 dakika: açılış, canlı demo (otomasyon + öğrenme), sonuç", now.AddDays(-2));
+        notes.Add("Ödeme modülü BRD: kısmi iade, iade süresi ve hata kodları netleşmeli; ürün sahibine sor.", now.AddDays(-19));
+        notes.Add("Klinik sitesi: hizmetler, hekimler, yorumlar, randevu formu, harita. Renkler beyaz ve açık mavi.", now.AddDays(-14));
+        notes.Add("Bilişim hukuku ödevi: KVKK kapsamında çerez politikası ve açık rıza, 22 Aralık teslim.", now.AddDays(-9));
 
         var journal = new JournalStore(Path.Combine(data, "journal"));
-        journal.Add(now.AddDays(-10).Date.AddHours(23), "Niyet modelini eğittim, dolaylı isteklerde araç bulma %46'dan %74'e çıktı. Çok mutluyum.");
-        journal.Add(now.AddDays(-5).Date.AddHours(22).AddMinutes(30), "Danışman görüşmesi iyi geçti; kendi kendine öğrenme fikrini çok beğendi.");
-        journal.Add(now.AddDays(-1).Date.AddHours(23).AddMinutes(10), "Sunum provası: süre 5 dakikayı biraz aşıyor, demoyu kısaltmalıyım.");
+        journal.Add(now.AddDays(-10).Date.AddHours(23), "Sprint review iyi geçti, ürün sahibi Power BI panosunu çok beğendi.");
+        journal.Add(now.AddDays(-5).Date.AddHours(22).AddMinutes(30), "Klinik ana sayfa tasarımını onayladı, haftaya geliştirmeye başlıyorum.");
+        journal.Add(now.AddDays(-1).Date.AddHours(23).AddMinutes(40), "Veri bilimi ödevinde model %87 doğrulukta. Yarın raporu bitirip teslim edeceğim.");
     }
 
     private static void Automations(string data, DateTime now)
@@ -379,7 +480,7 @@ public static class PresentationHistory
         [
             ("Spotify açılınca sesi 30 yap", 18, [17, 15, 14, 11, 9, 7, 6, 4, 3, 1, 0]),
             ("her sabah 9'da günün özetini oku", 16, [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]),
-            ("Discord kapanınca odak modunu aç", 12, [10, 8, 5, 2]),
+            ("Teams kapanınca odak modunu aç", 12, [10, 8, 5, 2]),
             ("pil yüzde 20'nin altına düşünce parlaklığı azalt", 9, [6, 2]),
             ("ekranda hata yazısı çıkınca haber ver", 5, [4, 1]),
             ("internet gidince bana söyle", 3, [])
@@ -434,7 +535,7 @@ public static class PresentationHistory
             (6, 21, DataFlow.Local, "Ses", "Konuşma bu bilgisayarda yazıya çevrildi (Whisper)"),
             (5, 11, DataFlow.Local, "Belgeler", "Belgeler klasörü dizinlendi: 214 dosya"),
             (4, 15, DataFlow.Local, "Ekran", "Öndeki pencere okundu (OCR, yerel); görüntü saklanmadı"),
-            (3, 10, DataFlow.Outbound, "Bilgi", "Vikipedi'de arandı: \"Whisper (konuşma tanıma)\""),
+            (3, 22, DataFlow.Outbound, "Bilgi", "Vikipedi'de arandı: \"Kişisel Verileri Koruma Kanunu\""),
             (2, 16, DataFlow.Local, "Öğrenme", "Niyet modeli bu bilgisayarda ince ayarlandı; hiçbir şey dışarı çıkmadı"),
             (1, 9, DataFlow.Outbound, "Döviz", "Güncel kur (TCMB)"),
             (0, 9, DataFlow.Outbound, "Hava durumu", "İstanbul için tahmin (Open-Meteo); konum yalnızca şehir adı")
@@ -503,11 +604,11 @@ public static class PresentationHistory
             ])
         ]),
         (1, [
-            ("sunumdan önce yarım saatlik bir odak başlat", "ritim",
+            ("toplantıdan önce yarım saatlik bir odak başlat", "ritim",
             [
-                "Sunumdan önce otuz dakika odaklanmak istiyorum, başlat.", "Yarım saatlik bir odak oturumu aç.", "Otuz dakikalık odak süresi başlat.",
-                "Sunum öncesi yarım saat çalışma modu aç.", "Bana yarım saatlik odak zamanı başlat.", "Otuz dakika boyunca odak modunu aç.",
-                "Yarım saat odaklanacağım, süreyi başlat.", "Sunuma hazırlanmak için 30 dakikalık odak başlat."
+                "Toplantıdan önce otuz dakika odaklanmak istiyorum, başlat.", "Yarım saatlik bir odak oturumu aç.", "Otuz dakikalık odak süresi başlat.",
+                "Toplantı öncesi yarım saat çalışma modu aç.", "Bana yarım saatlik odak zamanı başlat.", "Otuz dakika boyunca odak modunu aç.",
+                "Yarım saat odaklanacağım, süreyi başlat.", "Toplantıya hazırlanmak için 30 dakikalık odak başlat."
             ]),
             ("eurodaki son durum ne", "doviz",
             [

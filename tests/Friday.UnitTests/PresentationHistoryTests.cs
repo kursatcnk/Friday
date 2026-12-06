@@ -26,7 +26,7 @@ public sealed class PresentationHistoryTests : IDisposable
         Assert.Equal(PresentationHistory.Days, Directory.GetFiles(Path.Combine(data, "rhythm"), "*.json").Length);
 
         var chats = new ChatStore(Path.Combine(data, "chats"));
-        Assert.Equal(8, chats.List().Count);
+        Assert.Equal(9, chats.List().Count);
         Assert.All(chats.List(), chat => Assert.True(chat.Updated <= now));
 
         Assert.Equal(10, new MemoryStore(Path.Combine(data, "memory.json")).Items.Count);
@@ -34,6 +34,9 @@ public sealed class PresentationHistoryTests : IDisposable
         var todos = new TodoStore(Path.Combine(data, "todos.json"));
         Assert.True(todos.DoneSince(now.AddDays(-7)) >= 4);
         Assert.Contains(todos.Visible(now), item => item.Done is null && item.Important);
+        // Veri bilimi ödevi bugün, bilişim hukuku ödevi 22 Aralık'ta teslim.
+        Assert.Contains(todos.Visible(now), item => item.Text.Contains("eri bilimi ödevi", StringComparison.Ordinal) && item.Due == DateOnly.FromDateTime(now));
+        Assert.Contains(todos.Visible(now), item => item.Text.Contains("ilişim hukuku ödevi", StringComparison.Ordinal) && item.Due == new DateOnly(2026, 12, 22));
 
         var reminders = new ReminderStore(Path.Combine(data, "reminders.json"));
         Assert.Empty(reminders.TakeDue(now));
