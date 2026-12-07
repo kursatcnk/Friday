@@ -168,6 +168,8 @@ public sealed partial class AssistantTools
                 "her_yerde_ara" => SearchEverywhere(Arg("sorgu")),
                 // "Açar mısın dosyayı", "açmadın dosyayı": az önce bulunan dosya; arama yapılmadıysa söz modele gider.
                 "dosya_ac" => _lastFiles.Count == 0 ? null : new QuickReply(OpenFound(Arg("numara"), revealInFolder: false)),
+                "dosya_bul" => new QuickReply(FindAndOpen(Arg("arama"), Arg("tur"), Arg("klasor"))),
+                "klasor_ac" => new QuickReply(OpenFolder(Arg("ad"), Arg("klasor"))),
                 "kacirdiklarim" => MissedAnnouncements(),
                 "kelime_cevir" => await WordMeaningAsync(Arg("islem"), Arg("kelime"), cancellationToken).ConfigureAwait(false),
                 "ekran_metni" => await ScreenTextAsync(cancellationToken).ConfigureAwait(false),

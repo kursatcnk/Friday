@@ -41,8 +41,25 @@ public static partial class QuickIntents
         return MatchOnce(text, routineNames, triggerNames)
                ?? (TimeAfterVerb(text) is { } moved && MatchOnce(moved, routineNames, triggerNames) is { Tool: "hatirlatici", Tentative: false } reordered
                    ? reordered
-                   : null);
+                   : null)
+               ?? AboutTheDocument(text, routineNames, triggerNames);
     }
+
+    /// <summary>
+    /// "Kısaca bu pdf'i analiz eder misin? Ne anlatıyor?": son cümle tek başına bir şey söylemiyor; istek bir önceki
+    /// cümlede. Yalnızca önündeki belgeye dair isteklerde önceki cümleye bakılır.
+    /// </summary>
+    private static QuickCommand? AboutTheDocument(string text, List<string>? routines, List<string>? triggers)
+    {
+        var parts = SentenceBreak().Split(text.Trim()).Where(part => part.Trim().Length > 0).ToArray();
+        return parts.Length > 1 && DocumentTail().IsMatch(Normalize(parts[^1]))
+            && MatchOnce(string.Join(". ", parts[..^1]), routines, triggers) is { Tool: "onumdeki" } front
+            ? front
+            : null;
+    }
+
+    [GeneratedRegex(@"^(?:peki |yani )?(?:ne anlatıyor|ne diyor|ne yazıyor|ne hakkında|içinde ne var|neler var|ne istiyor)$")]
+    private static partial Regex DocumentTail();
 
     /// <summary>
     /// Fiilden sonra söylenen zaman öne alınır: "kira ödemesini her ay hatırlatsana ayın beşinde" → "her ayın 5'inde kira
@@ -239,6 +256,7 @@ public static partial class QuickIntents
             ?? Ambient(sentence)
             ?? ClipboardHistory(sentence)
             ?? FoundFileAgain(sentence)
+            ?? FileOpen(sentence)
             ?? Repeat(sentence)
             ?? CurrencyConversion(sentence)
             ?? WakeUp(sentence)

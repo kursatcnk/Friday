@@ -61,3 +61,52 @@ public sealed class OpenFileTests
         Assert.Null(await tools.RunQuickAsync(QuickIntents.Match("açar mısın dosyayı")!, CancellationToken.None));
     }
 }
+
+/// <summary>"Masaüstündeki ödev pdf'ini aç" ve "ödev klasörünü aç" dil modeline gitmez.</summary>
+public sealed class FastFileOpenTests
+{
+    [Theory]
+    [InlineData("Masa üstünde bulunan ödev pdf'ini açar mısın?", "ödev", "pdf", "masaustu")]
+    [InlineData("Masal üstündeki ödev PDF'den açar mısın?", "ödev", "pdf", "masaustu")]
+    [InlineData("Masaüstündeki ödev pdf'ini aç.", "ödev", "pdf", "masaustu")]
+    [InlineData("ödev pdf'ini aç", "ödev", "pdf", "")]
+    [InlineData("son indirdiğim pdf'i aç", "", "pdf", "indirilenler")]
+    [InlineData("bilişim hukuku word dosyasını açar mısın", "bilişim hukuku", "word", "")]
+    [InlineData("belgelerimdeki rapor sunumunu aç", "rapor", "sunum", "belgeler")]
+    public void OpensAFileWithoutTheModel(string sentence, string name, string kind, string folder)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("dosya_bul", command?.Tool);
+        Assert.False(command!.Tentative);
+        Assert.Equal(name, command.Arguments.GetValueOrDefault("arama") ?? "");
+        Assert.Equal(kind, command.Arguments.GetValueOrDefault("tur") ?? "");
+        Assert.Equal(folder, command.Arguments.GetValueOrDefault("klasor") ?? "");
+        Assert.Equal("evet", command.Arguments["ac"]);
+    }
+
+    [Theory]
+    [InlineData("Ödev klasörünü aç.", "ödev", "")]
+    [InlineData("masaüstündeki ödev klasörünü açar mısın", "ödev", "masaustu")]
+    public void OpensAFolder(string sentence, string name, string folder)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("klasor_ac", command?.Tool);
+        Assert.Equal(name, command!.Arguments["ad"]);
+        Assert.Equal(folder, command.Arguments.GetValueOrDefault("klasor") ?? "");
+    }
+
+    [Theory]
+    [InlineData("excel'i aç")]
+    [InlineData("word aç")]
+    [InlineData("bu pdf'i aç")]
+    [InlineData("yeni bir word belgesi aç")]
+    [InlineData("Spotify'ı aç")]
+    public void LeavesAppsAndOtherRequestsAlone(string sentence) =>
+        Assert.True(QuickIntents.Match(sentence)?.Tool is not ("dosya_bul" or "klasor_ac"));
+
+    [Theory]
+    [InlineData("Kısaca bu pdf'i analiz eder misin?")]
+    [InlineData("Kısaca bu pdf'i analiz eder misin? Ne anlatıyor?")]
+    [InlineData("bu pdf ne anlatıyor")]
+    public void AsksAboutTheOpenDocument(string sentence) => Assert.Equal("onumdeki", QuickIntents.Match(sentence)?.Tool);
+}

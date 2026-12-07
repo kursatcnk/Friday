@@ -18,6 +18,39 @@ public sealed partial class AssistantTools
 
     private DateTime _frontPinnedAt = DateTime.MinValue;
 
+    private const string ExplainInstruction =
+        "Kullanıcı ekranında açık olan belge ya da sayfa için 'bu ne, açıkla' dedi. Dili ne olursa olsun Türkçe açıkla: " +
+        "ne olduğu, ne anlattığı ve kullanıcı için önemli olan noktalar (tarih, tutar, yapılması gereken bir şey varsa " +
+        "onu da söyle). 4-6 cümle, sade konuşma dili; cevap sesli okunacak, markdown yok.";
+
+    private Task<string?>? _openedExplain;
+
+    private string _openedPath = "";
+
+    /// <summary>
+    /// Friday'in sesle açtığı dosya önündeki belge olarak sabitlenir ve açıklaması arka planda yazılmaya başlanır. Eskiden
+    /// "bu pdf ne anlatıyor" öndeki başka bir pencereyi (ya da ekran görüntüsünü, görme modeliyle ~1 dakika) okuyordu.
+    /// </summary>
+    private void PrepareOpened(string path)
+    {
+        _openedPath = path;
+        _openedExplain = Task.Run(async () =>
+        {
+            try
+            {
+                await PinFrontAsync(path, CancellationToken.None).ConfigureAwait(false);
+                return _front is { } pinned && pinned.Key == PinPrefix + path && pinned.Text.Length > 0
+                    ? await FrontLlmAsync(ExplainInstruction, FrontDocument.Relevant(pinned.Text, "", 6000), CancellationToken.None).ConfigureAwait(false) + VersionNote(pinned.Name)
+                    : null;
+            }
+            catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidOperationException or TaskCanceledException)
+            {
+                FridayLog.Warn($"Açılan belge önceden açıklanamadı: {exception.Message}");
+                return null;
+            }
+        });
+    }
+
     /// <summary>
     /// Dosya Gezgini'nde sağ tık → "Friday ile özetle": dosya okunur ve önündeki belge olarak sabitlenir. Okunamazsa da
     /// sabitlenir (boş yazıyla); ardından gelen istek neden okunamadığını söyler, ekrandaki başka bir pencereye bakmaz.
@@ -46,6 +79,14 @@ public sealed partial class AssistantTools
 
     private async Task<string> FrontAsync(string action, string question, CancellationToken cancellationToken)
     {
+        // Az önce açılan dosyanın açıklaması açılırken hazırlanmaya başlandı; hâlâ önündeki belge oysa beklenen o.
+        if (Simplify(action) is "acikla" or "ozetle" && _openedExplain is { } prepared
+            && await prepared.ConfigureAwait(false) is { Length: > 0 } ready
+            && _front is { } opened && opened.Key == PinPrefix + _openedPath && DateTime.Now - _frontPinnedAt < TimeSpan.FromMinutes(15))
+        {
+            return ready;
+        }
+
         if (await FrontTextAsync(Simplify(action) == "devam", cancellationToken).ConfigureAwait(false) is not var (name, text))
         {
             return "Önünde okuyabileceğim bir belge ya da sayfa bulamadım. Belgeyi öne getirip yeniden söyle.";
@@ -93,11 +134,7 @@ public sealed partial class AssistantTools
                     FrontDocument.Relevant(text, question, 6000), cancellationToken).ConfigureAwait(false);
             default:
                 // Bu belgenin önceki bir sürümü okunmuşsa (aynı dosya değişmiş ya da "teklif_v1.pdf") farkı sormak önerilir.
-                return await FrontLlmAsync(
-                    "Kullanıcı ekranında açık olan belge ya da sayfa için 'bu ne, açıkla' dedi. Dili ne olursa olsun Türkçe açıkla: " +
-                    "ne olduğu, ne anlattığı ve kullanıcı için önemli olan noktalar (tarih, tutar, yapılması gereken bir şey varsa " +
-                    "onu da söyle). 4-6 cümle, sade konuşma dili; cevap sesli okunacak, markdown yok.",
-                    FrontDocument.Relevant(text, "", 6000), cancellationToken).ConfigureAwait(false) + VersionNote(name);
+                return await FrontLlmAsync(ExplainInstruction, FrontDocument.Relevant(text, "", 6000), cancellationToken).ConfigureAwait(false) + VersionNote(name);
         }
     }
 

@@ -308,6 +308,8 @@ public sealed partial class AssistantTools
         // öne getirilir; birkaç saniyede görünmezse "açıldı" denmez, arkada biraz daha beklenir.
         var before = Desktop.Windows().GroupBy(window => window.Handle).ToDictionary(group => group.Key, group => group.First().Title);
         Launch(file.Path);
+        // Arkasından "bu pdf ne anlatıyor" denirse ekrana değil bu dosyaya bakılır; açıklaması da şimdiden hazırlanır.
+        PrepareOpened(file.Path);
         if (!ShowOpened(file.Name, before, TimeSpan.FromSeconds(4)))
         {
             _ = Task.Run(() => ShowOpened(file.Name, before, TimeSpan.FromSeconds(12)));
@@ -317,6 +319,77 @@ public sealed partial class AssistantTools
 
         ledger.Record(DataFlow.Local, "Dosya", $"{file.Name} açıldı");
         return $"{file.Name} açıldı.";
+    }
+
+    /// <summary>
+    /// "Masaüstündeki ödev pdf'ini aç" (hızlı yol): arar ve en yenisini açar. Yanlış duyulan bir sözcük aramayı boşa
+    /// çıkarmasın diye bulunamazsa türe en yakın sözcükle, sonra klasörsüz yeniden aranır.
+    /// </summary>
+    private string FindAndOpen(string text, string kind, string folder)
+    {
+        var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var last = words.Length > 0 ? words[^1] : "";
+        var tries = new List<(string Text, string Folder)> { (text, folder), (last, folder), (last, "") };
+        try
+        {
+            foreach (var (query, place) in tries.Distinct())
+            {
+                if (query.Length == 0 && place.Length == 0 && kind.Length == 0)
+                {
+                    continue;
+                }
+
+                var result = FindFiles(new ToolCall("dosya_bul", new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    ["arama"] = query, ["tur"] = kind, ["klasor"] = place, ["ac"] = "evet"
+                }));
+                if (_lastFiles.Count > 0)
+                {
+                    return result;
+                }
+            }
+        }
+        catch (System.Data.Common.DbException exception)
+        {
+            FridayLog.Warn($"Windows Arama: {exception.Message}");
+            return "Windows Arama'ya ulaşamadım; dosyayı bulamadım.";
+        }
+
+        var what = string.Join(' ', new[] { text, kind }.Where(part => part.Length > 0));
+        return what.Length > 0 ? $"\"{what}\" diye bir dosya bulamadım." : "Uygun bir dosya bulamadım.";
+    }
+
+    /// <summary>"Ödev klasörünü aç": bilinen klasörler ya da masaüstü, belgeler, indirilenler ve bir alt düzeyde adı geçen klasör.</summary>
+    private string OpenFolder(string name, string within)
+    {
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var path = WindowsFileSearch.ResolveFolder(name) is { Length: > 0 } known && name.Length > 0 ? known : null;
+        if (path is null && Simplify(name) is { Length: >= 2 } wanted)
+        {
+            string[] roots = within.Length > 0
+                ? [WindowsFileSearch.ResolveFolder(within)]
+                : [Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Path.Combine(profile, "Downloads")];
+            var options = new EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = true, MaxRecursionDepth = 1 };
+            path = roots.Where(root => root.Length > 0 && Directory.Exists(root))
+                .SelectMany(root => Directory.EnumerateDirectories(root, "*", options))
+                .Select(folder => (Folder: folder, Name: Simplify(Path.GetFileName(folder))))
+                .Where(item => item.Name.Contains(wanted, StringComparison.Ordinal))
+                .OrderBy(item => item.Name == wanted ? 0 : 1)
+                .ThenByDescending(item => Directory.GetLastWriteTime(item.Folder))
+                .Select(item => item.Folder)
+                .FirstOrDefault();
+        }
+
+        if (path is null)
+        {
+            return $"\"{name}\" adında bir klasör bulamadım.";
+        }
+
+        var before = Desktop.Windows().GroupBy(window => window.Handle).ToDictionary(group => group.Key, group => group.First().Title);
+        Launch(path);
+        ShowOpened(Path.GetFileName(path), before, TimeSpan.FromSeconds(3));
+        ledger.Record(DataFlow.Local, "Dosya", $"{Path.GetFileName(path)} klasörü açıldı");
+        return $"{Path.GetFileName(path)} klasörünü açtım.";
     }
 
     /// <summary>Açılan dosyanın penceresini bekler; bulunca öndeki pencere değilse öne getirir.</summary>

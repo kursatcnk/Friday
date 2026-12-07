@@ -36,7 +36,7 @@ public static partial class QuickIntents
         return FrontExplain().IsMatch(sentence) ? Command("onumdeki", ("islem", "acikla")) : null;
     }
 
-    [GeneratedRegex(@"^(?:(?:şu |bu |önümdeki |açtığım |açık olan )(?:açık )?|açık )(?:evrak|evrağı|belge|belgeyi|pdf'?i?|dosya|dosyayı|ödev|ödevi|sayfa|sayfayı|metin|metni|döküman|dökümanı|doküman|dokümanı|sözleşme|sözleşmeyi)\b.*(?:\bincele\w*|\banlat\w*|\baçıkla\w*|\bözetle\w*|\bne (?:yapmam|yapmalıyım|istiyor|diyor)|\bnedir|\boku(?:r musun|sana|yabilir misin)?$)")]
+    [GeneratedRegex(@"^(?:kısaca |bana )?(?:(?:şu |bu |önümdeki |açtığım |açık olan )(?:açık )?|açık )(?:evrak|evrağı|belge|belgeyi|pdf'?i?|dosya|dosyayı|ödev|ödevi|sayfa|sayfayı|metin|metni|döküman|dökümanı|doküman|dokümanı|sözleşme|sözleşmeyi)\b.*(?:\bincele\w*|\banaliz\w*|\banlat\w*|\baçıkla\w*|\bözetle\w*|\bne (?:yapmam|yapmalıyım|istiyor|diyor)|\bnedir|\boku(?:r musun|sana|yabilir misin)?$)")]
     private static partial Regex FrontReview();
 
     // "bunu türkçeye çevir", "bu sayfayı çevir", "bu pdf'i türkçeye çevirir misin", "türkçeye çevir"
