@@ -774,10 +774,11 @@
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="2 dk" IsChecked="{Binding Gpu2}"/>
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="5 dk" IsChecked="{Binding Gpu5}"/>
                                     <RadioButton Style="{StaticResource SegmentOption}" Content="15 dk" IsChecked="{Binding Gpu15}"/>
+                                    <RadioButton Style="{StaticResource SegmentOption}" Content="60 dk" IsChecked="{Binding Gpu60}"/>
                                 </StackPanel>
                             </Border>
                         </WrapPanel>
-                        <TextBlock Style="{StaticResource Hint}" Text="Kısa süre, oyun ve video düzenleme gibi işlere ekran kartını hemen geri verir; uzun süre, art arda sorularda yeniden yüklemeyi (~3 sn) önler."/>
+                        <TextBlock Style="{StaticResource Hint}" Text="Kısa süre, oyun ve video düzenleme gibi işlere ekran kartını hemen geri verir; uzun süre, art arda sorularda yeniden yüklemeyi (~3 sn) önler. 60 dk: sunum gibi arada uzun duraklamalar olan kullanımda model hep hazır kalır."/>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding YieldToFullScreen}" Margin="0,14,0,0">
                             <StackPanel>
                                 <TextBlock Text="Oyunda ve tam ekranda kenara çekil" FontWeight="SemiBold"/>

@@ -340,6 +340,10 @@ public sealed partial class PanelViewModel
     [ObservableProperty]
     private bool _gpu15;
 
+    /// <summary>Sunum gibi aralıklı kullanımda model bir saat hazır bekler.</summary>
+    [ObservableProperty]
+    private bool _gpu60;
+
     [ObservableProperty]
     private bool _roomDry;
 
@@ -565,7 +569,7 @@ public sealed partial class PanelViewModel
         _settings.SilenceMilliseconds = ListenQuick ? 800 : ListenPatient ? 1800 : 1200;
         _settings.ConversationMemoryMinutes = ChatAfter10 ? 10 : ChatAfter120 ? 120 : 30;
         _settings.BreakMinutes = BreakLength10 ? 10 : BreakLength15 ? 15 : 5;
-        _settings.GpuIdleMinutes = Gpu1 ? 1 : Gpu5 ? 5 : Gpu15 ? 15 : 2;
+        _settings.GpuIdleMinutes = Gpu1 ? 1 : Gpu5 ? 5 : Gpu15 ? 15 : Gpu60 ? 60 : 2;
         _settings.YieldToFullScreen = YieldToFullScreen;
         _settings.GpuRendering = GpuRendering;
         _settings.ScreenTime = ScreenTimeEnabled;
@@ -724,8 +728,9 @@ public sealed partial class PanelViewModel
         RemoteAccessEnabled = _settings.RemoteAccess;
         UpdateRemoteAddress();
         Gpu5 = _settings.GpuIdleMinutes is >= 4 and < 10;
-        Gpu15 = _settings.GpuIdleMinutes >= 10;
-        Gpu2 = !Gpu1 && !Gpu5 && !Gpu15;
+        Gpu15 = _settings.GpuIdleMinutes is >= 10 and < 30;
+        Gpu60 = _settings.GpuIdleMinutes >= 30;
+        Gpu2 = !Gpu1 && !Gpu5 && !Gpu15 && !Gpu60;
         RoomDry = _settings.VoiceRoom < 0.02;
         RoomWarm = _settings.VoiceRoom > 0.1;
         RoomLight = !RoomDry && !RoomWarm;
