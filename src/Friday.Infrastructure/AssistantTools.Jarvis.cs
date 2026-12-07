@@ -131,6 +131,7 @@ public sealed partial class AssistantTools
             "temakoyu" => SystemControl.SetTheme(dark: true),
             "temaacik" => SystemControl.SetTheme(dark: false),
             "ekrangoruntusu" => Screenshot(),
+            "sonekrangoruntusu" => LastScreenshot(),
             "kapat" => SystemControl.ScheduleShutdown(
                 int.TryParse(minutesText.Split('.')[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var minutes) ? minutes : 1),
             "kapatiptal" => SystemControl.CancelShutdown(),
@@ -146,6 +147,22 @@ public sealed partial class AssistantTools
         var folder = CaptureFolder.Length > 0 ? CaptureFolder : Path.Combine(AppContext.BaseDirectory, "captures");
         var file = SystemControl.Screenshot(folder);
         return $"Ekran görüntüsünü aldım: {Path.GetFileName(file)}. Friday'in veri klasöründeki captures klasöründe.";
+    }
+
+    /// <summary>En son ekran görüntüsünü (Friday'in ya da Windows'un aldığı) varsayılan resim görüntüleyicide açar.</summary>
+    private string LastScreenshot()
+    {
+        var friday = CaptureFolder.Length > 0 ? CaptureFolder : Path.Combine(AppContext.BaseDirectory, "captures");
+        var windows = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Screenshots");
+        if (ScreenshotFiles.Newest([friday, windows]) is not { } file)
+        {
+            return "Henüz bir ekran görüntüsü bulamadım; \"ekran görüntüsü al\" dersen alırım.";
+        }
+
+        Launch(file.FullName);
+        var when = file.LastWriteTime;
+        var day = when.Date == DateTime.Today ? "bugün" : when.Date == DateTime.Today.AddDays(-1) ? "dün" : when.ToString("d MMMM", Turkish);
+        return $"Son ekran görüntüsünü açtım ({day} {when.ToString("HH:mm", CultureInfo.InvariantCulture)}).";
     }
 
     private async Task<QuickReply> WatchCommandAsync(string action, string degrees, CancellationToken cancellationToken)

@@ -123,6 +123,7 @@ public static partial class QuickIntents
             _ when SleepRequest().IsMatch(sentence) => "uyku",
             _ when MonitorOffRequest().IsMatch(sentence) => "ekran_kapat",
             _ when ShowDesktopRequest().IsMatch(sentence) => "masaustu",
+            _ when LastScreenshotRequest().IsMatch(sentence) => "son_ekran_goruntusu",
             _ when ScreenshotRequest().IsMatch(sentence) => "ekran_goruntusu",
             _ when ShutdownCancel().IsMatch(sentence) => "kapat_iptal",
             _ => ""
@@ -230,6 +231,10 @@ public static partial class QuickIntents
 
     [GeneratedRegex(@"^(?:bir )?ekran görüntüsü (?:al|çek|kaydet)$")]
     private static partial Regex ScreenshotRequest();
+
+    // "Son ekran görüntüsünü göster", "aldığım ekran görüntüsünü aç": yenisini almaz, en son alınanı açar.
+    [GeneratedRegex(@"^(?:(?:en )?son )?(?:aldığım |aldığın |çektiğim |çektiğin )?ekran görüntüsü(?:nü)? (?:göster|aç)$")]
+    private static partial Regex LastScreenshotRequest();
 
     // "bilgisayarı kapat", "30 dakika sonra bilgisayarı kapat", "bir saat sonra bilgisayarı kapat"
     [GeneratedRegex(@"^(?:(?<n>[\p{L}\d]+(?: [\p{L}]+)?) (?<u>dakika|saat) sonra )?bilgisayarı kapat$")]
