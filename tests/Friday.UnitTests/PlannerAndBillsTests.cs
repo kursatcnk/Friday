@@ -38,6 +38,15 @@ public class DayPlannerTests
     [Fact]
     public void ReturnsNothingLateAtNight() =>
         Assert.Empty(DayPlanner.Plan(new DateTime(2026, 11, 19, 21, 50, 0), [], ["Raporu bitir"], []));
+
+    [Fact]
+    public void PlansAtMostOneFocusBlockInTheLateEvening()
+    {
+        // Saat 22.10'da gece yarısına kadar iki odak bloğu diziliyordu.
+        var plan = DayPlanner.Plan(new DateTime(2026, 12, 7, 22, 10, 0), [], ["İade akışını çiz", "Randevu formunu ekle", "Raporu bitir"], [], 23);
+        var focus = Assert.Single(plan, block => block.Kind == PlanKind.Focus);
+        Assert.True(focus.End <= new DateTime(2026, 12, 7, 23, 0, 0));
+    }
 }
 
 public class NetworkDiagnosisTests

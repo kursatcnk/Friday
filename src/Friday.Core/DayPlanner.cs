@@ -43,6 +43,12 @@ public static class DayPlanner
     {
         var start = RoundUp(now, 5);
         var end = now.Date.AddHours(dayEndHour);
+        // Akşam 21'den sonra gece yarısına kadar iş dizilmez: en çok bir odak bloğu.
+        if (start.Hour >= 21)
+        {
+            maxFocus = Math.Min(maxFocus, 1);
+        }
+
         if (end - start < TimeSpan.FromMinutes(20))
         {
             return [];

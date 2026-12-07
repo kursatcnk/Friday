@@ -772,7 +772,9 @@ public sealed partial class PanelViewModel : ObservableObject
     public void ShowNotes(IReadOnlyList<Note> notes)
     {
         RecentNotes.Clear();
-        foreach (var note in notes.TakeLast(5).Reverse())
+        // En yeniden eskiye, tarihe göre (dosyadaki sıraya göre değil); "Notlarım burada" yer tutucusu not sayılmaz.
+        foreach (var note in notes.Where(note => !note.Text.StartsWith("Notlarım burada", StringComparison.Ordinal))
+                     .OrderByDescending(note => note.Time).Take(5))
         {
             RecentNotes.Add(new NoteView(note.Time.Date == DateTime.Today ? note.Time.ToString("HH:mm", Turkish) : note.Time.ToString("d MMM", Turkish), note.Text));
         }

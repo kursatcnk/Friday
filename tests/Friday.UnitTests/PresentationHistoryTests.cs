@@ -29,7 +29,14 @@ public sealed class PresentationHistoryTests : IDisposable
         Assert.Equal(9, chats.List().Count);
         Assert.All(chats.List(), chat => Assert.True(chat.Updated <= now));
 
-        Assert.Equal(10, new MemoryStore(Path.Combine(data, "memory.json")).Items.Count);
+        // Hafızadaki bilgiler birbirinin yerine geçmez (aynı özelliğe düşen iki bilgi yok) ve hepsi kullanıcının ağzından.
+        var memory = new MemoryStore(Path.Combine(data, "memory.json")).Items;
+        Assert.Equal(PresentationHistory.FactCount, memory.Count);
+        Assert.All(memory, item => Assert.DoesNotContain("Kullanıcı", item.Text, StringComparison.Ordinal));
+
+        // Faturalar gününde ödenmiş: günü geçen hiçbir fatura ödenmemiş kalmaz.
+        var bills = new ExpenseBook(Path.Combine(data, "expenses.json")).Bills;
+        Assert.All(bills.Where(bill => bill.Day <= now.Day), bill => Assert.True(bill.IsPaid(DateOnly.FromDateTime(now))));
 
         var todos = new TodoStore(Path.Combine(data, "todos.json"));
         Assert.True(todos.DoneSince(now.AddDays(-7)) >= 4);

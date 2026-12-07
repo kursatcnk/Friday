@@ -207,7 +207,7 @@ public sealed partial class AssistantTools(
             [("islem", "string", "oku, ozetle, cevir, duzelt, resmilestir, maddele ya da acikla", true),
              ("dil", "string", "cevir için hedef dil, ör. İngilizce", false)]),
         Tool("hatirla", "Kullanıcının kalıcı olarak hatırlamanı istediği bir bilgiyi kaydeder.",
-            [("bilgi", "string", "Kullanıcıdan üçüncü şahısla söz eden, kendi içinde anlamlı tek cümle, ör. 'Kullanıcının arabasının muayenesi 20 Kasım'da.'", true)]),
+            [("bilgi", "string", "Kullanıcının kendi ağzından, birinci tekil şahısla, konuşur gibi kısa ve kendi içinde anlamlı tek cümle; 'Kullanıcının …' ya da '-dır' ile yazma. Ör. 'Laktoz toleransım düşük.', 'Arabamın muayenesi 20 Kasım'da.', 'Kızımın adı Ela.'", true)]),
         Tool("unut", "Hafızadaki bir bilgiyi siler.", [("konu", "string", "Silinecek bilgide geçen sözcük", true)]),
         Tool("dosya_bul", "Bilgisayarda dosya arar (Windows Arama dizini). Sonuçlar numaralıdır.",
             [("arama", "string", "Dosya adında ya da içinde geçen sözcükler; yoksa boş", false),

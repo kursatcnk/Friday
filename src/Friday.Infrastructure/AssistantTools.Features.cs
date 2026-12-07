@@ -247,7 +247,7 @@ public sealed partial class AssistantTools
         ledger.Record(DataFlow.Local, "Hafıza", $"Kaydedildi: {saved.Text}");
         // Eski bir bilgi güncellendiyse model bunu kullanıcıya söyler ("eskiden 0532 … idi").
         return replaced is null || replaced == saved.Text
-            ? $"Tamam, aklımda: {MemoryText.ForDisplay(saved.Text)}"
+            ? "Tamam, aklımda tutacağım."
             : $"Hafızadaki eski bilgi güncellendi. Eski: {replaced} Yeni: {saved.Text} Kullanıcıya eski bilginin yerine yenisini koyduğunu kısaca söyle.";
     }
 

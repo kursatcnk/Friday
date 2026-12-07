@@ -58,7 +58,7 @@ public static partial class SystemPrompt
             // hafızada aranıp soruya eklenir (bkz. MemoryRecall). Talimat kısa kalır ve önbellekten işlenir.
             var today = DateOnly.FromDateTime(now);
             var chosen = MemoryRecall.PinnedItems(memories, today);
-            prompt.AppendLine("Kullanıcı hakkında hatırladıkların (gerektiğinde kullan, sorulmadıkça hepsini sayma). Soruyla ilgili başka bilgiler kullanıcının mesajındaki [Hafızadan …] satırında gelir:");
+            prompt.AppendLine("Kullanıcı hakkında hatırladıkların (gerektiğinde kullan, sorulmadıkça hepsini sayma). Bilgiler kullanıcının kendi ağzından yazılıdır ('ben', '-ım' kullanıcıdır). Soruyla ilgili başka bilgiler kullanıcının mesajındaki [Hafızadan …] satırında gelir:");
             foreach (var memory in memories.Where(chosen.Contains))
             {
                 var countdown = MemoryDates.Countdown(memory.Text, today) is { } left ? $" · {left.ToLower(Turkish)}" : "";

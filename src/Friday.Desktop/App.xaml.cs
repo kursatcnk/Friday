@@ -826,7 +826,8 @@ public sealed partial class App : Application, IDisposable
                 .Concat(reminders.Upcoming.Where(item => item.Trigger is null && item.Due.Date == now.Date && item.Due > now)
                     .Select(item => new FixedItem(item.Due, item.Due.AddMinutes(15), item.Text.Length > 0 ? TurkishGrammar.Capitalize(item.Text) : "Hatırlatma")));
             var plan = DayPlanner.Plan(now, fixedItems, todos.Open.Select(item => item.Text), habitBook.Pending(DateOnly.FromDateTime(now)).Select(habit => habit.Name),
-                now.Hour >= 21 ? Math.Min(24, now.Hour + 2) : 22);
+                // Akşam geç saatte plan 23.00'te biter; gece yarısına odak bloğu konmaz.
+                now.Hour >= 21 ? 23 : 22);
             panel.ShowPlan(plan, now);
         }
 

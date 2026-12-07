@@ -218,19 +218,43 @@ public static class PresentationHistory
 
     // ---- Sohbetler ve hafıza -----------------------------------------------------------------------------------------
 
+    /// <summary>
+    /// Kullanıcının kendi ağzından, konuşur gibi söylediği bilgiler. Hepsi öbür kayıtlarla örtüşür: mesai ve ritim, spor
+    /// günleri ve alışkanlıklar, İstanbulkart ve market harcamaları, işler ve hatırlatmalar. Aynı tek değerli özelliğe
+    /// (işyeri, okul, adres) iki bilgi düşmesin diye "çalış-", "gidiyorum", "oturuyorum" geçmez, "okul" bir kez geçer; yoksa
+    /// hafıza yenisini eskisinin güncellemesi sayıp eskisini siler.
+    /// </summary>
     private static readonly (int DaysAgo, string Fact)[] Facts =
     [
-        (27, "İş analisti olarak çalışıyorum; ekipte Jira ve Confluence kullanıyoruz."),
-        (25, "Her sabah 09.30'da daily toplantımız var."),
-        (23, "Sprintlerimiz iki haftalık."),
-        (21, "Veri bilimi ödevlerini Python ile yapıyorum."),
-        (18, "Kahveyi sütsüz içerim."),
-        (15, "Hafta sonları serbest web tasarımı işlerine bakıyorum."),
-        (12, "Diş kliniği sitesinin ana rengi açık mavi."),
-        (9, "Bilişim hukuku ödevinin konusu KVKK ve çerezler."),
-        (6, "Yöneticim haftalık raporu cuma öğlene kadar istiyor."),
-        (3, "Toplantı notlarını Confluence'ta tutuyorum.")
+        (27, "İş analistiyim; ekipte Jira ve Confluence kullanıyoruz."),
+        (27, "Hafta içi mesaim 09.00–18.00, öğle arası 12.30'da."),
+        (26, "Her sabah 09.30'da daily toplantımız var."),
+        (25, "Sprintlerimiz iki haftalık; sprint planlama pazartesi 10.00'da."),
+        (24, "Şu sıralar ödeme modülünün iade akışıyla uğraşıyorum."),
+        (22, "Q4 satış panosu Power BI'da, onun bakımı bende."),
+        (21, "Bu dönem okulda veri bilimi ve bilişim hukuku derslerim var; dersler akşam."),
+        (21, "Veri bilimi ödevlerini Python ile VS Code'da yapıyorum."),
+        (20, "Pazartesi ve çarşamba akşamları, pazar da öğleden sonra ödevlerimi yapıyorum."),
+        (19, "Salı ve perşembe akşamları ile cumartesi günleri serbest web tasarımı yapıyorum."),
+        (18, "Tasarımları Figma'da yapıp siteleri VS Code'da kodluyorum."),
+        (17, "Kahveyi sütsüz ve şekersiz içerim."),
+        (16, "Salı ve perşembe iş çıkışı, cumartesi de öğleden sonra spor yapıyorum."),
+        (15, "Her gece yatmadan yarım saat kitap okurum."),
+        (14, "Şu an bir diş kliniğinin sitesini yapıyorum; ana renk açık mavi."),
+        (13, "İşe toplu taşımayla gidip geliyorum; İstanbulkart'ı pazartesi sabahları dolduruyorum."),
+        (11, "Odaklanırken Spotify'da lo-fi dinlerim."),
+        (10, "Bu yıl Power BI sertifikası almak istiyorum."),
+        (9, "Bilişim hukuku ödevimin konusu KVKK ve çerezler; 22 Aralık'ta teslim."),
+        (8, "Kısa, gerilimli dizileri severim."),
+        (7, "Yöneticim haftalık raporu cuma öğlene kadar istiyor."),
+        (5, "Toplantı notlarını Confluence'ta tutuyorum."),
+        (4, "Market alışverişini çarşamba akşamı ve cumartesi yapıyorum."),
+        (3, "Bu ay dışarıda daha az yemek istiyorum."),
+        (2, "Genelde gece 12 gibi yatıp 07.30'da kalkıyorum.")
     ];
+
+    /// <summary>Hafızaya yazılan bilgi sayısı (sunum testleri için).</summary>
+    public static int FactCount => Facts.Length;
 
     private static void Chats(string data, DateTime now, IReadOnlyList<RhythmDay> days, IReadOnlyList<(DateTime At, decimal Amount)> coffee)
     {
@@ -473,13 +497,12 @@ public static class PresentationHistory
 
         expenses.Add(400, "Udemy kursu", now.Date.AddDays(-16).AddHours(21));
         expenses.Add(300, "sinema", now.Date.AddDays(-8).AddHours(21));
+        // Faturalar gününde ödenir: bu ayın günü geçtiyse bu ay, gelmediyse geçen ay ödenmiş. Eskiden hepsi geçen ay
+        // ödenmiş görünüyordu; ayın 5'indeki telefon faturası gecikmiş, "sıradaki" ise Spotify gösteriliyordu.
         foreach (var bill in expenses.Bills)
         {
-            var paid = new DateTime(now.Year, now.Month, 1).AddMonths(-1).AddDays(bill.Day - 1).AddHours(12);
-            if (paid < now)
-            {
-                expenses.PayBill(bill.Name, paid);
-            }
+            var thisMonth = new DateTime(now.Year, now.Month, 1).AddDays(bill.Day - 1).AddHours(12);
+            expenses.PayBill(bill.Name, thisMonth < now ? thisMonth : thisMonth.AddMonths(-1));
         }
 
         return coffee;
@@ -492,7 +515,9 @@ public static class PresentationHistory
         var notes = new NoteStore(Path.Combine(data, "notes.md"));
         notes.Add("Ödeme modülü BRD: kısmi iade, iade süresi ve hata kodları netleşmeli; ürün sahibine sor.", now.AddDays(-19));
         notes.Add("Klinik sitesi: hizmetler, hekimler, yorumlar, randevu formu, harita. Renkler beyaz ve açık mavi.", now.AddDays(-14));
+        notes.Add("Sprint review: ürün sahibi panoya bölge filtresi istedi; bir sonraki sprinte yaz.", now.AddDays(-10).Date.AddHours(17).AddMinutes(20));
         notes.Add("Bilişim hukuku ödevi: KVKK kapsamında çerez politikası ve açık rıza, 22 Aralık teslim.", now.AddDays(-9));
+        notes.Add("Veri bilimi raporu: confusion matrix, precision/recall ve F1'i ekle; kaynakçayı unutma.", now.AddDays(-1).Date.AddHours(23).AddMinutes(25));
 
         var journal = new JournalStore(Path.Combine(data, "journal"));
         journal.Add(now.AddDays(-10).Date.AddHours(23), "Sprint review iyi geçti, ürün sahibi Power BI panosunu çok beğendi.");

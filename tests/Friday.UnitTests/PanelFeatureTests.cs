@@ -174,14 +174,21 @@ public class ReadingRequestTests
     public void RefusalsInEitherLanguageAreNoticed(string sentence) => Assert.True(AgentPlan.SoundsUnable(sentence));
 }
 
-/// <summary>Hafıza bilgilerinin ekrandaki hali: makinenin üçüncü kişi notu değil, sana hitap.</summary>
+/// <summary>Hafıza bilgilerinin ekrandaki hali: makinenin üçüncü kişi notu değil, kullanıcının kendi ağzından.</summary>
 public class MemoryTextTests
 {
     [Theory]
-    [InlineData("Kullanıcının arabasının muayenesi 28 Kasım'da.", "Arabanın muayenesi 28 Kasım'da.")]
-    [InlineData("Kullanıcının kızının adı Ela, 7 yaşında.", "Kızının adı Ela, 7 yaşında.")]
-    [InlineData("Kullanıcının annesi Ayşe.", "Annen Ayşe.")]
-    [InlineData("Kullanıcı kahveyi şekersiz içer.", "Kahveyi şekersiz içer.")]
+    [InlineData("Kullanıcının arabasının muayenesi 28 Kasım'da.", "Arabamın muayenesi 28 Kasım'da.")]
+    [InlineData("Kullanıcının kızının adı Ela, 7 yaşında.", "Kızımın adı Ela, 7 yaşında.")]
+    [InlineData("Kullanıcının annesi Ayşe.", "Annem Ayşe.")]
+    [InlineData("Kullanıcı kahveyi şekersiz içer.", "Kahveyi şekersiz içerim.")]
+    [InlineData("Kullanıcı İstanbul'da yaşıyor.", "İstanbul'da yaşıyorum.")]
+    [InlineData("Kullanıcının laktoz toleransı düşüktür.", "Laktoz toleransım düşük.")]
+    [InlineData("Kullanıcının en sevdiği renk mavidir.", "En sevdiğim renk mavi.")]
+    [InlineData("Kullanıcının patronu Kadir.", "Patronum Kadir.")]
+    [InlineData("Kullanıcının ilgi alanı kültür.", "İlgi alanım kültür.")]
+    [InlineData("Kullanıcının doğum günü 5 Mart.", "Doğum günüm 5 Mart.")]
     [InlineData("Arabamın muayenesi 28 Kasım'da.", "Arabamın muayenesi 28 Kasım'da.")]
+    [InlineData("Laktoz toleransım düşük.", "Laktoz toleransım düşük.")]
     public void MemoryIsShownInPlainLanguage(string stored, string shown) => Assert.Equal(shown, MemoryText.ForDisplay(stored));
 }
