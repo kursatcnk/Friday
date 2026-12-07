@@ -268,6 +268,19 @@ public sealed class LifeToolTests : IDisposable
     private Task<QuickReply?> Say(string sentence) => _tools.RunQuickAsync(QuickIntents.Match(sentence)!, CancellationToken.None);
 
     [Fact]
+    public async Task SearchGivesTheDueDateOfAMatchingTask()
+    {
+        var now = DateTime.Now;
+        _tools.Todos!.Add("Bilişim hukuku ödevi", now.AddDays(-10), DateOnly.FromDateTime(now).AddDays(15), important: true);
+        await _tools.RunQuickAsync(new QuickCommand("not", new Dictionary<string, string> { ["islem"] = "ekle", ["metin"] = "Bilişim hukuku ödevi için KVKK kaynaklarını oku" }), CancellationToken.None);
+
+        var reply = await _tools.RunQuickAsync(new QuickCommand("her_yerde_ara", new Dictionary<string, string> { ["sorgu"] = "bilişim hukuku ödevi" }), CancellationToken.None);
+
+        var due = DateOnly.FromDateTime(now).AddDays(15).ToDateTime(TimeOnly.MinValue).ToString("d MMMM", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
+        Assert.Contains("Son günü olan iş: Bilişim hukuku ödevi (son gün " + due, reply!.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task TracksHabitsByVoice()
     {
         Assert.Null(await Say("bugün spor yaptım"));

@@ -32,7 +32,10 @@ public sealed partial class AssistantTools
 
         if (Todos is { } todos)
         {
-            hits.AddRange(todos.Visible(now).Where(item => Hit(item.Text)).Select(item => (item.IsDone ? "Biten iş" : "İş", item.Created, item.Text)));
+            // Son günü olan açık işin tarihi de yazılır: "bilişim hukuku ödevi ne zaman" sorusunun cevabı oradadır.
+            var today = DateOnly.FromDateTime(now);
+            hits.AddRange(todos.Visible(now).Where(item => Hit(item.Text)).Select(item => (item.IsDone ? "Biten iş" : "İş", item.Created,
+                item.Due is { } due && !item.IsDone ? $"{item.Text} (son gün {DueWords(due, today)})" : item.Text)));
         }
 
         if (Lists is { } lists)
@@ -67,8 +70,16 @@ public sealed partial class AssistantTools
         ShowListCard($"\"{query}\" · {hits.Count} kayıt", "", ordered.Take(MaxCardRows + 2).Select(hit => new CardRow(hit.Source, Short(hit.Text, 60))));
         var counts = TurkishGrammar.Join([.. ordered.GroupBy(hit => hit.Source).Select(group => $"{SourcePlace(group.Key)} {group.Count()}")]);
         var newest = ordered[0];
-        return new QuickReply($"\"{query}\" için {hits.Count} kayıt buldum: {counts}. En yenisi {newest.Source.ToLower(Turkish)}: {Short(newest.Text, 120)}");
+        // En yenisi bir sohbet ya da not olsa da son günü olan iş ayrıca söylenir.
+        var dated = ordered.Where(hit => hit.Source == "İş" && hit.Text.EndsWith(')') && hit.Text.Contains(" (son gün ", StringComparison.Ordinal) && hit != newest)
+            .Take(2).Select(hit => Short(hit.Text, 120)).ToList();
+        return new QuickReply($"\"{query}\" için {hits.Count} kayıt buldum: {counts}. En yenisi {newest.Source.ToLower(Turkish)}: {Short(newest.Text, 120)}"
+            + (dated.Count > 0 ? $" Son günü olan iş: {string.Join("; ", dated)}." : ""));
     }
+
+    /// <summary>"yarın, 8 Aralık"; bir haftadan uzaksa "22 Aralık Salı".</summary>
+    private static string DueWords(DateOnly due, DateOnly today) =>
+        due.DayNumber - today.DayNumber is >= 0 and < 7 ? $"{DayAgenda.DayLabel(due, today)}, {due.ToString("d MMMM", Turkish)}" : DayAgenda.DayLabel(due, today);
 
     private static string SourcePlace(string source) => source switch
     {

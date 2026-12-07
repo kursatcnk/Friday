@@ -154,6 +154,8 @@ public class ChronometerTests
         Assert.Equal("Süre doldu", plain.Title);
         Assert.Equal("30 saniye doldu · 19:07", plain.Detail);
         Assert.Equal("Çay", CountdownAlert.For(new Reminder("b", start.AddMinutes(7), "çay", start) { IsTimer = true }).Title);
+        // "Beş dakika sonra çayı hatırlat": sesli duyurudaki gibi.
+        Assert.Equal("Çayı unutma", CountdownAlert.For(new Reminder("c", start.AddMinutes(5), "çayı", start) { IsTimer = true }).Title);
     }
 
     [Theory]

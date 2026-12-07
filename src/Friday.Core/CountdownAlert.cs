@@ -10,7 +10,9 @@ public sealed record CountdownAlert(string Title, string Detail)
     public static CountdownAlert For(Reminder reminder)
     {
         var detail = $"{TurkishGrammar.Duration((reminder.Due - reminder.Created).TotalMinutes)} doldu · {reminder.Due.ToString("HH:mm", CultureInfo.InvariantCulture)}";
-        var note = reminder.Text.Trim();
-        return new CountdownAlert(note.Length == 0 ? "Süre doldu" : TurkishGrammar.Capitalize(note), detail);
+        // Sesli duyurudaki gibi: "çayı" → "Çayı unutma", "çay molası" → "Çay molası".
+        var note = TurkishGrammar.ToYou(reminder.Text.Trim());
+        var title = note.Length == 0 ? "Süre doldu" : TurkishGrammar.Capitalize(note) + (TurkishGrammar.IsAccusative(note) ? " unutma" : "");
+        return new CountdownAlert(title, detail);
     }
 }

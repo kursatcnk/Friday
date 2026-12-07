@@ -90,6 +90,11 @@ public class ClipboardPanelTests
     [InlineData("pano geçmişini aç", "goster", "")]
     [InlineData("pano geçmişini temizle", "temizle", "")]
     [InlineData("kopyaladıklarım", "listele", "")]
+    // Tür söylenmeden: pano geçmişindeki en yeni kayıt ("Panoya kopyaladığımı" diye bir not yazılmaz).
+    [InlineData("Panoya kopyaladığımı not al.", "not", "")]
+    [InlineData("panoya kopyaladığım şeyi not olarak sakla", "not", "")]
+    [InlineData("panodakini oku", "oku", "")]
+    [InlineData("az önce kopyaladığımı yapıştır", "yapistir", "")]
     public void RecognisesClipboardCommands(string sentence, string action, string kind)
     {
         var command = QuickIntents.Match(sentence);
