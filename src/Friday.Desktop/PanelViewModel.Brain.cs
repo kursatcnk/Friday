@@ -40,6 +40,24 @@ public sealed partial class PanelViewModel
 
     partial void OnBrainLastChanged(BrainTurnView? value) => OnPropertyChanged(nameof(HasBrainTurn));
 
+    /// <summary>Açılışta: önceki oturumlardan kalan istekler (eskiden yeniye).</summary>
+    public void LoadBrainTurns(IEnumerable<TurnTrace> traces)
+    {
+        foreach (var trace in traces)
+        {
+            OnTurnTraced(trace);
+        }
+    }
+
+    /// <summary>Sohbetler silinince Beyin sayfasındaki istekler de gider.</summary>
+    public void ClearBrainTurns()
+    {
+        BrainTurns.Clear();
+        BrainLast = null;
+        BrainQuickShare = BrainAverage = BrainOutbound = "—";
+        BrainSummary = "Henüz bir istek yok. Friday'e bir şey sor; her adım burada görünecek.";
+    }
+
     /// <summary>Asistan bir turu bitirdi.</summary>
     public void OnTurnTraced(TurnTrace trace)
     {
@@ -52,7 +70,8 @@ public sealed partial class PanelViewModel
             trace.Outbound.Count == 0 ? "Hiçbir veri bilgisayardan çıkmadı" : "İnternete çıktı: " + string.Join("; ", trace.Outbound),
             trace.Outbound.Count == 0,
             [.. trace.Steps.Select(step => new BrainStepView("+" + Seconds(step.Milliseconds), step.Kind, step.Kind == "Model" ? ModelStep(step.Text) : step.Text))],
-            trace.At.ToString("HH:mm:ss", TurkishCulture),
+            // Önceki günlerden yüklenen isteklerde gün de yazılır.
+            trace.At.ToString(trace.At.Date == DateTime.Today ? "HH:mm:ss" : "d MMM HH:mm", TurkishCulture),
             trace.TotalMilliseconds);
         BrainLast = view;
         BrainTurns.Insert(0, view);

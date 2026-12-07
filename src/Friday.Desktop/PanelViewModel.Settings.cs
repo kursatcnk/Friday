@@ -428,6 +428,11 @@ public sealed partial class PanelViewModel
         if (_pendingClear is { } kind)
         {
             var count = _actions.ClearData(kind);
+            if (kind == "chats")
+            {
+                ClearBrainTurns();
+            }
+
             DataMessage = kind switch
             {
                 "chats" => $"{count} sohbet silindi.",

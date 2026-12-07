@@ -453,6 +453,7 @@ public sealed partial class App : Application, IDisposable
         var habitBook = new HabitBook(Path.Combine(paths.Data, "habit-book.json"));
         var expenses = new ExpenseBook(Path.Combine(paths.Data, "expenses.json"));
         var automations = new AutomationBook(Path.Combine(paths.Data, "automations.json"));
+        var brainLog = new TurnTraceLog(Path.Combine(paths.Data, "brain-turns.json"));
 
         // Yerel model yanıtları uzun sürebilir; zaman aşımını istekler kendi belirler.
         _http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
@@ -612,7 +613,7 @@ public sealed partial class App : Application, IDisposable
             SetStartWithWindows = StartupRegistration.Set,
             SetExplorerMenu = ExplorerMenu.Set,
             ClearData = kind => RecordedValue(kind == "memory" ? "hafızayı temizleme" : kind == "reminders" ? "hatırlatıcıları temizleme" : "verileri temizleme",
-                () => ClearData(kind, chats, memory, reminders, ledger)),
+                () => ClearData(kind, chats, memory, reminders, ledger, brainLog)),
             Undo = redo => tools.UndoFromPanel(redo),
             OpenLogs = () => Open(paths.Logs),
             CheckForUpdate = () => UpdateCheck.CheckAsync(_http!, typeof(App).Assembly.GetName().Version ?? new Version(0, 0, 0), ledger, CancellationToken.None),
@@ -907,7 +908,17 @@ public sealed partial class App : Application, IDisposable
             panel.OnAssistantSaid(text);
         });
         assistant.ToolStarted += (_, tool) => Ui(() => hud.SetTool(tool));
-        assistant.TurnTraced += (_, trace) => Ui(() => panel.OnTurnTraced(trace));
+        // Beyin sayfası son istekleri diskten yükler; yeniden açılışta boş gelmez.
+        panel.LoadBrainTurns(brainLog.Recent);
+        assistant.TurnTraced += (_, trace) =>
+        {
+            if (settings.KeepHistory)
+            {
+                brainLog.Add(trace);
+            }
+
+            Ui(() => panel.OnTurnTraced(trace));
+        };
         // İndirilen fatura, bilet ya da ödevdeki tarihler için hatırlatma önerisi (yalnızca uygulamada; ölçüm ortamında değil).
         _downloads = new DownloadWatcher();
         _downloads.Found += (_, offer) => tools.QueueDownloadOffer(offer);
@@ -1269,13 +1280,15 @@ public sealed partial class App : Application, IDisposable
     }
 
     /// <summary>Ayarlar › Verilerin: sohbetleri, hafızayı ya da hatırlatmaları siler; silinen sayıyı döndürür.</summary>
-    private static int ClearData(string kind, ChatStore chats, MemoryStore memory, ReminderStore reminders, PrivacyLedger ledger)
+    private static int ClearData(string kind, ChatStore chats, MemoryStore memory, ReminderStore reminders, PrivacyLedger ledger, TurnTraceLog brainLog)
     {
         int count;
         switch (kind)
         {
             case "chats":
                 count = chats.DeleteAll();
+                // Beyin sayfasındaki istekler de sohbetten sayılır.
+                brainLog.Clear();
                 ledger.Record(DataFlow.Local, "Sohbet", $"Bütün sohbetler silindi ({count})");
                 return count;
             case "memory":
