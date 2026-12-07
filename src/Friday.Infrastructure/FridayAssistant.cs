@@ -747,6 +747,8 @@ public sealed partial class FridayAssistant : IDisposable
     /// </summary>
     private void Prewarm()
     {
+        // Kullanıcı konuşacak: arka planda modeli kullanan iş varsa kesilir, soru sıra beklemesin.
+        BackgroundBrain.Yield();
         _idleTimer?.Change(Timeout.Infinite, Timeout.Infinite);
         _speaker.Prewarm();
         _ = Task.Run(async () =>
@@ -793,6 +795,7 @@ public sealed partial class FridayAssistant : IDisposable
     /// </summary>
     public void WarmForTyping()
     {
+        BackgroundBrain.Yield();
         var now = Stopwatch.GetTimestamp();
         if (!_brainReady.IsCompleted || Stopwatch.GetElapsedTime(Interlocked.Read(ref _typingWarmAt), now) < TimeSpan.FromSeconds(30))
         {
@@ -919,6 +922,7 @@ public sealed partial class FridayAssistant : IDisposable
 
     private void StartTurn(string? text, string? device = null)
     {
+        BackgroundBrain.Yield();
         lock (_gate)
         {
             if (State == AssistantState.Starting)
@@ -2919,7 +2923,7 @@ public sealed partial class FridayAssistant : IDisposable
 
             // Okunan belgelerin özetleri model boştayken, dakikada en fazla bir belge yazılır (oyun ya da tam ekran video
             // sırasında ekran kartı kullanılmaz).
-            if (!FullScreenDetector.IsBusy() && await _tools.DigestReadingAsync(CancellationToken.None).ConfigureAwait(false))
+            if (!FullScreenDetector.IsBusy() && await _tools.DigestReadingAsync(BackgroundBrain.Token).ConfigureAwait(false))
             {
                 return;
             }
@@ -2938,6 +2942,10 @@ public sealed partial class FridayAssistant : IDisposable
                     AnnounceNudge(next.Candidate.Kind, next.Text, next.Candidate.ListenAfter);
                 }
             }
+        }
+        catch (OperationCanceledException)
+        {
+            FridayLog.Info("Bakım işi kullanıcı konuştuğu için durduruldu");
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or IOException)
         {
@@ -3297,6 +3305,17 @@ public sealed partial class FridayAssistant : IDisposable
         {
             try
             {
+                // Dil modeli yüklenirken başlamaz: ikisi aynı (mekanik) diski paylaşınca 8 GB'lık sohbet modelinin
+                // yüklenmesi 7 sn yerine 75-100 sn sürüyordu ve o sırada Friday "aklımı topluyorum" diyordu.
+                try
+                {
+                    await _brainReady.ConfigureAwait(false);
+                }
+                catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or IOException or TimeoutException or TaskCanceledException)
+                {
+                    // Yükleme hatası başka yerde gösterilir; önbelleğe alma yine de yapılır.
+                }
+
                 await Task.Delay(TimeSpan.FromSeconds(45)).ConfigureAwait(false);
                 var shared = ModelPrefetch.Blobs(models, settings.OllamaModel);
                 var files = ModelPrefetch.Blobs(models, settings.VisionModel).Except(shared, StringComparer.OrdinalIgnoreCase).ToList();

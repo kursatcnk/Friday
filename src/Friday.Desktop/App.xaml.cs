@@ -459,7 +459,12 @@ public sealed partial class App : Application, IDisposable
         var ollama = new OllamaServer(paths, _http);
         var chat = new OllamaChatClient(_http, ollama);
         var learner = new IntentLearner(new IntentLearning(Path.Combine(paths.Data, "learning")), Path.Combine(AppContext.BaseDirectory, "Models"),
-            (system, user, token) => chat.CompleteAsync(settings.OllamaModel, system, user, null, null, token));
+            async (system, user, token) =>
+            {
+                // Arka plan işi: kullanıcı konuşmaya başlayınca kesilir (bkz. BackgroundBrain).
+                using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, BackgroundBrain.Token);
+                return await chat.CompleteAsync(settings.OllamaModel, system, user, null, null, linked.Token).ConfigureAwait(false);
+            });
         var rhythm = new RhythmCoach(Path.Combine(paths.Data, "rhythm"), ledger);
         var chronometer = new Chronometer(Path.Combine(paths.Data, "chronometer.json"));
         var tools = new AssistantTools(_http, chat, memory, ledger, chats, reminders, notes) { SaveSettings = store.Save, Todos = todos, Habits = habits, HabitBook = habitBook, Expenses = expenses, Nudges = new NudgePolicy(Path.Combine(paths.Data, "nudges.json")),

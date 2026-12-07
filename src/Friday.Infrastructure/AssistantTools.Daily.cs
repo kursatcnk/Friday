@@ -127,6 +127,17 @@ public sealed partial class AssistantTools
             default:
                 var open = todos.Open;
                 var today = DateOnly.FromDateTime(now);
+                // "Ödevlerim neler": yalnızca o sözcüğün geçtiği açık işler.
+                var filter = Simplify(text);
+                if (Simplify(action) == "listele" && filter.Length >= 3)
+                {
+                    open = [.. open.Where(todo => Simplify(todo.Text).Contains(filter, StringComparison.Ordinal))];
+                    if (open.Count == 0)
+                    {
+                        return new QuickReply($"Listende \"{text.Trim()}\" geçen açık bir iş yok.");
+                    }
+                }
+
                 // Önemli işler sözle de işaretlenir: eskiden yıldız yalnızca kartta vardı, "önemli işim var mı" bilinemiyordu.
                 string Spoken(TodoItem todo)
                 {
@@ -186,6 +197,27 @@ public sealed partial class AssistantTools
     }
 
     /// <summary>Son tarihin okunuşu: "bugün", "yarın", "cuma", "25 Kasım", "2 gün önce geçti".</summary>
+    /// <summary>
+    /// "Bilişim hukuku ödevi ne zaman": listedeki açık işin son günü; iş yoksa "kliniğe sunum ne zaman" gibi kurulu
+    /// hatırlatmanın vakti. İkisi de yoksa null (soru modele gider).
+    /// </summary>
+    private QuickReply? TaskDueAnswer(string text)
+    {
+        var now = DateTime.Now;
+        if (Todos?.Find(text) is not { Due: { } due, IsDone: false } todo)
+        {
+            return reminders.Find(text, now) is { } found
+                ? new QuickReply($"{TurkishGrammar.Capitalize(found.Text)}: {TurkishTime.Describe(found.Due, now)}.")
+                : null;
+        }
+
+        var left = due.DayNumber - DateOnly.FromDateTime(now).DayNumber;
+        var when = due.ToDateTime(TimeOnly.MinValue).ToString("d MMMM dddd", Turkish);
+        var rest = left switch { < 0 => $"; {-left} gün geçti", 0 => "; yani bugün", 1 => "; yani yarın", _ => $"; {left} gün var" };
+        ledger.Record(DataFlow.Local, "Yapılacaklar", "Bir işin son günü söylendi");
+        return new QuickReply($"\"{todo.Text}\" için son gün {when}{rest}.");
+    }
+
     private static string DueSpoken(DateOnly due, DateOnly today) => (due.DayNumber - today.DayNumber) switch
     {
         < 0 and var late => $"{-late} gün önce geçti",

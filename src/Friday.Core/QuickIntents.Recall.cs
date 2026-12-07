@@ -98,7 +98,7 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:kapattığın|susturduğun|kapattığım|susturduğum) (?:hatırlatmalar|uyarılar|öneriler|şeyler)(?: neler| ne)?$|^neleri (?:susturdun|kapattın)$")]
     private static partial Regex NudgeList();
 
-    [GeneratedRegex(@"^(?:şimdi |şu an |peki )?ne yap(?:ayım|malıyım|sam|sam iyi olur)$|^sırada ne var$|^(?:bir )?öneri(?:n)? (?:var mı|ne|ver)$|^(?:bir )?öneri ver$|^neyle başlayayım$|^nereden başlayayım$")]
+    [GeneratedRegex(@"^(?:şimdi |şu an |peki |bugün )?ne yap(?:ayım|malıyım|sam|sam iyi olur|acağım|acağız)$|^bugün (?:neler yapacağım|planım ne|programım ne)$|^sırada ne var$|^(?:bir )?öneri(?:n)? (?:var mı|ne|ver)$|^(?:bir )?öneri ver$|^neyle başlayayım$|^nereden başlayayım$")]
     private static partial Regex NextActionQuestion();
 
     [GeneratedRegex(@"^(?:panodaki|kopyaladığım|bu) (?:fişi|faturayı|fiş görselini) (?:harcamaya|harcamalara|harcamalarıma) (?:ekle|kaydet|işle)$|^fişi (?:harcamaya |harcamalara )?(?:kaydet|ekle|işle)$|^panodaki fişi (?:kaydet|işle|oku)$")]

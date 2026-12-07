@@ -168,6 +168,7 @@ public sealed partial class AssistantTools
                 "her_yerde_ara" => SearchEverywhere(Arg("sorgu")),
                 // "Açar mısın dosyayı", "açmadın dosyayı": az önce bulunan dosya; arama yapılmadıysa söz modele gider.
                 "dosya_ac" => _lastFiles.Count == 0 ? null : new QuickReply(OpenFound(Arg("numara"), revealInFolder: false)),
+                "is_ne_zaman" => TaskDueAnswer(Arg("metin")),
                 "dosya_bul" => new QuickReply(FindAndOpen(Arg("arama"), Arg("tur"), Arg("klasor"))),
                 "klasor_ac" => new QuickReply(OpenFolder(Arg("ad"), Arg("klasor"))),
                 "kacirdiklarim" => MissedAnnouncements(),

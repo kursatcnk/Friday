@@ -288,7 +288,7 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^kronometre(?:yi)? (?:sıfırla|temizle)$")]
     private static partial Regex StopwatchReset();
 
-    [GeneratedRegex(@"^kronometre(?: kaç| ne kadar| ne durumda)?(?: oldu| gösteriyor)?$")]
+    [GeneratedRegex(@"^kronometre(?: kaç| ne kadar| ne durumda)?(?: oldu| gösteriyor)?$|^kronometre(?:de)? (?:kaç (?:dakika|saniye|saat)|ne kadar(?: süre)?) (?:oldu|geçti|var)$|^kronometre(?: kaçta| ne durumda| nerede)$")]
     private static partial Regex StopwatchStatus();
 
     [GeneratedRegex(@"^(?:beni )?(?<when>(?:(?:bugün|yarın|öbür gün|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar) ?)?(?:(?:sabah|öğlen|öğle|akşam|gece) ?)?(?:saat ?)?(?:\d{1,2}(?:[:.]\d{2})?(?:['’]?(?:de|da|te|ta))?)?) (?:beni )?uyandır$")]

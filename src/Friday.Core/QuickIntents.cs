@@ -256,6 +256,7 @@ public static partial class QuickIntents
             ?? Ambient(sentence)
             ?? ClipboardHistory(sentence)
             ?? FoundFileAgain(sentence)
+            ?? Homework(sentence)
             ?? FileOpen(sentence)
             ?? Repeat(sentence)
             ?? CurrencyConversion(sentence)
@@ -1007,7 +1008,7 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:bana )?(?<note>.+?) (?<when>(?:(?:\d{1,2} (?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)|ayın \d{1,2})(?:['’]?\p{L}+)? ?)?(?:(?:bugün|yarın|öbür gün|ertesi gün|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)(?: günü)? ?)?(?:(?:sabah|öğleden sonra|öğlen|öğle|akşam|gece) ?)?(?:saat ?)?(?:\d{1,2}(?:[:.]\d{2})?(?:['’]?(?:de|da|te|ta))?)?) (?:bana )?(?:hatırlat|hatırlatır mısın|uyar|haber ver)$")]
     private static partial Regex ReminderNoteFirst();
 
-    [GeneratedRegex(@"^(?:hatırlatmalarım|hatırlatıcılarım|kurulu hatırlatmalar|hangi hatırlatmalar var|hatırlatmalarımı (?:oku|söyle|listele))(?: neler| ne| var mı)?$|^(?:yarın|bugün)(?: için)? (?:hatırlatman|hatırlatmam|hatırlatıcım|hatırlatmalarım|hatırlatıcılarım) var mı$")]
+    [GeneratedRegex(@"^(?:hatırlatmalarım|hatırlatıcılarım|kurulu hatırlatmalar|hangi hatırlatmalar var|hatırlatmalarımı (?:oku|söyle|listele|göster)|hatırlatıcılarımı (?:oku|söyle|listele|göster))(?: neler| ne| var mı)?$|^(?:yarın|bugün)(?: için)? (?:hatırlatman|hatırlatmam|hatırlatıcım|hatırlatmalarım|hatırlatıcılarım) var mı$")]
     private static partial Regex ReminderList();
 
     // "dişçi hatırlatmasını sil/iptal et/kaldır/unut", "dişçiyle ilgili hatırlatmayı sil", "dişçi hatırlatmasına gerek yok"
