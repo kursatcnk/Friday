@@ -166,6 +166,8 @@ public sealed partial class AssistantTools
                 "durtme" => NudgeCommand(Arg("islem")),
                 "fis" => await ReceiptAsync(cancellationToken).ConfigureAwait(false),
                 "her_yerde_ara" => SearchEverywhere(Arg("sorgu")),
+                // "Açar mısın dosyayı", "açmadın dosyayı": az önce bulunan dosya; arama yapılmadıysa söz modele gider.
+                "dosya_ac" => _lastFiles.Count == 0 ? null : new QuickReply(OpenFound(Arg("numara"), revealInFolder: false)),
                 "kacirdiklarim" => MissedAnnouncements(),
                 "kelime_cevir" => await WordMeaningAsync(Arg("islem"), Arg("kelime"), cancellationToken).ConfigureAwait(false),
                 "ekran_metni" => await ScreenTextAsync(cancellationToken).ConfigureAwait(false),

@@ -238,6 +238,7 @@ public static partial class QuickIntents
             ?? RecurringReminder(sentence)
             ?? Ambient(sentence)
             ?? ClipboardHistory(sentence)
+            ?? FoundFileAgain(sentence)
             ?? Repeat(sentence)
             ?? CurrencyConversion(sentence)
             ?? WakeUp(sentence)

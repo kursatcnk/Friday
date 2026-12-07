@@ -299,14 +299,49 @@ public sealed partial class AssistantTools
         if (revealInFolder)
         {
             Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{file.Path}\"") { UseShellExecute = true })?.Dispose();
-        }
-        else
-        {
-            Launch(file.Path);
+            ledger.Record(DataFlow.Local, "Dosya", $"{file.Name} klasörde gösterildi");
+            return $"{file.Name} klasöründe gösterildi.";
         }
 
-        ledger.Record(DataFlow.Local, "Dosya", $"{file.Name} {(revealInFolder ? "klasörde gösterildi" : "açıldı")}");
-        return $"{file.Name} {(revealInFolder ? "klasöründe gösterildi" : "açıldı")}.";
+        // Sesle açılan dosyanın penceresi çoğu zaman öndeki pencerenin arkasında kalıyordu (Windows, ön planda olmayan bir
+        // sürecin açtırdığı pencereyi öne almaz) ve Friday "açıldı" dese de kullanıcı bir şey görmüyordu. Pencere beklenir ve
+        // öne getirilir; birkaç saniyede görünmezse "açıldı" denmez, arkada biraz daha beklenir.
+        var before = Desktop.Windows().GroupBy(window => window.Handle).ToDictionary(group => group.Key, group => group.First().Title);
+        Launch(file.Path);
+        if (!ShowOpened(file.Name, before, TimeSpan.FromSeconds(4)))
+        {
+            _ = Task.Run(() => ShowOpened(file.Name, before, TimeSpan.FromSeconds(12)));
+            ledger.Record(DataFlow.Local, "Dosya", $"{file.Name} açılması istendi; penceresi görünmedi");
+            return $"{file.Name} dosyasını açtım ama penceresi henüz görünmedi; görünür görünmez öne getireceğim.";
+        }
+
+        ledger.Record(DataFlow.Local, "Dosya", $"{file.Name} açıldı");
+        return $"{file.Name} açıldı.";
+    }
+
+    /// <summary>Açılan dosyanın penceresini bekler; bulunca öndeki pencere değilse öne getirir.</summary>
+    private static bool ShowOpened(string fileName, IReadOnlyDictionary<IntPtr, string> before, TimeSpan wait)
+    {
+        var clock = Stopwatch.StartNew();
+        while (true)
+        {
+            if (Desktop.OpenedFileWindow(Desktop.Windows(), before, fileName) is { } window)
+            {
+                if (Desktop.Foreground()?.Handle != window.Handle)
+                {
+                    Desktop.BringToFront(window.Handle);
+                }
+
+                return true;
+            }
+
+            if (clock.Elapsed >= wait)
+            {
+                return false;
+            }
+
+            Thread.Sleep(250);
+        }
     }
 
     private async Task<string> RunRoutineAsync(string name, CancellationToken cancellationToken)

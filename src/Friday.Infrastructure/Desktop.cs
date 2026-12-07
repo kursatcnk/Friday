@@ -59,6 +59,23 @@ public static partial class Desktop
         return 1;
     }
 
+    /// <summary>
+    /// Az önce açılan dosyanın penceresi: başlığında dosyanın tam adı geçen; yoksa yeni açılmış ve başlığında dosyanın adı
+    /// geçen; yoksa başlığı değişip dosyanın adını taşıyan (açık tarayıcıda yeni sekme); yoksa yeni açılmış herhangi bir pencere.
+    /// </summary>
+    public static OpenWindow? OpenedFileWindow(IReadOnlyList<OpenWindow> windows, IReadOnlyDictionary<IntPtr, string> before, string fileName)
+    {
+        var full = AssistantTools.Simplify(fileName);
+        var stem = AssistantTools.Simplify(Path.GetFileNameWithoutExtension(fileName));
+        bool Has(OpenWindow window, string part) => part.Length >= 3 && AssistantTools.Simplify(window.Title).Contains(part, StringComparison.Ordinal);
+        bool Fresh(OpenWindow window) => !before.ContainsKey(window.Handle);
+        bool Changed(OpenWindow window) => before.TryGetValue(window.Handle, out var title) && title != window.Title;
+        return windows.FirstOrDefault(window => Has(window, full))
+            ?? windows.FirstOrDefault(window => Fresh(window) && Has(window, stem))
+            ?? windows.FirstOrDefault(window => Changed(window) && Has(window, stem))
+            ?? windows.FirstOrDefault(window => Fresh(window) && window.Title.Length > 0);
+    }
+
     /// <summary>Kullanıcının o an çalıştığı pencere; Friday öndeyse ondan sonraki pencere.</summary>
     public static OpenWindow? Foreground()
     {

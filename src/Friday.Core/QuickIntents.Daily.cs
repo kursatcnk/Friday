@@ -291,6 +291,17 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:az önce |demin |en son |son |biraz önce )?(?:panoya kopyaladığım(?:ı| şeyi)|kopyaladığım(?:ı| şeyi)|panodakini|panodaki şeyi|panodaki metni|panodaki yazıyı) (?<v>yapıştır|not al|not et|not olarak sakla|not olarak kaydet|kaydet|notlara ekle|notlarıma ekle|göster|oku|söyle)$")]
     private static partial Regex ClipboardLatest();
 
+    /// <summary>
+    /// "Açar mısın dosyayı", "dosyayı tekrar aç", "açmadın dosyayı": az önce bulunan dosya yeniden açılır. Geçici: arama
+    /// yapılmadıysa söz modele gider.
+    /// </summary>
+    private static QuickCommand? FoundFileAgain(string sentence) => FileAgain().IsMatch(sentence)
+        ? new QuickCommand("dosya_ac", new Dictionary<string, string> { ["numara"] = "1" }, Tentative: true)
+        : null;
+
+    [GeneratedRegex(@"^(?:o |bu |şu )?(?:dosyayı|belgeyi|pdfi|pdf'i) (?:aç|tekrar aç|yeniden aç|bir daha aç)$|^(?:aç|açar mısın|açsana|açabilir misin|açabilir misiniz) (?:o |bu |şu )?(?:dosyayı|belgeyi|pdfi|pdf'i)$|^(?:dosyayı |belgeyi )?açmadın(?: ki)?(?: dosyayı| belgeyi)?$|^(?:dosya|belge|pdf) açılmadı$")]
+    private static partial Regex FileAgain();
+
     [GeneratedRegex(@"^(?:(?<n>\d+|bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on)(?:\.|['’]?(?:inci|ıncı|uncu|üncü|nci|ncı|ncu|ncü|ci|cı|cu|cü))? )?(?:kopyaladığımı|kopyalananı) yapıştır$|^(?<o>bir|iki|üç) önce kopyaladığımı yapıştır$")]
     private static partial Regex ClipboardPaste();
 
