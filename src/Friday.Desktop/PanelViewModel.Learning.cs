@@ -91,9 +91,10 @@ public sealed partial class PanelViewModel
                         + $"senin söyleyişlerinde {IntentLearning.Rate(last.OwnBefore)} → {IntentLearning.Rate(last.OwnAfter)}."
         };
 
-        var pending = store.Pending.OrderByDescending(candidate => candidate.At).Take(3)
+        // Gizlenen söyleyişler sırada kalır ve öğrenilir; yalnızca burada gösterilmez.
+        var pending = store.Pending.Where(candidate => !candidate.Hidden).OrderByDescending(candidate => candidate.At).Take(3)
             .Select(candidate => new LearningItemView(candidate.Text, candidate.Label, "sırada", true));
-        var learned = store.Phrases.Where(phrase => phrase.Original).Reverse().Take(5)
+        var learned = store.Phrases.Where(phrase => phrase.Original && !store.IsHidden(phrase.Text)).Reverse().Take(5)
             .Select(phrase => new LearningItemView(phrase.Text, phrase.Label, $"v{phrase.Version}", false));
         Fill(LearningItems, pending.Concat(learned));
         CanLearnNow = !learner.Busy && summary.Pending > 0;

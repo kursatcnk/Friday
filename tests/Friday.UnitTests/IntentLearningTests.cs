@@ -224,6 +224,32 @@ public sealed class IntentLearningStoreTests : IDisposable
     }
 
     [Fact]
+    public void AHiddenPhrasingIsStillLearnedAndStaysHidden()
+    {
+        var store = Store();
+        store.Observe("masa üstündeki ödev pdf'ini açar mısın", "dosya_bul", "kaçırdı", Now);
+        // Beyin sayfasında gösterilmesin: kayıtta işaretlenir, söyleyiş silinmez.
+        var file = Path.Combine(_temp.Path, "learning", "candidates.json");
+        var list = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!.AsArray();
+        list[0]!["Hidden"] = true;
+        File.WriteAllText(file, list.ToJsonString());
+
+        var reopened = Store();
+        var hidden = Assert.Single(reopened.Pending);
+        Assert.True(hidden.Hidden);
+        Assert.True(reopened.IsHidden("Masa üstündeki ödev PDF'ini açar mısın?"));
+        Assert.False(reopened.IsHidden("makarnayı ocağa koydum, on dakika sonra haber ver"));
+
+        var phrases = IntentLearning.Split(hidden, ["a b c d e", "f g h i j", "k l m n o", "p r s t u"], 1);
+        reopened.Record(new LearningRun { Version = 1, At = Now, Base = "taban", NewPhrasings = 1, Deployed = true, OwnTotal = 1 }, [hidden], phrases, [1]);
+
+        var learned = Store();
+        Assert.Empty(learned.Pending);
+        Assert.Contains(learned.Phrases, phrase => phrase.Original && phrase.Text == hidden.Text);
+        Assert.True(learned.IsHidden(hidden.Text));
+    }
+
+    [Fact]
     public void ARejectedRunLeavesPhrasingsWaiting()
     {
         var store = Store();

@@ -14,6 +14,9 @@ public sealed record LearningCandidate(string Text, string Label, DateTime At, s
 
     /// <summary>Hangi eğitim turunda öğrenildi.</summary>
     public int? Version { get; init; }
+
+    /// <summary>Beyin sayfasında gösterilmez; söyleyiş silinmez, öğrenmeye girmeye devam eder.</summary>
+    public bool Hidden { get; init; }
 }
 
 public static class LearningStates
@@ -147,6 +150,16 @@ public sealed partial class IntentLearning
             {
                 return [.. _candidates.Where(candidate => candidate.State == LearningStates.Pending)];
             }
+        }
+    }
+
+    /// <summary>Bu söyleyiş Beyin sayfasında gizlendi mi (öğrenildikten sonra da gizli kalır).</summary>
+    public bool IsHidden(string text)
+    {
+        var key = Key(text);
+        lock (_gate)
+        {
+            return _candidates.Any(candidate => candidate.Hidden && Key(candidate.Text) == key);
         }
     }
 
