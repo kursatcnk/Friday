@@ -66,6 +66,10 @@ internal static class Snapshot
         ]), Path.Combine(folder, "interpreter.png"));
         Save(InterpreterWindow.Sample("de", []), Path.Combine(folder, "interpreter-empty.png"));
 
+        // Zamanlayıcı dolunca çıkan kart: notsuz ve notlu.
+        Save(CountdownWindow.Sample(new CountdownAlert("Süre doldu", "30 saniye doldu · 19:07")), Path.Combine(folder, "countdown.png"));
+        Save(CountdownWindow.Sample(new CountdownAlert("Çay", "7 dakika doldu · 19:15")), Path.Combine(folder, "countdown-note.png"));
+
         // Ekrana bakış kartı: görüntü üstünde tarama çizgisi (bakıyor), sonra cevap; pencere yazısından okunduysa görüntüsüz.
         var errorShot = SampleErrorScreen();
         Save(ScreenLookWindow.Sample(new ScreenLook(errorShot, "Program.cs - Visual Studio Code", "bu hata ne"), null), Path.Combine(folder, "screen-look.png"));

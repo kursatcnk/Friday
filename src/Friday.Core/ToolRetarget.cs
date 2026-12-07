@@ -13,6 +13,36 @@ public static partial class ToolRetarget
     private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
 
     /// <summary>
+    /// "30 saniyelik kronometre": süre söylenmişse bu bir geri sayımdır. Model yine de kronometreyi başlatırsa süresiz sayar,
+    /// hiç durmaz ve süre dolunca haber verilmez; çağrı aynı süreli zamanlayıcıya çevrilir. Süre yoksa null.
+    /// </summary>
+    public static ToolCall? AsCountdown(ToolCall call, string request)
+    {
+        if (call.Name != "kronometre" || call.Arguments.GetValueOrDefault("islem") is { Length: > 0 } action && action != "baslat"
+            || SaidDuration().Match(request.ToLower(Turkish)) is not { Success: true } match)
+        {
+            return null;
+        }
+
+        var number = match.Groups["p"].Success ? QuickIntents.ParseNumber(match.Groups["p"].Value + " " + match.Groups["n"].Value) : null;
+        if ((number ?? QuickIntents.ParseNumber(match.Groups["n"].Value)) is not { } count || count <= 0)
+        {
+            return null;
+        }
+
+        var minutes = match.Groups["u"].Value switch { "saniye" => count / 60, "saat" => count * 60, _ => count };
+        return new ToolCall("zamanlayici", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["dakika"] = minutes.ToString("0.###", CultureInfo.InvariantCulture),
+            ["not"] = ""
+        });
+    }
+
+    // "otuz saniye", "on beş dakika", "30 saniyelik": iki sözcüklü sayılar için önceki sözcük de alınır.
+    [GeneratedRegex(@"(?:(?<p>\p{L}+) )?(?<n>\d+|\p{L}+) (?<u>saniye|dakika|saat)")]
+    private static partial Regex SaidDuration();
+
+    /// <summary>
     /// Kullanıcı hatırlatma istediyse ve model aynı turda hatırlatma kurmadan zamanı belli bir yapılacak işi eklemeye
     /// kalktıysa çağrının hatırlatma hali; değilse null.
     /// </summary>

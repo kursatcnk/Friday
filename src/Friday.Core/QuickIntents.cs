@@ -885,7 +885,9 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:peki |daha )?ne kadar (?:kaldı|var)$|^(?:zamanlayıcıda|zamanlayıcıya|zamanlayıcının bitmesine|sayaçta|geri sayımda) (?:daha )?ne kadar (?:kaldı|var)$|^(?:zamanlayıcı|geri sayım) (?:ne durumda|kaç dakika kaldı)$|^kaç dakika kaldı$")]
     private static partial Regex TimeLeftQuestion();
 
-    [GeneratedRegex(@"^(?<n>\d+|\p{L}+(?: \p{L}+)?) (?<u>saniye|dakika|saat)(?:lık|lik)? (?:kronometre|geri sayım|sayaç|zamanlayıcı)(?:yı|yi|ı|i)? (?:başlat|kur|aç|ayarla)$")]
+    // "30 saniyelik kronometre başlat", "kronometreyi 30 saniyeye kur", "30 saniyelik kronometre". Whisper cümle sonundaki
+    // "başlat"ı sık sık "başladı" diye yazıyor; süre ve kronometre birlikte söylenmişse bu da başlatma sayılır.
+    [GeneratedRegex(@"^(?<n>\d+|\p{L}+(?: \p{L}+)?) (?<u>saniye|dakika|saat)(?:lık|lik)? (?:kronometre|geri sayım|sayaç|zamanlayıcı)(?:yı|yi|ı|i)?(?: (?:başlat|başladı|başlar|başlasın|kur|aç|ayarla|tut))?$|^(?:kronometre|geri sayım|sayaç|zamanlayıcı)(?:yı|yi|ı|i)? (?<n>\d+|\p{L}+(?: \p{L}+)?) (?<u>saniye|dakika|saat)(?:ya|ye|lık|lik)? (?:başlat|başladı|başlar|aç|kur|ayarla|tut)$")]
     private static partial Regex TimedStopwatch();
 
     [GeneratedRegex(@"^(?:bugünden |bugünden itibaren )?(?<n>\d+|\p{L}+(?: \p{L}+)?) (?<u>gün|hafta|ay|yıl) (?<d>sonra|önce)(?:sı|ki)? (?:hangi gün(?:dü)?|ne günü|ne tarih|hangi tarih(?:ti)?|ayın kaçı|günlerden ne)(?: olur| oluyor| eder|e denk geliyor)?$")]

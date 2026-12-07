@@ -172,6 +172,8 @@ public static partial class QuickIntents
 
     private static QuickCommand? Stopwatch(string sentence) => sentence switch
     {
+        // Süre söylenmişse geri sayımdır; "kronometre 2 dakika başlat" uygulama açma sanılmasın diye burada da bakılır.
+        _ when TimedStopwatch().IsMatch(sentence) => Timer(sentence),
         _ when StopwatchStart().IsMatch(sentence) => Command("kronometre", ("islem", "baslat")),
         _ when StopwatchStop().IsMatch(sentence) => Command("kronometre", ("islem", "durdur")),
         _ when StopwatchResume().IsMatch(sentence) => Command("kronometre", ("islem", "devam")),
@@ -203,7 +205,9 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?<a>.+?)(?:['’](?:yı|yi|yu|yü|ı|i|u|ü|nı|ni|nu|nü))?\s+(?:aç|başlat|çalıştır)$")]
     private static partial Regex OpenAction();
 
-    [GeneratedRegex(@"^(?:tamam |çok )?(?:teşekkürler|teşekkür ederim|sağ ol|sağol|eyvallah|eline sağlık|tamam bu kadar|bu kadar|şimdilik bu kadar|görüşürüz|hoşça kal|iyi geceler friday|sus|yeter)(?: friday)?$")]
+    // "Teşekkür ederim yeterli", "tamam sağ ol bu kadar", "süper teşekkürler": birden çok kapanış sözü art arda da kapanıştır.
+    // Eskiden yalnızca tek söz tanınıyordu; "teşekkür ederim yeterli" dil modeline gidiyor, cevaptan sonra yeniden dinleniyordu.
+    [GeneratedRegex(@"^(?:(?:tamam(?:dır)?|peki|süper|harika|güzel|oldu|çok) )*(?:teşekkürler|teşekkür ederim|teşekkür ediyorum|sağ ol(?:asın)?|sağol|eyvallah|eline sağlık|tamam bu kadar|bu kadar|şimdilik bu kadar|görüşürüz|hoşça kal|iyi geceler friday|sus|yeter|yeterli)(?: (?:çok )?(?:teşekkürler|teşekkür ederim|sağ ol|sağol|eyvallah|yeterli|yeter|bu kadar|şimdilik bu kadar|şimdilik|görüşürüz))*(?: friday)?$")]
     private static partial Regex ClosingWords();
 
     [GeneratedRegex(@"^(?:bana )?(?:durum raporu(?: ver)?|rapor ver|sistem raporu|genel durum(?: ne)?|her şey yolunda mı|ne durumdayız|durumu özetle)$")]
@@ -261,10 +265,12 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?<a>\d+) (?:ile|ve) (?<b>\d+) arasında (?:bir )?sayı (?:tut|seç|söyle)$")]
     private static partial Regex NumberPick();
 
-    [GeneratedRegex(@"^(?:kronometre(?:yi)?|süre tutmaya) (?:aç|başlat|başla)$|^süre tut(?:ar mısın|alım)?$")]
+    // Whisper emir kipinin sonunu sık yutuyor ("başlat" → "başladı/başlar", "durdur" → "durdu"). "Kronometreyi başladı"
+    // Türkçede kurulmayan bir cümle olduğundan -yi ekiyle gelen bu biçimler komut sayılır; "kronometre başladı mı" soru kalır.
+    [GeneratedRegex(@"^(?:kronometre(?:yi)?|süre tutmaya) (?:aç|başlat|başla)$|^kronometreyi (?:başladı|başlar)$|^süre tut(?:ar mısın|alım)?$")]
     private static partial Regex StopwatchStart();
 
-    [GeneratedRegex(@"^kronometre(?:yi)? (?:durdur|duraklat|kapat|bitir|beklet)$")]
+    [GeneratedRegex(@"^kronometre(?:yi)? (?:durdur|duraklat|kapat|bitir|beklet)$|^kronometreyi durdu$")]
     private static partial Regex StopwatchStop();
 
     [GeneratedRegex(@"^kronometre(?:ye|yi)? (?:devam(?: et)?|sürdür|devam ettir)$")]

@@ -734,6 +734,8 @@ public sealed partial class App : Application, IDisposable
         tools.ScreenLookStarting += (_, _) => Dispatcher.Invoke(ScreenLookWindow.HideCard);
         tools.ScreenLookStarted += (_, look) => Ui(() => ScreenLookWindow.Open(look));
         tools.ScreenLookAnswered += (_, answer) => Ui(() => ScreenLookWindow.Answered(answer));
+        // Zamanlayıcı dolunca sağ altta kart (sesli duyuru ayrıca yapılır).
+        tools.CountdownFinished += (_, alert) => Ui(() => CountdownWindow.Show(alert));
         tools.SettingsChanged += (_, _) => Ui(() =>
         {
             panel.ReloadRoutines();

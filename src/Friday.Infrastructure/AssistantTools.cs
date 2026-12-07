@@ -636,6 +636,7 @@ public sealed partial class AssistantTools(
         var now = DateTime.Now;
         reminders.Add(now.AddMinutes(minutes), note.Trim(), now, timer: true);
         EnsureReminderClock();
+        AimReminderClock();
         ledger.Record(DataFlow.Local, "Hatırlatma", $"{TurkishGrammar.Duration(minutes)} sonrasına kuruldu");
         return $"{minutes.ToString("0.#", Turkish)} dakikalık zamanlayıcı kuruldu.";
     }

@@ -17,7 +17,8 @@ internal static class WerEval
 {
     private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
 
-    public static async Task<int> RunAsync(string file)
+    /// <param name="prompt">Verilirse "ipuculu" ölçüm bu ipucuyla yapılır (bkz. --hearing-prompt); yoksa varsayılan ipucu.</param>
+    public static async Task<int> RunAsync(string file, string? prompt = null)
     {
         var sentences = File.ReadLines(file).Where(line => line.Trim().Length > 0).Select(line => JsonNode.Parse(line)!["text"]!.GetValue<string>()).ToList();
         var paths = new FridayPaths(@"D:\Friday");
@@ -25,6 +26,10 @@ internal static class WerEval
         using var whisper = new WhisperTranscriber();
         whisper.Configure(paths.ResolveWhisperModel(settings.WhisperModelPath), settings);
         await whisper.EnsureLoadedAsync(CancellationToken.None);
+        if (prompt is { Length: > 0 })
+        {
+            await whisper.SetPromptAsync(prompt);
+        }
         Console.WriteLine($"Whisper: {whisper.RuntimeLabel} · ipucu: {whisper.Prompt}");
 
         var voices = Directory.GetFiles(paths.Models + @"\piper", "tr_TR-*.onnx").Order(StringComparer.Ordinal).ToList();
@@ -53,8 +58,15 @@ internal static class WerEval
                     workSeconds += clock.Elapsed.TotalSeconds;
                     audioSeconds += audio.Length / 16000.0;
                     var (plain, _) = await whisper.TranscribeCaptionAsync(audio, "tr", CancellationToken.None);
-                    hintErrors += Distance(reference, Words(withHint));
-                    plainErrors += Distance(reference, Words(plain));
+                    var hintMiss = Distance(reference, Words(withHint));
+                    var plainMiss = Distance(reference, Words(plain));
+                    if (hintMiss > plainMiss)
+                    {
+                        Console.WriteLine($"  ipucu bozdu: \"{sentence}\" → \"{withHint.Trim()}\" (ipucusuz: \"{plain.Trim()}\")");
+                    }
+
+                    hintErrors += hintMiss;
+                    plainErrors += plainMiss;
                     words += reference.Length;
                 }
 

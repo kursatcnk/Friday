@@ -2317,6 +2317,12 @@ public sealed partial class FridayAssistant : IDisposable
                     calls[index] = reminder;
                 }
 
+                if (ToolRetarget.AsCountdown(calls[index], asked) is { } countdown)
+                {
+                    FridayLog.Info("Süre söylenmişti; kronometre yerine geri sayım kuruluyor");
+                    calls[index] = countdown;
+                }
+
                 if (ToolRetarget.RepairTime(calls[index], asked) is { } repaired)
                 {
                     FridayLog.Info($"Hatırlatma zamanı kullanıcının sözüyle tamamlandı: \"{calls[index].Arguments["zaman"]}\" → \"{repaired.Arguments["zaman"]}\"");

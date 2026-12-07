@@ -72,6 +72,11 @@ public class JarvisIntentTests
     [InlineData("teşekkürler", "kapanis", null, null)]
     [InlineData("tamam bu kadar", "kapanis", null, null)]
     [InlineData("Sağ ol Friday", "kapanis", null, null)]
+    [InlineData("Teşekkür ederim yeterli.", "kapanis", null, null)]
+    [InlineData("tamam sağ ol bu kadar", "kapanis", null, null)]
+    [InlineData("süper teşekkürler", "kapanis", null, null)]
+    [InlineData("teşekkürler şimdilik bu kadar", "kapanis", null, null)]
+    [InlineData("çok teşekkür ederim Friday", "kapanis", null, null)]
     public void RecognisesJarvisCommands(string sentence, string tool, string? key, string? value)
     {
         var command = QuickIntents.Match(sentence);

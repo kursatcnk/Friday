@@ -94,11 +94,66 @@ public class ChronometerTests
     [InlineData("5 dakikalık kronometre başlat", "5")]
     [InlineData("10 dakikalık geri sayım kur", "10")]
     [InlineData("otuz saniyelik sayaç başlat", "0.5")]
+    [InlineData("30 saniyelik kronometre başlat", "0.5")]
+    [InlineData("30 saniyelik kronometre başladı.", "0.5")]
+    [InlineData("30 saniyelik kronometre", "0.5")]
+    [InlineData("kronometreyi 30 saniyeye kur", "0.5")]
+    [InlineData("kronometre 2 dakika başlat", "2")]
     public void ADurationMakesItATimer(string sentence, string minutes)
     {
         var command = QuickIntents.Match(sentence);
         Assert.Equal("zamanlayici", command?.Tool);
         Assert.Equal(minutes, command!.Arguments["dakika"]);
+    }
+
+    [Theory]
+    [InlineData("kronometre başladı mı")]
+    [InlineData("kronometre başlat")]
+    public void WithoutADurationItStaysAStopwatchOrQuestion(string sentence) => Assert.NotEqual("zamanlayici", QuickIntents.Match(sentence)?.Tool);
+
+    /// <summary>Whisper fiilin sonunu yuttuğunda da ("başlat" → "başladı", "durdur" → "durdu") komut anlaşılır.</summary>
+    [Theory]
+    [InlineData("Kronometreyi başladı.", "baslat")]
+    [InlineData("kronometreyi başlar", "baslat")]
+    [InlineData("Kronometreyi durdu.", "durdur")]
+    public void AClippedVerbIsStillACommand(string sentence, string action)
+    {
+        var command = QuickIntents.Match(sentence);
+        Assert.Equal("kronometre", command?.Tool);
+        Assert.Equal(action, command!.Arguments["islem"]);
+    }
+
+    [Theory]
+    [InlineData("30 saniyelik kronometre başlar", "0.5")]
+    public void AClippedVerbStillStartsTheTimer(string sentence, string minutes) => Assert.Equal(minutes, QuickIntents.Match(sentence)?.Arguments["dakika"]);
+
+    [Theory]
+    [InlineData("kronometreyi otuz saniye çalıştırır mısın", "0.5")]
+    [InlineData("on beş dakika kronometre tutar mısın", "15")]
+    [InlineData("bana 45 saniye say", "0.75")]
+    public void TheModelsStopwatchBecomesATimerWhenADurationWasSaid(string request, string minutes)
+    {
+        var call = new ToolCall("kronometre", new Dictionary<string, string> { ["islem"] = "baslat" });
+        var timer = ToolRetarget.AsCountdown(call, request);
+        Assert.Equal("zamanlayici", timer?.Name);
+        Assert.Equal(minutes, timer!.Arguments["dakika"]);
+    }
+
+    [Fact]
+    public void TheStopwatchStaysWhenNoDurationWasSaid()
+    {
+        Assert.Null(ToolRetarget.AsCountdown(new ToolCall("kronometre", new Dictionary<string, string> { ["islem"] = "baslat" }), "kronometreyi başlat"));
+        Assert.Null(ToolRetarget.AsCountdown(new ToolCall("kronometre", new Dictionary<string, string> { ["islem"] = "durdur" }), "30 saniye sonra durdur"));
+    }
+
+    [Fact]
+    public void AFinishedTimerShowsWhatItWasFor()
+    {
+        var start = new DateTime(2026, 12, 7, 19, 6, 49);
+        var plain = CountdownAlert.For(new Reminder("a", start.AddSeconds(30), "", start) { IsTimer = true });
+        Assert.Equal("Süre doldu", plain.Title);
+        Assert.Equal("30 saniye doldu · 19:07", plain.Detail);
+        Assert.Equal("Çay", CountdownAlert.For(new Reminder("b", start.AddMinutes(7), "çay", start) { IsTimer = true }).Title);
     }
 
     [Theory]

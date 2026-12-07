@@ -14,6 +14,9 @@ public sealed partial class AssistantTools
     private readonly object _clockGate = new();
     private Timer? _reminderClock;
 
+    /// <summary>Bir zamanlayıcının süresi doldu (masaüstü ekranda bir kart gösterir; sesli duyuru ayrıca yapılır).</summary>
+    public event EventHandler<CountdownAlert>? CountdownFinished;
+
     /// <summary>
     /// Hatırlatmaları izlemeye başlar. Friday kapalıyken zamanı geçmiş olanlar bir kerede, "sen yokken" diye söylenir.
     /// </summary>
@@ -56,6 +59,10 @@ public sealed partial class AssistantTools
             }
 
             TimerElapsed?.Invoke(this, ReminderStore.Announcement(reminder) + (MomentNote(reminder.Text) is { } related ? " " + related : ""));
+            if (reminder.IsTimer)
+            {
+                CountdownFinished?.Invoke(this, CountdownAlert.For(reminder));
+            }
         }
 
         lock (_clockGate)
@@ -64,6 +71,30 @@ public sealed partial class AssistantTools
             {
                 _reminderClock?.Dispose();
                 _reminderClock = null;
+            }
+        }
+
+        AimReminderClock();
+    }
+
+    /// <summary>
+    /// Saat 10 sn'de bir bakar; sıradaki hatırlatma bir adımdan yakınsa saat tam o ana kurulur. Eskiden başka hatırlatmalar
+    /// varken saat zaten çalıştığı için 30 saniyelik bir zamanlayıcı 40 saniyeye kadar uzayabiliyordu.
+    /// </summary>
+    private void AimReminderClock()
+    {
+        lock (_clockGate)
+        {
+            if (_reminderClock is null)
+            {
+                return;
+            }
+
+            var next = reminders.Upcoming.Where(item => item.Trigger is null).Select(item => item.Due).DefaultIfEmpty(DateTime.MaxValue).Min();
+            var wait = next - DateTime.Now;
+            if (wait < ReminderTick)
+            {
+                _reminderClock.Change(wait < TimeSpan.FromMilliseconds(50) ? TimeSpan.FromMilliseconds(50) : wait, ReminderTick);
             }
         }
     }

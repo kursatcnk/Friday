@@ -31,9 +31,15 @@ if (args is ["--seed-history", var historyFolder])
     return 0;
 }
 
-if (args is ["--wer", var werFile])
+if (args is ["--hearing-prompt", var promptFolder])
 {
-    return await WerEval.RunAsync(werFile);
+    Console.WriteLine(HearingPromptEval.Build(promptFolder));
+    return 0;
+}
+
+if (args is ["--wer", var werFile, .. var werPrompt])
+{
+    return await WerEval.RunAsync(werFile, werPrompt.FirstOrDefault());
 }
 
 var options = Options.Parse(args);
@@ -51,7 +57,8 @@ if (options is null)
           --learn-eval training/intent/data  Kendi kendine öğrenme ölçümü (ince ayar önce/sonra)
           --learn-live                       Uçtan uca öğrenme turu: Gemma benzer cümle üretir, model ince ayarlanır
           --seed-history D:\Friday\data      Örnek dört haftalık kullanımı klasöre yazar (var olanla birleştirir)
-          --wer cumleler.jsonl               Konuşma tanıma kelime hata oranı (Piper sesleri + Whisper)
+          --hearing-prompt D:\Friday\data      Klasörün kayıtlarından Friday'in kuracağı Whisper ipucu
+          --wer cumleler.jsonl [ipucu]       Konuşma tanıma kelime hata oranı (Piper sesleri + Whisper)
         """);
     return 1;
 }
