@@ -88,7 +88,7 @@ public sealed class ActivityTracker : IDisposable
 
     public bool IsRunning => _timer is not null;
 
-    public void Start() => _timer ??= new Timer(_ => Tick(), null, TimeSpan.FromSeconds(TickSeconds), TimeSpan.FromSeconds(TickSeconds));
+    public void Start() => _timer ??= new Timer(_ => FridayLog.Guard("Etkinlik izleyicisi", Tick), null, TimeSpan.FromSeconds(TickSeconds), TimeSpan.FromSeconds(TickSeconds));
 
     public void Stop()
     {

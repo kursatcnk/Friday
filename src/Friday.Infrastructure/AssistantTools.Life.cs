@@ -104,9 +104,9 @@ public sealed partial class AssistantTools
         }
 
         var praise = Milestones.Contains(streak)
-            ? $"Tebrikler, {habit.Name} {streak} gündür üst üste! Bu artık gerçek bir alışkanlık olmaya başladı."
+            ? $"Tebrikler, {TurkishGrammar.LowerFirst(habit.Name)} {streak} gündür üst üste! Bu artık gerçek bir alışkanlık olmaya başladı."
             : streak > 1
-                ? $"Harika, {habit.Name} işaretlendi; {streak} gündür üst üste."
+                ? $"Harika, {TurkishGrammar.LowerFirst(habit.Name)} işaretlendi; {streak} gündür üst üste."
                 : HabitBook.Best(habit) > 2
                     ? $"İşaretledim. Yeni bir seri başladı; en iyi serin {HabitBook.Best(habit)} gün."
                     : $"İşaretledim: {habit.Name}.";

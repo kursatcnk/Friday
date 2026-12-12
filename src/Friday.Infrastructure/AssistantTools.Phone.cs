@@ -91,7 +91,7 @@ public sealed partial class AssistantTools
         lock (_arrivals)
         {
             _arrivals.Add(upload);
-            _arrivalTimer ??= new Timer(_ => AnnounceArrivals(), null, Timeout.Infinite, Timeout.Infinite);
+            _arrivalTimer ??= new Timer(_ => FridayLog.Guard("Telefondan gelenler", AnnounceArrivals), null, Timeout.Infinite, Timeout.Infinite);
             _arrivalTimer.Change(TimeSpan.FromSeconds(4), Timeout.InfiniteTimeSpan);
         }
     }

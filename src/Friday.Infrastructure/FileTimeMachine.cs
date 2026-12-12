@@ -86,7 +86,7 @@ public sealed class FileTimeMachine : IDisposable
             }
         }
 
-        _timer = new Timer(_ => Flush(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
+        _timer = new Timer(_ => FridayLog.Guard("Dosya geçmişi", () => Flush()), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
         var cancel = _baseline = new CancellationTokenSource();
         _ = Task.Run(() => Baseline(wanted, cancel.Token), cancel.Token);
         FridayLog.Info($"Dosya geçmişi açık: {wanted.Count} klasör");

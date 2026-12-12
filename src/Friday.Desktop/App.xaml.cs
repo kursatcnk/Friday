@@ -166,6 +166,9 @@ public sealed partial class App : Application, IDisposable
     /// <summary>Sunum modunda örneklerin henüz eklenmediği veri klasörü ("" eklenmişse); normal açılışta null.</summary>
     private string? _presentation;
 
+    /// <summary>Sunum klasörü hazırlanırken olan (günlük henüz açılmamışken): açılınca günlüğe yazılır.</summary>
+    private static readonly List<string> PresentationNotes = [];
+
     /// <summary>"--sayfa haftam": panel bu sayfayla açılır (sunumda doğrudan bir sayfaya gitmek için).</summary>
     private string? _startPage;
 
@@ -195,9 +198,37 @@ public sealed partial class App : Application, IDisposable
     {
         var real = FridayPaths.Resolve();
         var folder = real.PresentationData;
-        if (fresh && Directory.Exists(folder))
+        // Örnekler başka bir gün kurulduysa sunum günü kendiliğinden yenilenir ("--sunum-yenile" unutulsa da tarihler bugüne
+        // göre olur); sunum klasörünün ayarları korunur.
+        var stale = !fresh && PresentationHistory.IsStale(folder, DateTime.Now);
+        if ((fresh || stale) && Directory.Exists(folder))
         {
-            Directory.Delete(folder, recursive: true);
+            if (FridayRunning())
+            {
+                // Açık Friday'in kayıtları altından silinmesin (sunum modundaysa yarım klasörle çalışırdı).
+                PresentationNotes.Add("Sunum klasörü yenilenmedi: Friday zaten açık");
+            }
+            else
+            {
+                var settingsFile = Path.Combine(folder, "settings.json");
+                var kept = stale && File.Exists(settingsFile) ? File.ReadAllBytes(settingsFile) : null;
+                try
+                {
+                    Directory.Delete(folder, recursive: true);
+                    PresentationNotes.Add(stale ? "Sunum örnekleri eski bir günden kalmıştı; bugünün tarihleriyle yeniden kuruldu" : "Sunum klasörü baştan kuruldu");
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    // Klasördeki bir dosya başka bir programda açık: var olan örneklerle sürülür.
+                    PresentationNotes.Add($"Sunum klasörü yenilenemedi: {exception.Message}");
+                }
+
+                if (kept is not null && !File.Exists(settingsFile))
+                {
+                    Directory.CreateDirectory(folder);
+                    File.WriteAllBytes(settingsFile, kept);
+                }
+            }
         }
 
         Directory.CreateDirectory(folder);
@@ -226,6 +257,20 @@ public sealed partial class App : Application, IDisposable
             store.Save(settings);
         }
         return File.Exists(Path.Combine(folder, "ornekler-eklendi")) ? "" : folder;
+    }
+
+    private const string ShowSignalName = @"Local\Friday.Assistant.Show";
+
+    /// <summary>Başka bir Friday kopyası çalışıyor mu (tek kopya sinyali var mı).</summary>
+    private static bool FridayRunning()
+    {
+        if (EventWaitHandle.TryOpenExisting(ShowSignalName, out var signal))
+        {
+            signal.Dispose();
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>Sunum örneklerini Friday'in kendi komutlarıyla ekler (bir kez).</summary>
@@ -272,6 +317,11 @@ public sealed partial class App : Application, IDisposable
         {
             FridayLog.Initialize(FridayPaths.Resolve().Logs);
             PreparePresentation(fresh: e.Args.Contains("--sunum-yenile", StringComparer.OrdinalIgnoreCase));
+            foreach (var note in PresentationNotes)
+            {
+                FridayLog.Info(note);
+            }
+
             Shutdown();
             return;
         }
@@ -289,13 +339,13 @@ public sealed partial class App : Application, IDisposable
 
         // Tek Friday: ikinci kopya Ollama portu, mikrofon ve kısayol için ilkiyle yarışırdı. İkinci açılış yalnızca
         // çalışan Friday'in panelini öne getirir.
-        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Friday.Assistant.Show", out var first);
+        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignalName, out var first);
         // Yeniden başlatmada eski kopya kapanana kadar beklenir (en fazla 15 sn).
         for (var attempt = 0; !first && e.Args.Contains("--restart", StringComparer.OrdinalIgnoreCase) && attempt < 50; attempt++)
         {
             _showSignal.Dispose();
             Thread.Sleep(300);
-            _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Friday.Assistant.Show", out first);
+            _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignalName, out first);
         }
 
         // Sağ tıkla "Friday ile özetle": istek bir dosyaya yazılır; çalışan Friday sinyali alınca onu işler.
@@ -325,6 +375,10 @@ public sealed partial class App : Application, IDisposable
             var paths = FridayPaths.Resolve();
             FridayLog.Initialize(paths.Logs);
             FridayLog.Info("Friday başlıyor");
+            foreach (var note in PresentationNotes)
+            {
+                FridayLog.Info(note);
+            }
             // Beklenmeyen bir hata Friday'i kapatmaz; günlüğe yazılır ve asistan çalışmaya devam eder.
             DispatcherUnhandledException += (_, args) =>
             {

@@ -173,7 +173,7 @@ public sealed class AudioRewind(WhisperTranscriber whisper, PrivacyLedger ledger
     private void ScheduleRestart()
     {
         _restart?.Dispose();
-        _restart = new Timer(_ => Start(), null, TimeSpan.FromSeconds(5), Timeout.InfiniteTimeSpan);
+        _restart = new Timer(_ => FridayLog.Guard("Ses geri sarma", Start), null, TimeSpan.FromSeconds(5), Timeout.InfiniteTimeSpan);
     }
 
     private void StopCapture()

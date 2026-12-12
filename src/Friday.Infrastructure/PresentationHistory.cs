@@ -51,6 +51,25 @@ public static class PresentationHistory
         return true;
     }
 
+    /// <summary>
+    /// Örnek geçmiş bugünden önceki bir günde mi kuruldu: o zaman ödevler "6 gün önce geçti" görünür, geçmiş hatırlatmalar
+    /// açılışta topluca okunur. İşaret okunamıyorsa eski sayılmaz (klasör boşuna silinmesin).
+    /// </summary>
+    public static bool IsStale(string data, DateTime now)
+    {
+        try
+        {
+            var path = Path.Combine(data, Marker);
+            return File.Exists(path)
+                && DateTime.TryParse(File.ReadAllText(path).Trim(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var seeded)
+                && seeded.Date < now.Date;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Bilişim hukuku ödevinin teslimi: 22 Aralık (geçtiyse bir sonraki yılın).</summary>
     public static DateOnly LawDue(DateOnly today)
     {
@@ -421,8 +440,9 @@ public static class PresentationHistory
         for (var day = start; day <= today; day = day.AddDays(1))
         {
             var offset = today.DayNumber - day.DayNumber;
-            // Kitap: son 9 gün kesintisiz, öncesinde ara ara.
-            if (offset <= 8 || offset % 3 != 0)
+            // Kitap: dünden geriye 9 gün kesintisiz, öncesinde ara ara. Bugün boş: sunumda "Kitap okudum" denince
+            // "zaten işaretliydi" yerine işaretlenip seri 10 güne çıksın.
+            if (offset >= 1 && (offset <= 9 || offset % 3 != 0))
             {
                 habits.Mark("Kitap okuma", day);
             }

@@ -41,6 +41,12 @@ public static class ClipboardImage
             {
                 result = null;
             }
+            catch (Exception exception)
+            {
+                // Ayrı iş parçacığındaki her hata uygulamayı kapatırdı; resim yokmuş gibi davranılır.
+                FridayLog.Error("Panodaki resim okunamadı", exception);
+                result = null;
+            }
         });
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();

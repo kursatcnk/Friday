@@ -90,6 +90,7 @@ public sealed partial class AssistantTools
                 "rutin" => await RoutineReplyAsync(Arg("ad"), cancellationToken).ConfigureAwait(false),
                 "video_ac" => new QuickReply(await OpenVideoAsync(Arg("arama"), cancellationToken).ConfigureAwait(false)),
                 "ritim" => RhythmCommand(Arg("islem"), Arg("dakika"), Arg("is"), Arg("donem")),
+                "hatirla" => RememberQuick(Arg("bilgi")),
                 "hatirlatici" when Arg("islem") == "duzelt" => FixNewestReminder(Arg("zaman")),
                 "hatirlatici" when Arg("islem") == "sor" => new QuickReply("Ne zaman hatırlatayım? Ör. \"akşam 9'da\", \"yarın sabah\", \"1 saat sonra\"."),
                 "hatirlatici" when Arg("islem") == "ne_zaman" => ReminderCommand(Arg("islem"), "", Arg("metin")) is { Length: > 0 } when ? new QuickReply(when) : null,

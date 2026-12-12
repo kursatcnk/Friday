@@ -195,7 +195,7 @@ public sealed class PhoneShare : IDisposable
         listener.Start();
         _listener = listener;
         _ = AcceptAsync(listener, _stop.Token);
-        _sweep ??= new Timer(_ => Sweep(), null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+        _sweep ??= new Timer(_ => FridayLog.Guard("Telefon paylaşımı", Sweep), null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
         FridayLog.Info($"Telefona gönder: port {Port} açıldı");
     }
 

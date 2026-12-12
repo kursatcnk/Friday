@@ -267,6 +267,11 @@ public sealed class Speaker : IDisposable
             {
                 FellBack?.Invoke(this, exception.Message);
             }
+            catch (Exception exception)
+            {
+                // Beklenmedik bir hata döngüyü bitirirse Friday oturumun sonuna kadar sessiz kalırdı; o cümle atlanır.
+                FridayLog.Error("Cümle seslendirilemedi", exception);
+            }
             finally
             {
                 if (generation == Interlocked.Read(ref _generation) && Volatile.Read(ref _pending) > 0)

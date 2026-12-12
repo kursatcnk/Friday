@@ -251,6 +251,29 @@ public sealed partial class AssistantTools
             : $"Hafızadaki eski bilgi güncellendi. Eski: {replaced} Yeni: {saved.Text} Kullanıcıya eski bilginin yerine yenisini koyduğunu kısaca söyle.";
     }
 
+    /// <summary>
+    /// "Laktoz toleransım düşük, aklında olsun": hızlı yoldan hafızaya yazılır. Eskiden bu komut hızlı yolda tanınıp
+    /// cevapsız kalıyor, dil modeline düşüyordu (gizlice düşünüp 13 sn). Söyleniş kullanıcının cümlesindeki harflerle,
+    /// büyük harfle başlayıp noktayla biter. Sır içeren bilgi modele bırakılır (kalkan nedenini o anlatır).
+    /// </summary>
+    private QuickReply? RememberQuick(string fact)
+    {
+        fact = fact.Trim().TrimEnd('.', '!', ' ');
+        if (fact.Length == 0 || PrivacyShield.Secret(fact) is not null)
+        {
+            return null;
+        }
+
+        var at = Turkish.CompareInfo.IndexOf(LastUserText.AsSpan(), fact.AsSpan(), CompareOptions.IgnoreCase, out var length);
+        var spoken = at >= 0 ? LastUserText.Substring(at, length) : fact;
+        var text = TurkishGrammar.Capitalize(spoken) + ".";
+        var saved = memory.Remember(text, out var replaced);
+        ledger.Record(DataFlow.Local, "Hafıza", $"Kaydedildi: {saved.Text}");
+        return new QuickReply(replaced is null || replaced == saved.Text
+            ? "Tamam, aklımda tutacağım."
+            : $"Tamam, güncelledim. Eskiden şöyle biliyordum: {TurkishGrammar.FactToYou(replaced.TrimEnd('.'))}.");
+    }
+
     private string Forget(string topic)
     {
         var removed = memory.Forget(topic);

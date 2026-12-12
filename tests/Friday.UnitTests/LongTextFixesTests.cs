@@ -352,6 +352,12 @@ public class KeepFactTests
     [InlineData("annemin doğum günü 12 mart, aklında olsun", "annemin doğum günü 12 mart")]
     [InlineData("Mert'in doğum gününün 5 Ağustos olduğunu unutma", "Mert'in doğum günü 5 Ağustos")]
     [InlineData("Ela'nın yeni öğretmeninin adı Selin Hanım, bunu aklında tut", "Ela'nın yeni öğretmeninin adı Selin Hanım")]
+    // Kendisi ya da yakını hakkında bilgi (sunumda: dil modeli bunda 13 sn gizlice düşünüyordu).
+    [InlineData("Laktoz toleransım düşük, aklında olsun.", "laktoz toleransım düşük")]
+    [InlineData("laktoza karşı toleransım düşük, aklında tut", "laktoza karşı toleransım düşük")]
+    [InlineData("annem diyabet hastası, bunu aklında tut", "annem diyabet hastası")]
+    [InlineData("kahveyi şekersiz içerim, hafızana kaydet", "kahveyi şekersiz içerim")]
+    [InlineData("fıstık alerjim var, bilgin olsun", "fıstık alerjim var")]
     public void Keeps(string sentence, string fact)
     {
         var command = QuickIntents.Match(sentence);
@@ -362,6 +368,11 @@ public class KeepFactTests
     [Theory]
     [InlineData("yarın annemi aramayı unutma")]
     [InlineData("yarın toplantı var, aklında olsun")]
+    [InlineData("yarın toplantım var, aklında olsun")]
+    [InlineData("cuma günü sunumum var, aklında olsun")]
+    [InlineData("Ela'nın formunu imzalamam lazım, aklında olsun")]
+    [InlineData("annemi aramam gerekiyor, aklında tut")]
+    [InlineData("akşam annemi arayacağım, unutma")]
     public void TasksAreNotFacts(string sentence) => Assert.NotEqual("hatirla", QuickIntents.Match(sentence)?.Tool);
 }
 

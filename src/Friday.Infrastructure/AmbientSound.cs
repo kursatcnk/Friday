@@ -31,7 +31,7 @@ public sealed class AmbientSound : IDisposable
             _output.Play();
             Playing = kind;
             EndsAt = length is { } duration ? DateTime.Now + duration : null;
-            _stopTimer = length is { } stopAfter ? new Timer(_ => FadeOut(), null, stopAfter, Timeout.InfiniteTimeSpan) : null;
+            _stopTimer = length is { } stopAfter ? new Timer(_ => FridayLog.Guard("Ortam sesi", FadeOut), null, stopAfter, Timeout.InfiniteTimeSpan) : null;
         }
     }
 

@@ -14,13 +14,17 @@ public sealed partial class PresentationScriptTests : IDisposable
 {
     private readonly TempDirectory _temp = new();
     private readonly HttpClient _http = new();
-    private readonly AssistantTools _tools;
+    private readonly Xunit.Abstractions.ITestOutputHelper _output;
+    private AssistantTools _tools = null!;
 
-    public PresentationScriptTests()
+    public PresentationScriptTests(Xunit.Abstractions.ITestOutputHelper output) => _output = output;
+
+    /// <summary>Sunum klasörü <paramref name="seeded"/> günü kurulmuş gibi (sunum günü "--sunum-yenile" unutulduysa daha eski).</summary>
+    private void Build(DateTime seeded)
     {
         var data = _temp.Path;
         Directory.CreateDirectory(data);
-        Assert.True(PresentationHistory.Seed(data, Path.Combine(AppContext.BaseDirectory, "Models"), DateTime.Now));
+        Assert.True(PresentationHistory.Seed(data, Path.Combine(AppContext.BaseDirectory, "Models"), seeded));
         var paths = new FridayPaths(data);
         _tools = new AssistantTools(_http, new OllamaChatClient(_http, new OllamaServer(paths, _http)),
             new MemoryStore(Path.Combine(data, "memory.json")), new PrivacyLedger(data), new ChatStore(Path.Combine(data, "chats")),
@@ -36,7 +40,7 @@ public sealed partial class PresentationScriptTests : IDisposable
 
     public void Dispose()
     {
-        _tools.Dispose();
+        _tools?.Dispose();
         _http.Dispose();
         _temp.Dispose();
     }
@@ -63,6 +67,7 @@ public sealed partial class PresentationScriptTests : IDisposable
         { "Bu ay dışarıda yemeğe ne kadar harcadım?", "harcama" },
         { "Hangi faturalarım ödenmedi?", "sabit_gider" },
         { "Sıradaki fatura ne?", "sabit_gider" },
+        { "Laktoz toleransım düşük, aklında olsun.", "hatirla" },
         { "Kitap okudum.", "aliskanlik" },
         { "Alışkanlıklarım nasıl gidiyor?", "aliskanlik" },
         { "Not al: sunum sonrası geri bildirimleri topla", "not" },
@@ -77,9 +82,14 @@ public sealed partial class PresentationScriptTests : IDisposable
 
     private static readonly string[] Broken = ["kullanılamıyor", "kapalı;", "Bunu şu an yapamadım", "..", ".;", "{", "}", "Kullanıcı"];
 
-    [Fact]
-    public async Task EveryScriptedQuestionIsAnsweredWithoutTheModel()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(3)]
+    [InlineData(6)]
+    public async Task EveryScriptedQuestionIsAnsweredWithoutTheModel(int seededDaysAgo)
     {
+        Build(DateTime.Now.AddDays(-seededDaysAgo));
         foreach (var sentence in PresentationSeed.Sentences)
         {
             await _tools.RunQuickAsync(QuickIntents.Match(sentence)!, CancellationToken.None);
@@ -99,6 +109,7 @@ public sealed partial class PresentationScriptTests : IDisposable
 
             var reply = await _tools.RunQuickAsync(command, CancellationToken.None);
             var text = reply?.Text ?? "";
+            _output.WriteLine($"» {sentence}{Environment.NewLine}  {text}");
             if (text.Trim().Length == 0)
             {
                 problems.Add($"{sentence} → boş cevap (modele düşer)");
@@ -205,6 +216,10 @@ public sealed class HearingRepairTests
     [InlineData("Yapılacakları ekle, veri bilimi raporuna kaynakça ekle.", "yapilacak")]
     [InlineData("Beş dakikalık zamanlayıcı kut.", "zamanlayici")]
     [InlineData("Bu hafta kaç kere kahve aldı.", "aliskanlik")]
+    // Gürültüde "yarın saat onda" → "yarım saat onda": 30 dakikalık zamanlayıcı kurulurdu.
+    [InlineData("Yarım saat onda spin planlamayı hatırlat.", "hatirlatici")]
+    [InlineData("Yarım saat 10'da sprint planlamayı hatırlat.", "hatirlatici")]
+    [InlineData("yarım saat 14:30 toplantıyı hatırlat", "hatirlatici")]
     public void MisheardQuestionsReachTheirTool(string heard, string tool) => Assert.Equal(tool, Understood(heard)?.Tool);
 
     [Theory]
@@ -216,6 +231,18 @@ public sealed class HearingRepairTests
     [InlineData("Annem aradı.")]
     [InlineData("Sprint review için üç maddelik gündem yaz.")]
     public void ModelQuestionsAreLeftAlone(string sentence) => Assert.Null(Understood(sentence));
+
+    /// <summary>Gerçek "yarım saat" istekleri yarına çevrilmez.</summary>
+    [Theory]
+    [InlineData("Yarım saat sonra çamaşırı hatırlat.")]
+    [InlineData("Yarım saatlik zamanlayıcı kur.")]
+    [InlineData("Yarım saat odaklan.")]
+    public void RealHalfHoursAreNotRewritten(string sentence)
+    {
+        var (command, repaired) = HearingRepair.Understand(sentence, text => QuickIntents.Match(text));
+        Assert.Null(repaired);
+        Assert.Equal(QuickIntents.Match(sentence)?.Tool, command?.Tool);
+    }
 
     [Fact]
     public void CorrectlyHeardSentencesAreNeverRewritten()
@@ -242,4 +269,116 @@ public sealed class FileRequestThinkingTests
     [InlineData("Yarın neler var")]
     [InlineData("Sprint review için üç maddelik gündem yaz")]
     public void OtherRequestsDoNot(string sentence) => Assert.False(AgentPlan.ActsOnFilesOrScreen(sentence));
+}
+
+/// <summary>Sunum örnekleri başka bir gün kurulduysa açılışta yenilenir; aynı gün kurulduysa ya da işaret bozuksa dokunulmaz.</summary>
+public sealed class PresentationStaleTests : IDisposable
+{
+    private readonly TempDirectory _temp = new();
+
+    public PresentationStaleTests() => Directory.CreateDirectory(_temp.Path);
+
+    public void Dispose() => _temp.Dispose();
+
+    private void Mark(string text) => File.WriteAllText(Path.Combine(_temp.Path, PresentationHistory.Marker), text);
+
+    [Fact]
+    public void SeededYesterdayIsStale()
+    {
+        Mark(new DateTime(2026, 12, 11, 22, 30, 0).ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+        Assert.True(PresentationHistory.IsStale(_temp.Path, new DateTime(2026, 12, 12, 9, 0, 0)));
+    }
+
+    [Fact]
+    public void SeededTodayIsNotStale()
+    {
+        Mark(new DateTime(2026, 12, 12, 0, 5, 0).ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+        Assert.False(PresentationHistory.IsStale(_temp.Path, new DateTime(2026, 12, 12, 23, 50, 0)));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("bozuk")]
+    public void MissingOrBrokenMarkerIsNotStale(string? text)
+    {
+        if (text is not null)
+        {
+            Mark(text);
+        }
+
+        Assert.False(PresentationHistory.IsStale(_temp.Path, new DateTime(2026, 12, 12, 9, 0, 0)));
+    }
+
+    [Fact]
+    public void SeedWritesAMarkerThatReadsBack()
+    {
+        var seeded = new DateTime(2026, 12, 10, 14, 0, 0);
+        Assert.True(PresentationHistory.Seed(_temp.Path, Path.Combine(AppContext.BaseDirectory, "Models"), seeded));
+        Assert.False(PresentationHistory.IsStale(_temp.Path, seeded.AddHours(3)));
+        Assert.True(PresentationHistory.IsStale(_temp.Path, seeded.AddDays(1)));
+    }
+}
+
+/// <summary>"Araçsız iddia" yinelemesi yalnızca zor işlerde düşünerek yapılır.</summary>
+public sealed class ClaimRetryThinkingTests
+{
+    [Theory]
+    [InlineData("Ödeme modülü çalıştayı için hazırlık listesi çıkar.", "Ödeme modülü çalıştayına hazırlık için şu maddeleri listeye ekledim:", false)]
+    [InlineData("Ödeme modülü çalıştayı için hazırlık listesi çıkar.", "Ödeme modülü çalıştayına hazırlık için şu maddeleri ekliyorum: sunum taslağı", false)]
+    [InlineData("Not al: süt bitti", "Notunu aldım.", false)]
+    [InlineData("Masaüstündeki ödev pdf'ini aç", "Dosyayı açtım.", true)]
+    [InlineData("Ekrandaki pencereyi küçült", "Tamamdır, hallettim.", true)]
+    public void OnlyHardClaimsThink(string asked, string said, bool thinks) =>
+        Assert.Equal(thinks, AgentPlan.RetryNeedsThought(AgentPlan.ClaimedTools(said), asked));
+}
+
+/// <summary>"… aklında olsun" hızlı yoldan hafızaya yazılır; söyleniş kullanıcının harfleriyle kalır.</summary>
+public sealed class QuickRememberTests : IDisposable
+{
+    private readonly TempDirectory _temp = new();
+    private readonly HttpClient _http = new();
+    private readonly MemoryStore _memory;
+    private readonly AssistantTools _tools;
+
+    public QuickRememberTests()
+    {
+        Directory.CreateDirectory(_temp.Path);
+        _memory = new MemoryStore(Path.Combine(_temp.Path, "memory.json"));
+        _tools = new AssistantTools(_http, new OllamaChatClient(_http, new OllamaServer(new FridayPaths(_temp.Path), _http)), _memory,
+            new PrivacyLedger(_temp.Path), new ChatStore(Path.Combine(_temp.Path, "chats")), new ReminderStore(Path.Combine(_temp.Path, "reminders.json")),
+            new NoteStore(Path.Combine(_temp.Path, "notes.md")));
+    }
+
+    public void Dispose()
+    {
+        _tools.Dispose();
+        _http.Dispose();
+        _temp.Dispose();
+    }
+
+    private async Task<string?> Say(string sentence)
+    {
+        _tools.LastUserText = sentence;
+        return (await _tools.RunQuickAsync(QuickIntents.Match(sentence)!, CancellationToken.None))?.Text;
+    }
+
+    [Fact]
+    public async Task SavesWithTheUsersLetters()
+    {
+        Assert.Equal("Tamam, aklımda tutacağım.", await Say("Laktoz toleransım düşük, aklında olsun."));
+        Assert.Equal("Ela'nın yeni öğretmeninin adı Selin Hanım.", await Say("Ela'nın yeni öğretmeninin adı Selin Hanım, bunu aklında tut") is not null
+            ? _memory.Items[^1].Text : null);
+        Assert.Contains(_memory.Items, item => item.Text == "Laktoz toleransım düşük.");
+    }
+
+    [Fact]
+    public async Task AnUpdateSaysWhatItReplaced()
+    {
+        await Say("annemin doğum günü 12 mart, aklında olsun");
+        var reply = await Say("annemin doğum günü 14 mart, aklında olsun");
+        Assert.StartsWith("Tamam, güncelledim.", reply);
+        Assert.Contains("12 mart", reply);
+        Assert.DoesNotContain("Kullanıcı", reply);
+    }
 }

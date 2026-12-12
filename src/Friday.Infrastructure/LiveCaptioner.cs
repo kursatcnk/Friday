@@ -132,7 +132,7 @@ public sealed class LiveCaptioner(WhisperTranscriber whisper, OllamaChatClient c
             _lastDataTicks = DateTime.UtcNow.Ticks;
             // Bilgisayar sesi kesilince (video durdu) loopback hiç veri vermez; yarım kalan son cümle beklemede kalmasın
             // diye bir kez sessizlik verilir.
-            _silenceTimer = new Timer(_ => FeedSilence(), null, TimeSpan.FromMilliseconds(400), TimeSpan.FromMilliseconds(400));
+            _silenceTimer = new Timer(_ => FridayLog.Guard("Canlı altyazı", FeedSilence), null, TimeSpan.FromMilliseconds(400), TimeSpan.FromMilliseconds(400));
             _ = Task.Run(() => TranscribeLoopAsync(chunks.Reader, lines.Writer, stop.Token));
             _ = Task.Run(() => TranslateLoopAsync(lines.Reader, model, stop.Token));
             if (translation == CaptionTranslation.Interpret)

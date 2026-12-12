@@ -226,8 +226,17 @@ public sealed class WakeWordListener : IDisposable
                         return;
                     }
 
-                    CloseDevices();
-                    OpenDevices();
+                    try
+                    {
+                        CloseDevices();
+                        OpenDevices();
+                    }
+                    catch (Exception exception)
+                    {
+                        // Cihaz tam o sırada yeniden çıkarıldıysa: uygulama kapanmasın, biraz sonra yine denensin.
+                        FridayLog.Error("Uyandırma mikrofonları yeniden açılamadı", exception);
+                        ScheduleRetry();
+                    }
                 }
             }, null, RetryDelay, Timeout.InfiniteTimeSpan);
         }
@@ -278,6 +287,11 @@ public sealed class WakeWordListener : IDisposable
             catch (OnnxRuntimeException exception)
             {
                 Problem?.Invoke(this, exception.Message);
+            }
+            catch (Exception exception)
+            {
+                // Döngü biterse "Hey Friday" oturumun sonuna kadar duyulmazdı; bu parça atlanır, dinleme sürer.
+                FridayLog.Error("Uyandırma kelimesi parçası işlenemedi", exception);
             }
         }
     }

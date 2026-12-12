@@ -66,6 +66,13 @@ public static partial class HearingRepair
     /// </summary>
     public static (QuickCommand? Command, string? Repaired) Understand(string heard, Func<string, QuickCommand?> match)
     {
+        // "Yarım saat onda" anlamsızdır: "yarın saat onda" yanlış duyulmuştur. Bu söz doğrudan 30 dakikalık zamanlayıcıya
+        // giderdi; yanlış işi yapmaktansa önce düzeltilir.
+        if (HalfHourClock().IsMatch(heard) && match(HalfHourClock().Replace(heard, "$1n saat")) is { Tentative: false } tomorrow)
+        {
+            return (tomorrow, HalfHourClock().Replace(heard, "$1n saat"));
+        }
+
         var direct = match(heard);
         if (direct is { Tentative: false })
         {
@@ -207,6 +214,9 @@ public static partial class HearingRepair
 
     [GeneratedRegex(@"\d|\b(?:saat|yarın|bugün|akşam|sabah|öğle|gece|dakika|saniye|sonra|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|on|onda|dokuzda|sekizde)\b")]
     private static partial Regex TimeWord();
+
+    [GeneratedRegex(@"^\s*(yarı)m saat (?=\d{1,2}(?:[:.]\d{2})?'?[dt][ae]\b|\d{1,2}[:.]\d{2}\b|(?:on|on bir|on iki|dokuz|sekiz|yedi|altı|beş|dört|üç|iki|bir)(?:da|de|ta|te)\b)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex HalfHourClock();
 
     [GeneratedRegex(@"^(?:annem|babam|eşim|kızım|oğlum|ablam|abim|ağabeyim|kardeşim|patronum|müdürüm|yöneticim|hocam|arkadaşım|sevgilim|komşum|o|biri|birisi|kargo|paket|\p{L}+(?:'|’)(?:[ıiuü]n|n[ıiuü]n)?)\b")]
     private static partial Regex Someone();

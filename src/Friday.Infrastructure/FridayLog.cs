@@ -42,6 +42,22 @@ public static class FridayLog
 
     public static void Error(string message, Exception exception) => Write("HATA", $"{message}: {exception}");
 
+    /// <summary>
+    /// Zamanlayıcı ve arka plan iş parçacığı geri çağrıları için: oralarda yakalanmayan tek bir hata (çıkarılan mikrofon,
+    /// kilitli dosya, beklenmedik veri) bütün uygulamayı uyarısız kapatırdı. Hata günlüğe yazılır, Friday çalışmayı sürdürür.
+    /// </summary>
+    public static void Guard(string what, Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception exception)
+        {
+            Error(what, exception);
+        }
+    }
+
     private static void Write(string level, string message)
     {
         if (_folder is null)

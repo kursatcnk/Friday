@@ -45,7 +45,7 @@ public sealed partial class ClipboardHistory : IDisposable
             if (enabled && _timer is null)
             {
                 _sequence = NativeMethods.GetClipboardSequenceNumber();
-                _timer = new Timer(_ => Poll(), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+                _timer = new Timer(_ => FridayLog.Guard("Pano geçmişi", Poll), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
             }
             else if (!enabled)
             {

@@ -427,6 +427,25 @@ public static partial class AgentPlan
     ];
 
     /// <summary>Bir iddia cümlesinin denk geldiği araçlar, en belirginden başlayarak; tanınmazsa boş.</summary>
+    /// <summary>
+    /// Tek çağrıyla biten basit araçlar: iddia yinelemesinde düşünmeye gerek yok. E-posta taslağı da buradadır: model onu
+    /// düşünmeden doğru çağırıyor (ölçüldü, 2,5 sn); "sunum taslağını hazırla" gibi bir madde de onun iddiası sayılıyordu.
+    /// </summary>
+    private static readonly HashSet<string> RecordTools = new(StringComparer.Ordinal)
+    {
+        "liste", "not", "yapilacaklar", "hatirlatici", "harcama", "hatirla", "aliskanlik", "zamanlayici", "kronometre", "takvim",
+        "sabit_gider", "gunluk", "ruh_hali", "eposta_taslagi", "ritim", "rahatsiz_etme",
+    };
+
+    /// <summary>
+    /// "Araçsız iddia" yinelemesi düşünerek mi yapılsın: masaüstü, dosya, ekran ya da kayıt dışı bir iş evet (7 Aralık'ta
+    /// masaüstü kontrolü düşünmeden iki kez sustu); "listeye ekledim", "şu maddeleri ekliyorum" gibi tek kayıtlık ya da
+    /// aracı belirsiz işler hayır (düşünmek 2 sn'lik işi 15-22 sn'ye çıkarıyordu, ölçüldü). Düşünmeden yineleme yine
+    /// susarsa sessizlik bekçisi düşünerek bir kez daha dener.
+    /// </summary>
+    public static bool RetryNeedsThought(IReadOnlyList<string> claimed, string asked) =>
+        claimed.Any(tool => !RecordTools.Contains(tool)) || (claimed.Count == 0 && ActsOnFilesOrScreen(asked));
+
     public static IReadOnlyList<string> ClaimedTools(string text)
     {
         var lower = text.ToLower(CultureInfo.GetCultureInfo("tr-TR")) + " " + text.ToLowerInvariant();

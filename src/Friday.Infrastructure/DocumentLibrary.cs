@@ -148,6 +148,12 @@ public sealed class DocumentLibrary : IDisposable
                 FridayLog.Warn($"Belge hafızası: {exception.Message}");
                 done.SetResult();
             }
+            catch (Exception exception)
+            {
+                // Bozuk bir belge ya da beklenmedik bir hata arka plan taramasında uygulamayı kapatmasın.
+                FridayLog.Error("Belge hafızası", exception);
+                done.SetResult();
+            }
         })
         {
             IsBackground = true,

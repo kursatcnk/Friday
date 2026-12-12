@@ -137,7 +137,7 @@ public sealed partial class RhythmCoach : IDisposable
             Enabled = settings.Rhythm;
             if (Enabled && _timer is null)
             {
-                _timer = new Timer(_ => Tick(), null, TimeSpan.FromSeconds(5), TickInterval);
+                _timer = new Timer(_ => FridayLog.Guard("Ritim koçu", Tick), null, TimeSpan.FromSeconds(5), TickInterval);
             }
             else if (!Enabled)
             {

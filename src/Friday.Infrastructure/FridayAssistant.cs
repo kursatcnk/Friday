@@ -589,8 +589,8 @@ public sealed partial class FridayAssistant : IDisposable
         FridayLog.Info($"Konuşma tanıma ve ses hazır ({clock.Elapsed.TotalSeconds:0.0} sn) · Whisper {_whisper.RuntimeLabel} · {_speaker.EngineLabel}");
 
         _idleTimer = new Timer(_ => _ = SleepModelsAsync(), null, Timeout.Infinite, Timeout.Infinite);
-        _habitTimer = new Timer(_ => SuggestHabit(), null, TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(5));
-        _meetingTimer = new Timer(_ => CheckMeeting(), null, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20));
+        _habitTimer = new Timer(_ => FridayLog.Guard("Alışkanlık önerisi", SuggestHabit), null, TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(5));
+        _meetingTimer = new Timer(_ => FridayLog.Guard("Toplantı denetimi", CheckMeeting), null, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20));
         ScheduleRoutines();
         _ = RunStartupRoutinesAsync();
         UpdateActivity();
@@ -2301,9 +2301,9 @@ public sealed partial class FridayAssistant : IDisposable
                     claimRetried = true;
                     claimed = AgentPlan.ClaimedTools(content.ToString());
                     nudge = AgentPlan.ClaimNudge(claimed);
-                    // Yinelemede düşünme açık: 7 Aralık'ta bu yineleme düşünmeden iki kez 4 sn sustu, sonra yine düşünerek
-                    // yapıldı (masaüstü kontrolü, 21 sn).
-                    thinkOnRetry = true;
+                    // Zor işlerde yineleme düşünerek: 7 Aralık'ta masaüstü kontrolü düşünmeden iki kez 4 sn sustu, sonra yine
+                    // düşünerek yapıldı (21 sn). "Listeye ekledim" gibi tek kayıtlık işler düşünmeden yinelenir (bkz. RetryNeedsThought).
+                    thinkOnRetry = AgentPlan.RetryNeedsThought(claimed, asked);
                     round--;
                     continue;
                 }
@@ -3141,7 +3141,7 @@ public sealed partial class FridayAssistant : IDisposable
         {
             if (timed && _routineTimer is null)
             {
-                _routineTimer = new Timer(_ => RunDueRoutines(), null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(20));
+                _routineTimer = new Timer(_ => FridayLog.Guard("Zamanlanmış rutinler", RunDueRoutines), null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(20));
             }
             else if (!timed && _routineTimer is not null)
             {

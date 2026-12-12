@@ -42,7 +42,7 @@ public sealed partial class AssistantTools
         {
             if (reminders.Upcoming.Any(item => item.Trigger is null) && _reminderClock is null)
             {
-                _reminderClock = new Timer(_ => CheckReminders(), null, ReminderTick, ReminderTick);
+                _reminderClock = new Timer(_ => FridayLog.Guard("Hatırlatma saati", CheckReminders), null, ReminderTick, ReminderTick);
             }
         }
     }

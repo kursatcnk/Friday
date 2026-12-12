@@ -217,10 +217,27 @@ public static partial class QuickIntents
         }
 
         var forgetOnly = keep.Groups["v"].Value == "unutma";
-        return FactKey.Of(fact) is null || (forgetOnly && !clause && TaskEnding().IsMatch(fact)) || fact.Split(' ').Length < 3
-            ? null
-            : fact;
+        if (fact.Split(' ').Length < 3)
+        {
+            return null;
+        }
+
+        if (FactKey.Of(fact) is not null)
+        {
+            return forgetOnly && !clause && TaskEnding().IsMatch(fact) ? null : fact;
+        }
+
+        // Kendisi ya da yakını hakkında bir bilgi ("laktoz toleransım düşük", "annem diyabet hastası", "kahveyi şekersiz
+        // içerim"): dil modeli bunlarda da gizlice düşünüp 13 sn sürüyordu (ölçüldü). "Unutma" bir iş de olabilir; zaman
+        // ya da yükümlülük bildiren cümleler ("yarın toplantım var", "formu imzalamam lazım") hatırlatma kararı için modelde kalır.
+        return !forgetOnly && SelfFact().IsMatch(fact) && !TimedOrDue().IsMatch(fact) ? fact : null;
     }
+
+    [GeneratedRegex(@"\b\p{L}+[aeıioöuü]m\b")]
+    private static partial Regex SelfFact();
+
+    [GeneratedRegex(@"\d|\b(?:yarın|bugün|bu akşam|bu gece|bu sabah|öbür gün|haftaya|saat|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık|lazım|gerek|gerekiyor|\p{L}+(?:malıyım|meliyim|mam|mem|acağım|eceğim|ayım|eyim))\b")]
+    private static partial Regex TimedOrDue();
 
     [GeneratedRegex(@"^(?<x>.+?),? (?:bunu |şunu )?(?<v>aklında tut|aklında olsun|aklının bir köşesinde dursun|hafızana (?:al|kaydet|yaz|ekle)|bilgin olsun|unutma)$")]
     private static partial Regex KeepFact();
