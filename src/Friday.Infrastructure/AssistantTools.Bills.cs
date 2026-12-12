@@ -57,9 +57,13 @@ public sealed partial class AssistantTools
                 var today = DateOnly.FromDateTime(now);
                 ShowListCard($"Sabit giderler · aylık {ExpenseBook.Money(bills.Sum(bill => bill.Amount))}", "",
                     bills.Take(MaxCardRows + 2).Select(bill => new CardRow($"{bill.Day}. gün · {bill.Name}", ExpenseBook.Money(bill.Amount) + (bill.IsPaid(today) ? " ✓" : ""))));
-                var next = bills.Where(bill => !bill.IsPaid(today) && bill.DueIn(today.Year, today.Month) >= today).OrderBy(bill => bill.Day).FirstOrDefault();
+                var waiting = bills.Where(bill => !bill.IsPaid(today) && bill.DueIn(today.Year, today.Month) >= today).OrderBy(bill => bill.Day).ToList();
+                var next = waiting.FirstOrDefault();
+                // "Hangi faturalarım ödenmedi" sorusu da buraya gelir: sıradakinden sonra bu ay bekleyen diğerleri de söylenir.
+                var others = waiting.Skip(1).Take(3).Select(bill => $"{bill.Name.ToLower(Turkish)} ({SpecialDays.When(bill.DueIn(today.Year, today.Month), today)})").ToList();
                 return new QuickReply($"{bills.Count} sabit giderin var, ayda toplam {ExpenseBook.Spoken(bills.Sum(bill => bill.Amount))}."
-                    + (next is null ? " Bu ayın hepsi ödendi ya da günü geçti." : $" Sıradaki: {next.Name.ToLower(Turkish)}, {SpecialDays.When(next.DueIn(today.Year, today.Month), today)}, {ExpenseBook.Spoken(next.Amount)}."));
+                    + (next is null ? " Bu ayın hepsi ödendi ya da günü geçti." : $" Sıradaki: {next.Name.ToLower(Turkish)}, {SpecialDays.When(next.DueIn(today.Year, today.Month), today)}, {ExpenseBook.Spoken(next.Amount)}.")
+                    + (others.Count > 0 ? $" Ardından: {TurkishGrammar.Join(others)}." : ""));
         }
     }
 

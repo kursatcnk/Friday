@@ -125,7 +125,9 @@ public static partial class QuickIntents
 
         if (ExpenseQuestion().Match(sentence) is { Success: true } question)
         {
-            return Command("harcama", ("islem", "ozet"), ("donem", PeriodKey(question.Groups["p"].Value)), ("kategori", question.Groups["c"].Value.Trim()));
+            // "Yemeğe" → "yemek": açıklamalarda "öğle yemeği" geçse de "yemeğ" diye okunmasın; yoksa yeme-içme toplamı söylenir.
+            var category = question.Groups["c"].Value.Trim() is "yemeğ" ? "yemek" : question.Groups["c"].Value.Trim();
+            return Command("harcama", ("islem", "ozet"), ("donem", PeriodKey(question.Groups["p"].Value)), ("kategori", category));
         }
 
         if (ExpenseReport().Match(sentence) is { Success: true } report)
@@ -183,7 +185,7 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:(?<p>bugün|dün|bu hafta|bu ay|geçen ay) )?kaç (?:kere|kez|defa|sefer) (?<c>[\p{L}]+?)['’]?(?:ya|ye|a|e) (?:gittim|gitmişim|uğradım|alışverişe gittim)$")]
     private static partial Regex VisitCount();
 
-    [GeneratedRegex(@"^(?:(?<p>bugün|dün|bu hafta|bu ay|geçen ay) )?(?:(?<c>[\p{L}]+?)['’]?(?:ya|ye|na|ne|a|e) )?(?:toplam )?(?:ne kadar|kaç lira|kaç para|kaç tl) (?:para )?(?:harcadım|harcamışım|harcadık|gitti|verdim|verdik|ödedim|ödedik)$")]
+    [GeneratedRegex(@"^(?:(?<p>bugün|dün|bu hafta|bu ay|geçen ay) )?(?:(?:dışarıda )?(?<c>[\p{L}]+?)['’]?(?:ya|ye|na|ne|a|e) )?(?:toplam )?(?:ne kadar|kaç lira|kaç para|kaç tl) (?:para )?(?:harcadım|harcamışım|harcadık|gitti|verdim|verdik|ödedim|ödedik)$")]
     private static partial Regex ExpenseQuestion();
 
     [GeneratedRegex(@"^(?:(?<p>bugünkü|dünkü|bu haftaki|bu ayki|geçen ayki|geçen haftaki|aylık|haftalık) )?harcamalar(?:ım)?(?:ı|ımı)?(?: neler| ne kadar| ne durumda| özeti| göster| oku| söyle)?$|^harcama özeti$|^bütçem(?: ne durumda| nasıl gidiyor| nasıl| ne kadar kaldı)$|^(?:bu ay )?ne kadar bütçem kaldı$")]

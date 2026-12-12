@@ -104,6 +104,8 @@ public static partial class SpecialDays
         clean = Whitespace().Replace(clean, " ");
         // "annesinin" → "annenin", "babasının" → "babanın": üçüncü şahıs iyelik eki ikinci şahsa çevrilir.
         clean = ThirdPersonGenitive().Replace(clean, match => match.Groups["stem"].Value + "n" + match.Groups["v"].Value + "n");
+        // Bilgi kullanıcının ağzından da yazılmış olabilir: "annemin doğum günü" → "annenin doğum günü".
+        clean = TurkishGrammar.ToYou(clean);
         return clean.Length == 0 ? text.Trim().TrimEnd('.') : char.ToLower(clean[0], Turkish) + clean[1..];
     }
 

@@ -311,9 +311,9 @@ public static partial class DayAgenda
             parts.Add(TurkishGrammar.Join(timed) + (first ? " var" : ""));
         }
 
-        void Add(AgendaKind kind, string single, string many)
+        void Add(AgendaKind kind, string single, string many, Func<string, string>? shape = null)
         {
-            var texts = items.Where(item => item.Kind == kind).Select(item => SentenceCase(item.Text.TrimEnd('.'))).ToList();
+            var texts = items.Where(item => item.Kind == kind).Select(item => SentenceCase((shape ?? (text => text))(item.Text.TrimEnd('.')))).ToList();
             if (texts.Count > 0)
             {
                 parts.Add((texts.Count == 1 ? single : many) + ": " + TurkishGrammar.Join(texts));
@@ -324,8 +324,25 @@ public static partial class DayAgenda
         Add(AgendaKind.Deadline, "son günü gelen iş", "son günü gelen işler");
         Add(AgendaKind.SpecialDay, "özel gün", "özel günler");
         Add(AgendaKind.Bill, "ödeme", "ödemeler");
-        Add(AgendaKind.Weekly, "haftalık düzenin", "haftalık düzenin");
+        Add(AgendaKind.Weekly, "haftalık düzenin", "haftalık düzenin", Routine);
         return string.Join("; ", parts) + ".";
+    }
+
+    /// <summary>
+    /// Hafızadaki haftalık bilgi kullanıcının ağzındandır; sesli okunurken ikinci şahsa çevrilir ("ödevlerimi yapıyorum" →
+    /// "ödevlerini yapıyorsun") ve birden çok yan cümle varsa yalnızca günü söyleyenler kalır: "İşe toplu taşımayla gidip
+    /// geliyorum; İstanbulkart'ı pazartesi sabahları dolduruyorum" → "İstanbulkart'ı pazartesi sabahları dolduruyorsun".
+    /// </summary>
+    private static string Routine(string text)
+    {
+        var clauses = text.Split("; ");
+        var kept = clauses.Where(clause => WeeklyFacts.Parse(clause) is not null).ToArray();
+        var spoken = TurkishGrammar.FactToYou(kept.Length > 0 && kept.Length < clauses.Length ? string.Join("; ", kept) : text);
+        // Cümle ortasında sürer: "… ve market alışverişini …"; özel ad ("İstanbulkart'ı") ve kısaltma ("Q4") büyük kalır.
+        var first = spoken.Split(' ')[0];
+        return first.Length > 1 && !first.Contains('\'') && !first.Contains('’') && char.IsLower(first[1])
+            ? char.ToLower(spoken[0], Turkish) + spoken[1..]
+            : spoken;
     }
 
     /// <summary>Cümle içinde gün adıyla başlayan bir bilgi küçük harfle sürer: "…; haftalık düzenin: pazartesi ve çarşamba …".</summary>

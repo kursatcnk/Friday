@@ -61,7 +61,7 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?<n>.+?) (?:faturam |faturası |aboneliğim |aidatım |ödemem )?(?:ayda|aylık) (?<a>[\d.,]+(?: bin)?|[\p{L}]+(?: [\p{L}]+){0,3}?) (?:lira|tl),? (?:her ayın )?(?<d>\d{1,2})['’]?\p{L}*(?: günü)?$")]
     private static partial Regex BillAmountFirst();
 
-    [GeneratedRegex(@"^(?:sabit giderlerim|aboneliklerim|faturalarım|düzenli ödemelerim|aylık sabit giderlerim)(?: neler| ne kadar| ne)?$|^sabit giderler(?:imi)? (?:göster|söyle|oku)$")]
+    [GeneratedRegex(@"^(?:sabit giderlerim|aboneliklerim|faturalarım|düzenli ödemelerim|aylık sabit giderlerim)(?: neler| ne kadar| ne)?$|^sabit giderler(?:imi)? (?:göster|söyle|oku)$|^(?:hangi (?:faturalarım|faturalar|ödemelerim) (?:ödenmedi|ödenmemiş|kaldı)|ödenmemiş (?:faturalarım|faturam|ödemelerim) (?:var mı|neler|hangileri)|faturalarım ödendi mi|(?:sıradaki|bir sonraki) (?:fatura|faturam|ödeme|ödemem)(?: ne| ne zaman| hangisi)?)$")]
     private static partial Regex BillList();
 
     [GeneratedRegex(@"^(?<n>.+?) (?:aboneliğini|faturasını|ödemesini|sabit giderini) (?:sil|kaldır|listeden çıkar)$")]

@@ -235,10 +235,10 @@ public static class PresentationHistory
         (21, "Bu dönem okulda veri bilimi ve bilişim hukuku derslerim var; dersler akşam."),
         (21, "Veri bilimi ödevlerini Python ile VS Code'da yapıyorum."),
         (20, "Pazartesi ve çarşamba akşamları, pazar da öğleden sonra ödevlerimi yapıyorum."),
-        (19, "Salı ve perşembe akşamları ile cumartesi günleri serbest web tasarımı yapıyorum."),
+        (19, "Salı ve perşembe akşamları ile cumartesi sabahları serbest web tasarımı yapıyorum."),
         (18, "Tasarımları Figma'da yapıp siteleri VS Code'da kodluyorum."),
         (17, "Kahveyi sütsüz ve şekersiz içerim."),
-        (16, "Salı ve perşembe iş çıkışı, cumartesi de öğleden sonra spor yapıyorum."),
+        (16, "Salı ve perşembe günleri iş çıkışı, cumartesi de öğleden sonra spor yapıyorum."),
         (15, "Her gece yatmadan yarım saat kitap okurum."),
         (14, "Şu an bir diş kliniğinin sitesini yapıyorum; ana renk açık mavi."),
         (13, "İşe toplu taşımayla gidip geliyorum; İstanbulkart'ı pazartesi sabahları dolduruyorum."),
@@ -248,7 +248,7 @@ public static class PresentationHistory
         (8, "Kısa, gerilimli dizileri severim."),
         (7, "Yöneticim haftalık raporu cuma öğlene kadar istiyor."),
         (5, "Toplantı notlarını Confluence'ta tutuyorum."),
-        (4, "Market alışverişini çarşamba akşamı ve cumartesi yapıyorum."),
+        (4, "Market alışverişini çarşamba akşamları ve cumartesi günleri yapıyorum."),
         (3, "Bu ay dışarıda daha az yemek istiyorum."),
         (2, "Genelde gece 12 gibi yatıp 07.30'da kalkıyorum.")
     ];

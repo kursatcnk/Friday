@@ -15,26 +15,34 @@ public sealed partial class AssistantTools
     {
         var now = DateTime.Now;
         var today = DateOnly.FromDateTime(now);
-        var ideas = new List<(int Score, string Text)>();
+        // Her önerinin bir de kısa biçimi var: ikinci öneri "Ondan sonra: …" diye bu biçimle eklenir. Eskiden tam cümle
+        // ekleniyordu ("Ondan sonra: … şimdi ona başlamak iyi olur") ve plan bloğu aynı işi bir daha öneriyordu.
+        var ideas = new List<(int Score, string Text, string Then)>();
         var open = Todos?.Open ?? [];
+        var named = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (open.FirstOrDefault(item => item.Due < today) is { } late)
         {
-            ideas.Add((100, $"\"{late.Text}\" gecikti; önce onu bitirmeye ne dersin? \"{late.Text.ToLower(Turkish)} işine 25 dakika odaklan\" demen yeter."));
+            named.Add(late.Text);
+            ideas.Add((100, $"\"{late.Text}\" gecikti; önce onu bitirmeye ne dersin? İstersen \"25 dakika odaklan\" de, sayacı başlatayım.",
+                $"gecikmiş \"{late.Text}\" işini bitir."));
         }
 
         if (open.FirstOrDefault(item => item.Due == today) is { } dueToday)
         {
-            ideas.Add((90, $"\"{dueToday.Text}\" işinin son günü bugün; şimdi ona başlamak iyi olur."));
+            named.Add(dueToday.Text);
+            ideas.Add((90, $"\"{dueToday.Text}\" işinin son günü bugün; şimdi ona başlamak iyi olur.", $"\"{dueToday.Text}\" işine geç; son günü bugün."));
         }
 
         if (Rhythm?.Snapshot() is { } rhythm && rhythm.FocusEnd is null && rhythm.StretchStart is { } start && now - start >= TimeSpan.FromMinutes(50))
         {
-            ideas.Add((85, $"{TurkishGrammar.Duration(Math.Round((now - start).TotalMinutes))} boyunca aralıksız ekran başındaydın; önce 5 dakikalık bir mola ver, sonra daha iyi odaklanırsın."));
+            ideas.Add((85, $"{TurkishGrammar.Duration(Math.Round((now - start).TotalMinutes))} boyunca aralıksız ekran başındaydın; önce 5 dakikalık bir mola ver, sonra daha iyi odaklanırsın.",
+                "5 dakikalık bir mola ver."));
         }
 
         if (Expenses?.DueOn(today) is { Count: > 0 } bills)
         {
-            ideas.Add((75, $"Bugün {bills[0].Name.ToLower(Turkish)} ödeme günü ({ExpenseBook.Spoken(bills[0].Amount)}); bitirip aklından çıkar."));
+            ideas.Add((75, $"Bugün {bills[0].Name.ToLower(Turkish)} ödeme günü ({ExpenseBook.Spoken(bills[0].Amount)}); bitirip aklından çıkar.",
+                $"bugün ödeme günü olan {bills[0].Name.ToLower(Turkish)} ödemesini yap ({ExpenseBook.Spoken(bills[0].Amount)})."));
         }
 
         var habits = HabitBook?.Pending(today).Select(habit => (habit.Name, Streak: HabitBook.Streak(habit, today))).OrderByDescending(item => item.Streak).ToList() ?? [];
@@ -43,15 +51,18 @@ public sealed partial class AssistantTools
             var habit = habits[0];
             ideas.Add((habit.Streak >= 2 ? 72 : 55, habit.Streak >= 2
                 ? $"{habit.Name} bugün henüz yapılmadı; {habit.Streak} günlük serin var, şimdi tam zamanı."
-                : $"Bugün {habit.Name.ToLower(Turkish)} için hâlâ vakit var."));
+                : $"Bugün {habit.Name.ToLower(Turkish)} için hâlâ vakit var.",
+                $"{habit.Name.ToLower(Turkish)} için vakit ayır."));
         }
 
-        var block = DayPlanner.Plan(now, [], open.Select(item => item.Text), habits.Select(item => item.Name)).FirstOrDefault(item => item.Kind is PlanKind.Focus or PlanKind.Errand or PlanKind.Habit);
+        var block = DayPlanner.Plan(now, [], open.Select(item => item.Text), habits.Select(item => item.Name))
+            .FirstOrDefault(item => item.Kind is PlanKind.Focus or PlanKind.Errand or PlanKind.Habit && !named.Contains(item.Title));
         if (block is not null && open.Count > 0)
         {
             ideas.Add((60, block.Kind == PlanKind.Errand
                 ? $"\"{block.Title}\" ile başla; kısa bir iş, hemen bitirip listeden düşersin."
-                : $"\"{block.Title}\" ile başla; 45 dakikalık bir odak bloğu yeter. Hazırsan \"{block.Title.ToLower(Turkish)} işine odaklan\" de."));
+                : $"\"{block.Title}\" ile başla; 45 dakikalık bir odak bloğu yeter. Hazırsan \"{block.Title.ToLower(Turkish)} işine odaklan\" de.",
+                $"\"{block.Title}\" işine geç."));
         }
 
         var ordered = ideas.OrderByDescending(idea => idea.Score).ToList();
@@ -63,10 +74,8 @@ public sealed partial class AssistantTools
                 : "Acil bir şey görünmüyor: listen boş, ödeme yok. Yeni bir şey öğrenmek ya da kısa bir yürüyüş için güzel bir an.");
         }
 
-        return new QuickReply(ordered[0].Text + (ordered.Count > 1 && ordered[1].Score >= 55 ? $" Ondan sonra: {Lowered(ordered[1].Text)}" : ""));
+        return new QuickReply(ordered[0].Text + (ordered.Count > 1 && ordered[1].Score >= 55 ? $" Ondan sonra: {ordered[1].Then}" : ""));
     }
-
-    private static string Lowered(string text) => text.Length == 0 ? text : char.ToLower(text[0], Turkish) + text[1..];
 
     // ---------- Fişten harcama ----------
 

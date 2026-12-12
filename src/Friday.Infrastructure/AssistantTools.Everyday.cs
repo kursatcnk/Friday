@@ -236,8 +236,8 @@ public sealed partial class AssistantTools
         ShowListCard("Notlar", "\uE70B", recent.Select(note =>
             new CardRow(note.Text, note.Time.Date == DateTime.Today ? note.Time.ToString("HH:mm", Turkish) : note.Time.ToString("d MMM", Turkish))));
         return recent.Count == 1
-            ? $"Son notun: {recent[0].Text}."
-            : $"Son {recent.Count} notun: " + string.Join("; ", recent.Select(note => note.Text)) + ".";
+            ? $"Son notun: {recent[0].Text.TrimEnd('.')}."
+            : $"Son {recent.Count} notun: " + string.Join("; ", recent.Select(note => note.Text.TrimEnd('.'))) + ".";
     }
 
     private string CountdownAnswer(string target) =>

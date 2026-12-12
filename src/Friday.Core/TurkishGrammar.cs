@@ -70,8 +70,56 @@ public static class TurkishGrammar
         "anne", "baba", "eş", "kız", "oğl", "abla", "abi", "ağabey", "kardeş", "patron", "müdür", "doktor", "dişçi", "hoca",
         "öğretmen", "ilac", "ilaç", "hap", "araba", "telefon", "bilgisayar", "anahtar", "cüzdan", "gözlüğ", "çanta", "ev",
         "sevgili", "arkadaş", "komşu", "teyze", "dayı", "amca", "hala", "nine", "dede", "kedi", "köpeğ", "köpek",
-        "randevu", "toplantı", "ders", "ödev", "sınav", "maaş", "kira", "fatura"
+        "randevu", "toplantı", "ders", "ödev", "sınav", "maaş", "kira", "fatura", "mesai", "yönetici", "sprint"
     ];
+
+    private static readonly Dictionary<string, string> Pronouns = new(StringComparer.Ordinal)
+    {
+        ["ben"] = "sen", ["benim"] = "senin", ["bende"] = "sende", ["bana"] = "sana", ["beni"] = "seni", ["benden"] = "senden"
+    };
+
+    /// <summary>
+    /// Hafıza bilgisi kullanıcının kendi ağzından yazılır ("Pazartesi akşamları ödevlerimi yapıyorum"); Friday bunu sesli
+    /// okurken ikinci şahsa çevirir: "Pazartesi akşamları ödevlerini yapıyorsun". İyelikler <see cref="ToYou"/> ile,
+    /// cümlenin ya da yan cümlenin sonundaki fiil şimdiki ve geniş zaman ekiyle çevrilir ("dolduruyorum" → "dolduruyorsun",
+    /// "içerim" → "içersin"); tanınmayan sözcük olduğu gibi kalır.
+    /// </summary>
+    public static string FactToYou(string text)
+    {
+        var words = ToYou(text).Split(' ');
+        for (var index = 0; index < words.Length; index++)
+        {
+            var word = words[index];
+            var core = word.TrimEnd('.', ',', ';', '!', '?');
+            var tail = word[core.Length..];
+            var lower = core.ToLower(Turkish);
+            if (Pronouns.TryGetValue(lower, out var pronoun))
+            {
+                words[index] = (char.IsUpper(core[0]) ? Capitalize(pronoun) : pronoun) + tail;
+                continue;
+            }
+
+            if (tail.Length == 0 && index < words.Length - 1)
+            {
+                continue;
+            }
+
+            if (lower.Length > 6 && lower.EndsWith("yorum", StringComparison.Ordinal))
+            {
+                words[index] = core[..^2] + "sun" + tail;
+            }
+            else if (lower.Length > 6 && lower.EndsWith("yoruz", StringComparison.Ordinal))
+            {
+                words[index] = core[..^2] + "sunuz" + tail;
+            }
+            else if (lower.Length > 5 && lower[^3] == 'r' && lower[^1] == 'm' && "ıiuü".Contains(lower[^2]))
+            {
+                words[index] = core[..^2] + "s" + core[^2] + "n" + tail;
+            }
+        }
+
+        return string.Join(' ', words);
+    }
 
     /// <summary>
     /// Kullanıcının kendi ağzından söylediği bir metni Friday'in ağzına çevirir: "dişçiyi aramamı" → "dişçiyi aramanı",

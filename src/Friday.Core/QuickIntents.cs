@@ -933,8 +933,9 @@ public static partial class QuickIntents
     [GeneratedRegex(@"^(?:en çok )?(?:neye|hangi işe|hangi işlere) (?:ne kadar )?(?:odaklandım|odaklanmışım|çalıştım|çalışmışım|(?:zaman|vakit) (?:harcadım|harcamışım|ayırdım|ayırmışım))$|^odak (?:oturumlarım|geçmişim|dökümüm)(?: neler| ne)?$")]
     private static partial Regex FocusBreakdown();
 
-    // "rapora ne kadar çalıştım", "sunum için kaç saat odaklandım", "faturalara ne kadar zaman harcadım"
-    [GeneratedRegex(@"^(?<x>\p{L}[\p{L}\d ]{1,40}?)(?:['’]?(?:ya|ye|na|ne|a|e)| için| işine| üzerinde) (?:toplam )?(?:ne kadar|kaç (?:dakika|saat)) (?:zaman )?(?:çalıştım|odaklandım|uğraştım|harcadım)$")]
+    // "rapora ne kadar çalıştım", "sunum için kaç saat odaklandım", "faturalara ne kadar zaman harcadım". "Harcadım" yalnızca
+    // "zaman" ya da "kaç dakika/saat" ile süre sorusudur: "dışarıda yemeğe ne kadar harcadım" para sorusudur.
+    [GeneratedRegex(@"^(?<x>\p{L}[\p{L}\d ]{1,40}?)(?:['’]?(?:ya|ye|na|ne|a|e)| için| işine| üzerinde) (?:toplam )?(?:(?:ne kadar|kaç (?:dakika|saat)) (?:zaman )?(?:çalıştım|odaklandım|uğraştım)|(?:ne kadar zaman|kaç (?:dakika|saat)(?: zaman)?) harcadım)$")]
     private static partial Regex FocusOnTaskSpent();
 
     // "odağı duraklat", "odağa ara ver", "odağı beklet"

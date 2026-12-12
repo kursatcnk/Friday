@@ -334,10 +334,15 @@ public sealed partial class AssistantTools
             return await NextEventAsync(now, cancellationToken).ConfigureAwait(false);
         }
 
+        // "Pazartesi neler var": haftanın o günü (bugünse bugün, değilse sıradaki).
+        var named = WeeklyFacts.Parse("her " + day.Trim().ToLower(Turkish)) is { Days.Count: 1 } weekly
+            ? Enumerable.Range(0, 7).Select(today.AddDays).First(date => date.DayOfWeek == weekly.Days.First())
+            : (DateOnly?)null;
         var (from, to, label) = kind switch
         {
             "yarin" => (today.AddDays(1), today.AddDays(2), "Yarın"),
             "hafta" => (today, today.AddDays(7), "Önümüzdeki 7 günde"),
+            _ when named is { } date && date != today => (date, date.AddDays(1), date == today.AddDays(1) ? "Yarın" : TurkishGrammar.Capitalize(WeeklyFacts.DayName(date))),
             _ => (today, today.AddDays(1), "Bugün")
         };
         IReadOnlyList<CalendarEvent> events = Calendar.IsConfigured

@@ -1912,7 +1912,6 @@ public sealed partial class FridayAssistant : IDisposable
 
         var reply = new StringBuilder();
         var retried = false;
-        var resampled = false;
         var filled = false;
         // Düşünme adımı yalnızca hangi aracın çağrılacağına karar verirken gerekir. Selamlaşma ve sohbette, ya da araç
         // sonucu geldikten sonra cevabı cümleye dökerken kapalıdır: bu ikisi cevap başına 0,5–2 sn kazandırıyor.
@@ -2285,20 +2284,13 @@ public sealed partial class FridayAssistant : IDisposable
             // Model ara sıra yalnızca "düşünüp" ne metin ne araç çağrısı üretiyor; bir kez daha denenir.
             if (content.Length == 0 && calls.Count == 0)
             {
-                // Bekçinin kestiği sessiz tur önce bir kez daha düşünmeden denenir: gizli düşünme rastgeledir, yeni bir
-                // örnekleme çoğu kez hemen cevap verir; düşünme açık yineleme ise 5-8 sn sürüyordu.
-                if (silent && !resampled)
-                {
-                    _turnNotes.Add("sessiz kaldı, yeniden örneklendi");
-                    resampled = true;
-                    round--;
-                    continue;
-                }
-
+                // Bekçinin kestiği sessiz tur doğrudan düşünme açık yinelenir. Eskiden önce bir kez daha düşünmeden
+                // örnekleniyordu; 7 Aralık kayıtlarında bu ikinci deneme 7 turun 5'inde yine sustu ve her seferinde
+                // 4 sn daha kaybettirdi (ilk cümle 13-27 sn).
                 if (!retried)
                 {
                     FridayLog.Info(think ? "Model boş döndü; tur bir kez daha deneniyor" : "Model boş döndü (gizli düşünme); tur düşünme açık yineleniyor");
-                    _turnNotes.Add("boş döndü, yinelendi");
+                    _turnNotes.Add(silent ? "sessiz kaldı, düşünme açık yinelendi" : "boş döndü, yinelendi");
                     retried = true;
                     thinkOnRetry = !think;
                     round--;

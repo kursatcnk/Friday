@@ -38,6 +38,7 @@ public static partial class QuickIntents
         {
             "yarın" => "yarin",
             "bu hafta" or "haftaya" => "hafta",
+            "pazartesi" or "salı" or "çarşamba" or "perşembe" or "cuma" or "cumartesi" or "pazar" => match.Groups["w"].Value,
             _ when match.Groups["next"].Success => "sonraki",
             _ => "bugun"
         };
@@ -65,7 +66,7 @@ public static partial class QuickIntents
     private static partial Regex OpenReport();
 
     // "bugün neler var", "yarın programım ne", "bu hafta takvimimde ne var", "bugün toplantım var mı", "sıradaki toplantım ne"
-    [GeneratedRegex(@"^(?<w>bugün|yarın|bu hafta|haftaya) (?:takvimimde |ajandamda )?(?:neler var|ne var|programım (?:ne|nasıl)|toplantım var mı|toplantılarım (?:ne|neler)|etkinliklerim (?:ne|neler)|planım ne)$|^(?:takvimimde|ajandamda) (?:neler|ne) var$|^(?:programım|toplantılarım|etkinliklerim) (?:ne|neler)$|^toplantım var mı$|^(?<next>sıradaki|bir sonraki) (?:toplantım|etkinliğim|randevum) (?:ne|ne zaman)$")]
+    [GeneratedRegex(@"^(?<w>bugün|yarın|bu hafta|haftaya|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar) (?:takvimimde |ajandamda )?(?:neler var|ne var|programım (?:ne|nasıl)|toplantım var mı|toplantılarım (?:ne|neler)|etkinliklerim (?:ne|neler)|planım ne)$|^(?:takvimimde|ajandamda) (?:neler|ne) var$|^(?:programım|toplantılarım|etkinliklerim) (?:ne|neler)$|^toplantım var mı$|^(?<next>sıradaki|bir sonraki) (?:toplantım|etkinliğim|randevum) (?:ne|ne zaman)$")]
     private static partial Regex CalendarRequest();
 
     [GeneratedRegex(@"^(?:masaüstümü|masaüstünü|masaüstündeki dosyaları) (?:düzenle|topla|toparla|sırala|temizle|ayır|düzene sok)$")]
