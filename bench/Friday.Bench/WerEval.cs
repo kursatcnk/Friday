@@ -42,7 +42,7 @@ internal static class WerEval
             var voiceName = Path.GetFileNameWithoutExtension(voice).Replace("tr_TR-", "", StringComparison.Ordinal);
             foreach (var noisy in (bool[])[false, true])
             {
-                int hintErrors = 0, plainErrors = 0, words = 0;
+                int hintErrors = 0, plainErrors = 0, words = 0, intentMisses = 0, repairedMisses = 0;
                 foreach (var sentence in sentences)
                 {
                     var pcm = await piper.SynthesizeAsync(sentence, CancellationToken.None);
@@ -65,6 +65,23 @@ internal static class WerEval
                         Console.WriteLine($"  ipucu bozdu: \"{sentence}\" → \"{withHint.Trim()}\" (ipucusuz: \"{plain.Trim()}\")");
                     }
 
+                    // Yazıya dökülen cümle aynı hızlı komuta gidiyor mu? Gitmiyorsa sesle sorulduğunda başka bir iş yapılır
+                    // (ör. "masal üstündeki pdf" dosya bulmaya değil modele gider).
+                    var wanted = QuickIntents.Match(sentence)?.Tool ?? "model";
+                    var heard = QuickIntents.Match(withHint.Trim())?.Tool ?? "model";
+                    // Friday'in yaptığı gibi bilinen tanıma hataları onarılınca (bkz. HearingRepair).
+                    var understood = HearingRepair.Understand(withHint.Trim(), text => QuickIntents.Match(text)).Command?.Tool ?? "model";
+                    if (wanted != heard)
+                    {
+                        intentMisses++;
+                        Console.WriteLine($"  niyet değişti ({voiceName}, {(noisy ? "gürültülü" : "temiz")}): \"{sentence}\" → \"{withHint.Trim()}\" ({wanted} → {heard}{(understood == wanted ? ", onarımla doğru" : "")})");
+                    }
+
+                    if (wanted != understood)
+                    {
+                        repairedMisses++;
+                    }
+
                     hintErrors += hintMiss;
                     plainErrors += plainMiss;
                     words += reference.Length;
@@ -77,9 +94,11 @@ internal static class WerEval
                     ["kelime"] = words,
                     ["wer_ipuculu"] = Math.Round((double)hintErrors / words, 4),
                     ["wer_ipucusuz"] = Math.Round((double)plainErrors / words, 4),
+                    ["niyet_kacan"] = intentMisses,
+                    ["niyet_kacan_onarimla"] = repairedMisses,
                 };
                 results.Add(row);
-                Console.WriteLine($"{voiceName,-12} {(noisy ? "gürültülü" : "temiz"),-10} WER ipuculu %{100.0 * hintErrors / words:0.0} · ipucusuz %{100.0 * plainErrors / words:0.0} ({words} kelime)");
+                Console.WriteLine($"{voiceName,-12} {(noisy ? "gürültülü" : "temiz"),-10} WER ipuculu %{100.0 * hintErrors / words:0.0} · ipucusuz %{100.0 * plainErrors / words:0.0} ({words} kelime) · niyeti kaçan {intentMisses}/{sentences.Count}, onarımla {repairedMisses}");
             }
         }
 

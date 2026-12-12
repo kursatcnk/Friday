@@ -724,11 +724,12 @@ public sealed partial class FridayAssistant : IDisposable
         Report(AssistantState.Thinking, "Dil modeli yükleniyor (ilk açılış)…");
         try
         {
-            // Yükleme uzarsa sessiz kalmak yerine bir kez söylenir; kullanıcı neden beklediğini bilsin.
+            // Yükleme uzarsa sessiz kalmak yerine bir kez kısaca söylenir; kullanıcı neden beklediğini bilsin. "Aklımı
+            // topluyorum; birkaç saniye sürecek" deniyordu: hem istenmedi hem de mekanik diskte ilk yükleme 100 sn'yi buluyor.
             var ready = _brainReady.WaitAsync(cancellationToken);
             if (await Task.WhenAny(ready, Task.Delay(1500, cancellationToken)).ConfigureAwait(false) != ready)
             {
-                Say("Yeni açıldım, aklımı topluyorum; birkaç saniye sürecek.");
+                Say("Bir saniye, dil modeli yükleniyor.");
             }
 
             await ready.ConfigureAwait(false);
@@ -1292,6 +1293,28 @@ public sealed partial class FridayAssistant : IDisposable
         }
     }
 
+    /// <summary>Son onarım günlüğe yazılan söz: Quick bir turda birkaç kez çağrılır, onarım bir kez yazılsın.</summary>
+    private string? _repairLogged;
+
+    /// <summary>
+    /// Hiçbir kalıba uymayan söz yanlış duyulmuş olabilir ("Bu ay ne kadar harcadın", "5 dakikalık samanlayıcı kuş"):
+    /// bilinen konuşma tanıma hataları onarılıp yeniden denenir (bkz. HearingRepair). Onarılmış söz de uymazsa söz
+    /// olduğu gibi dil modeline gider.
+    /// </summary>
+    private QuickCommand? Understood(string heard)
+    {
+        var triggers = _settings.Triggers.Keys.Concat(_tools.AutomationPhrases).ToList();
+        var (command, repaired) = HearingRepair.Understand(heard, sentence =>
+            QuickIntents.Match(sentence, _settings.Routines.Keys, triggers) ?? (sentence == heard ? _tools.Shortcuts?.Find(heard) : null));
+        if (repaired is not null && command is not null && _repairLogged != heard)
+        {
+            _repairLogged = heard;
+            FridayLog.Info($"Duyulan söz onarıldı: \"{heard}\" → \"{repaired}\" ({command.Tool})");
+        }
+
+        return command;
+    }
+
     /// <summary>Hızlı yol; kullanıcının "yanlış anladın" dediği sözler bir kalıba uysa da komut sayılmaz.</summary>
     private QuickCommand? Quick(string text)
     {
@@ -1302,7 +1325,7 @@ public sealed partial class FridayAssistant : IDisposable
 
         try
         {
-            return QuickIntents.Match(text, _settings.Routines.Keys, _settings.Triggers.Keys.Concat(_tools.AutomationPhrases)) ?? _tools.Shortcuts?.Find(text);
+            return Understood(text);
         }
         catch (Exception exception) when (exception is KeyNotFoundException or ArgumentException or FormatException
                                               or InvalidOperationException or IndexOutOfRangeException or OverflowException)
@@ -2031,7 +2054,9 @@ public sealed partial class FridayAssistant : IDisposable
                         // Yapıştırılan metinden bir değer hesaplatılıyorsa ("bir ay önceden çıkarsam ne kadar öderim") düşünülür:
                         // düşünmeden model "iki aylık kira tutarında tazminat"ı ara sıra bir aylık sanıyordu.
                         // Karşılaştırma ("hangisini seçmeliyim") düşünmeden de doğruydu ve 1,6 sn yerine 9 sn sürüyordu; yalnızca miktar.
-                        || (round == 0 && pasted is { TextOnly: true } && PastedText.AsksAmount(asked));
+                        || (round == 0 && pasted is { TextOnly: true } && PastedText.AsksAmount(asked))
+                        // Dosya, masaüstü ya da ekran işi (belge sorusu değil): düşünmeden model bunlarda gizlice düşünüp susuyordu.
+                        || (round == 0 && !smallTalk && pasted is null && documents is null && AgentPlan.ActsOnFilesOrScreen(asked));
             thinkOnRetry = false;
             // Düşünme kapalıyken model yine de gizlice düşünüp dakikalarca susabiliyor (bkz. OllamaChatClient.MaxTokens);
             // ölçümde bu kısa yönerge onu tamamen önledi.
@@ -2276,6 +2301,9 @@ public sealed partial class FridayAssistant : IDisposable
                     claimRetried = true;
                     claimed = AgentPlan.ClaimedTools(content.ToString());
                     nudge = AgentPlan.ClaimNudge(claimed);
+                    // Yinelemede düşünme açık: 7 Aralık'ta bu yineleme düşünmeden iki kez 4 sn sustu, sonra yine düşünerek
+                    // yapıldı (masaüstü kontrolü, 21 sn).
+                    thinkOnRetry = true;
                     round--;
                     continue;
                 }

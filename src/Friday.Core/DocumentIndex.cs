@@ -252,6 +252,17 @@ public static partial class AgentPlan
         (IsFactual(question) && AsksForValue(question) && earlierAnswers.Any(answer => answer.Any(char.IsDigit))) || RateRiddle(question);
 
     /// <summary>
+    /// Dosya, klasör, masaüstü ya da ekranla ilgili bir iş mi ("masa üstündeki ödev pdf'ini açar mısın", "indirilenlerdeki
+    /// faturayı bul")? Hızlı yolu kaçan bu istekler düşünme açık başlar: 7 Aralık kayıtlarında düşünme kapalı dört
+    /// denemenin dördünde de model gizlice düşünüp sustu, bekçi iki kez 4 sn bekleyip düşünme açık yineledi (ilk cümle
+    /// 8-28 sn). Düşünme açık doğrudan başlamak 5-8 sn sürüyor.
+    /// </summary>
+    public static bool ActsOnFilesOrScreen(string question) => FilesOrScreen().IsMatch(question.ToLower(CultureInfo.GetCultureInfo("tr-TR")));
+
+    [GeneratedRegex(@"\b(?:pdf|dosya|klasör|belge|masa ?üst|masal üst|indirilenler|ekran(?:da|daki|ı|ımda|ımdaki)|pencere)")]
+    private static partial Regex FilesOrScreen();
+
+    /// <summary>
     /// Süre-oran bilmecesi mi ("3 yumurtayı 5 dakikada haşlıyorsam 6 yumurta kaç dakikada haşlanır")? Düşünmeden model
     /// "süre değişmez" deyip yine de 10 dakika diyordu; bu sorular kısa ve seyrek, düşünme payı kabul edilebilir.
     /// </summary>
