@@ -19,34 +19,47 @@ public static partial class HearingRepair
     /// <summary>Yanlış duyulmuş sözcük ya da sözcük grubu → doğrusu (küçük harfli cümlede).</summary>
     private static readonly (Regex Heard, string Meant)[] Words =
     [
-        (new(@"^(?:h?edevlerim|devlerim|devlerin|ödevlerin|ödevleri mi)\b"), "ödevlerim"),
-        (new(@"^darın\b"), "yarın"),
+        (new(@"^(?:h?edevlerim|devlerim|devlerin|ödevlerin|ödevleri mi|ödeyebilirim)\b"), "ödevlerim"),
+        (new(@"^(?:fıday|fliday|fırday|frayday|fraydey|flayday),? "), "friday, "),
+        (new(@"^(?:darın|dırım|dırın)\b"), "yarın"),
+        (new(@"^yarım neler var\b"), "yarın neler var"),
+        (new(@"^yapılacakları neler\b"), "yapılacaklarım neler"),
         (new(@"^vay ne kadar\b"), "bu ay ne kadar"),
         (new(@"^(?:tesi|desi)\b"), "sesi"),
+        (new(@"^(sesi \d+)(?:'[uıiü])? (?:yap|yaptı)$"), "$1 yap"),
         (new(@"\b(?:ve denmemiş|edenmemiş|södenmemiş|denmemiş)\b"), "ödenmemiş"),
         (new(@"\bfaturalarımı denmedi\b"), "faturalarım ödenmedi"),
-        (new(@"\b(?:faturaların|faturaları mı) (?:ödenmedi|denmedi)\b"), "faturalarım ödenmedi"),
+        (new(@"\b(?:faturaların|faturaları mı) (?:ödenmediği|ödenmedi|denmedi)\b"), "faturalarım ödenmedi"),
         (new(@"\b\p{L}{0,3}(?:ışkanlık|şatcanlık)larım\b"), "alışkanlıklarım"),
         (new(@"\balışkanlıkları nasıl\b"), "alışkanlıklarım nasıl"),
         (new(@"^(?:toplarımı|dotlarımı) oku"), "notlarımı oku"),
         (new(@"\b(?:koronometre|kronomete|konum ete|kronometri|tonometre|kona metre)"), "kronometre"),
+        (new(@"\bkronometreyi (?:buldu|gördü)$"), "kronometreyi durdur"),
         (new(@"\bsamanlayıcı"), "zamanlayıcı"),
-        (new(@"^(?:kavan|ava|havan|ova) nasıl"), "hava nasıl"),
-        (new(@"^havanası[lz]?$"), "hava nasıl"),
-        (new(@"^(?:dev|öde,?) (?=k|p)"), "ödev "),
-        (new(@"\b(?:klasürünü|plasörünü)"), "klasörünü"),
+        (new(@"^(?:kavan|ava|havan|ova|power,?) nasıl"), "hava nasıl"),
+        (new(@"^(?:h?avanası[lz]?|hava nası)$"), "hava nasıl"),
+        (new(@"^(?:dev|öde,?|ödev,) (?=k|p)"), "ödev "),
+        (new(@"\b(?:klasürünü|plasörünü|plasörün\b)"), "klasörünü"),
         (new(@"\bspring planlama"), "sprint planlama"),
-        (new(@"\bmarketlist'?den de\b"), "market listemde"),
-        (new(@"^(?:sırıdaki|tradeki|sıradakı|sıradeki)\b"), "sıradaki"),
-        (new(@"\bfatura(?:ne|nı)$"), "fatura ne"),
-        (new(@"^(?:haftan|aftan) nasıl"), "haftam nasıl"),
+        (new(@"\b(?:marketlist'?den de|market listinde|market listende)\b"), "market listemde"),
+        (new(@"^spotify,? (?:arch|watch|ağaç|açın)$"), "spotify'ı aç"),
+        (new(@"^ödevlerimi ver$"), "ödevlerim neler"),
+        // "Laktoz toleransım düşük, aklında olsun" → "toleransın düşük, aklımda olsun".
+        (new(@"\baklımda olsun$"), "aklında olsun"),
+        (new(@"\b(\p{L}{3,}[ıiuü])n (düşük|yüksek)\b(?=.*\b(?:aklında olsun|unutma)$)"), "$1m $2"),
+        (new(@"^(?:sırıdaki|tradeki|sıradakı|sıradeki|sığadaki)\b"), "sıradaki"),
+        (new(@"\bfatura(?:ne|nı|n ne)$"), "fatura ne"),
+        (new(@"^(?:haftan|aftan|kaptan) nasıl"), "haftam nasıl"),
         (new(@"\bdışarıda yemeği\b"), "dışarıda yemeğe"),
         (new(@"\bödevine zaman$"), "ödevi ne zaman"),
         (new(@"\bödev(?:inle|ilme) zaman$"), "ödevim ne zaman"),
+        (new(@"\bne zamanı$"), "ne zaman"),
         (new(@"\b(?:masa(?:l)?|asa) üst"), "masaüst"),
         // "Yapılacaklara ekle. Veri bilimi raporuna kaynakça ekle" → "yapılacaklara ekle: veri bilimi…"
         (new(@"^(?:yapılacaklara|yapılacakları) ekle[.,] "), "yapılacaklara ekle: "),
         (new(@"^(yapılacaklarıma ekle|listeye ekle|not al)[.,] "), "$1: "),
+        // "Not al: …" gürültüde "Potal, …", "Hotal, …" duyuldu.
+        (new(@"^(?:[phk]otal|notal|not a)[.,:]? "), "not al: "),
     ];
 
     /// <summary>
@@ -68,9 +81,13 @@ public static partial class HearingRepair
     {
         // "Yarım saat onda" anlamsızdır: "yarın saat onda" yanlış duyulmuştur. Bu söz doğrudan 30 dakikalık zamanlayıcıya
         // giderdi; yanlış işi yapmaktansa önce düzeltilir.
-        if (HalfHourClock().IsMatch(heard) && match(HalfHourClock().Replace(heard, "$1n saat")) is { Tentative: false } tomorrow)
+        // Onarımlar da düzeltilmiş söz üzerinde denenir: "yarım saat 10'da … hatırlardı" fiil onarımıyla yine 30 dakikalık
+        // zamanlayıcıya gidiyordu (dördüncü ses provası). Düzeltilmiş söz hiçbir komuta uymazsa soru modele kalır.
+        if (HalfHourClock().IsMatch(heard))
         {
-            return (tomorrow, HalfHourClock().Replace(heard, "$1n saat"));
+            var tomorrowText = HalfHourClock().Replace(heard, "$1n saat");
+            var (tomorrow, repaired) = Understand(tomorrowText, match);
+            return tomorrow is { Tentative: false } ? (tomorrow, repaired ?? tomorrowText) : (null, null);
         }
 
         var direct = match(heard);
@@ -200,10 +217,15 @@ public static partial class HearingRepair
             "ekli" => "ekle",
             "odakla" or "odaklar" or "odaklanır" => "odaklan",
             "kut" => "kur",
+            "durduk" or "durdu" => "durdur",
             "açın" or "ağaç" => "aç",
             "yapı" => "yap",
             // "Annem aradı", "kargo geldi" gerçekten başkasından söz eder; onlar düzeltilmez.
-            _ when last.Length > 3 && PastThirdPerson().IsMatch(last) && !Someone().IsMatch(text) => last + "m",
+            // "Seni kim yaptı?" bir sorudur: "seni kim yaptım" olunca "seni kim" diye bir alışkanlık işaretleniyordu.
+            _ when last.Length > 3 && PastThirdPerson().IsMatch(last) && !Someone().IsMatch(text) && !Question().IsMatch(text) => last + "m",
+            // "Kitap okudun" → "okudum"; "sen" ile başlayan söz gerçekten karşıdakine söylenmiştir.
+            _ when last.Length > 4 && PastSecondPerson().IsMatch(last) && !text.StartsWith("sen ", StringComparison.Ordinal) && !Question().IsMatch(text)
+                => last[..^1] + "m",
             _ => null
         };
         return fixedVerb is null ? null : head + fixedVerb;
@@ -222,6 +244,12 @@ public static partial class HearingRepair
     private static partial Regex Someone();
 
     /// <summary>"okudu", "tamamladı", "bitirdi", "yaptı": duyulan üçüncü şahıs; komutlarda kullanıcı kendinden söz eder.</summary>
+    [GeneratedRegex(@"\b(?:kim|kimi|kime|kimin|neden|niye|niçin|nasıl|nerede|nereden|nereye|hangi)\b")]
+    private static partial Regex Question();
+
     [GeneratedRegex(@"[dt][ıiuü]$")]
     private static partial Regex PastThirdPerson();
+
+    [GeneratedRegex(@"[dt][ıiuü]n$")]
+    private static partial Regex PastSecondPerson();
 }

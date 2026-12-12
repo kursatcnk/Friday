@@ -510,6 +510,27 @@ public static partial class AgentPlan
         + (tools.Count > 0 ? $"Şimdi {tools[0]} aracını çağırarak işi gerçekten yap." : "Şimdi uygun aracı çağırarak işi gerçekten yap.")
         + " Bakman gereken bilgi soruda güncel olarak verildiyse (pencere, saat) sonucu doğrudan söyle; uygun bir araç yoksa yapamadığını açıkça söyle.]";
 
+    /// <summary>
+    /// "Çalıştay için hazırlık listesi çıkar", "sunum için kontrol listesi hazırla": maddeleri modelin kendisi yazmalı.
+    /// Ölçüm (12 Aralık, 4 deneme): yalnızca 1'inde maddeler geldi; ötekilerde model "oluşturuyorum" ya da "hazırladım"
+    /// deyip bıraktı veya metni yapıştırmamı istedi. Kayıtlı bir listeye ekleme ("market listeme ekle", "listesi oluştur: süt,
+    /// ekmek") bu sayılmaz; o iş liste aracınındır.
+    /// </summary>
+    public static string DraftNote(string asked)
+    {
+        var text = asked.ToLower(CultureInfo.GetCultureInfo("tr-TR"));
+        return DraftList().IsMatch(text) && !SavedList().IsMatch(text)
+            ? "\n[Bu istekte maddeleri sen yazacaksın: konuya uyan kısa maddeleri (sayı söylendiyse o kadar, yoksa 4-6) şimdi, bu cevabın içinde "
+              + "virgülle ayırarak say. Liste aracına kaydetme, ayrıntı ya da metin isteme, \"hazırlıyorum\" deyip bırakma.]"
+            : "";
+    }
+
+    [GeneratedRegex(@"\b(?:liste(?:si|yi)?|maddeleri)\s+(?:\p{L}+\s+)?(?:çıkar|hazırla|yaz|oluştur|öner|yap)(?!ıl)\p{L}*")]
+    private static partial Regex DraftList();
+
+    [GeneratedRegex(@":|\b(?:ekle|kaydet)|\blistem|\bliste(?:ye|me|mde|mi|mize)\b|\blistesine\b|\b(?:market|alışveriş|bakkal) listesi")]
+    private static partial Regex SavedList();
+
     public static bool IsMultiStep(string question)
     {
         // "Az önce", "10 dakika sonra", "iki gün önce" bir zaman sözüdür, adımları sıralamaz. "Az önce yazdığım harcamayı sil"

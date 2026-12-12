@@ -81,6 +81,24 @@ public static partial class QuickIntents
 
     private static QuickCommand? Closing(string sentence) => ClosingWords().IsMatch(sentence) ? Command("kapanis") : null;
 
+    /// <summary>
+    /// Kapanış sözüne uyan karşılıklar: "görüşürüz"e "görüşürüz", "sus"a "tamam". Eskiden hepsine "Rica ederim" deniyordu;
+    /// sunumun sonunda "Görüşürüz Friday" denince bu tuhaf duruyordu.
+    /// </summary>
+    public static string[] ClosingReplies(string sentence)
+    {
+        var said = sentence.ToLower(Turkish);
+        return said.Contains("görüşürüz", StringComparison.Ordinal) ? ["Görüşürüz.", "Görüşmek üzere."]
+            : said.Contains("hoşça kal", StringComparison.Ordinal) ? ["Hoşça kal.", "Sana da hoşça kal."]
+            : said.Contains("iyi geceler", StringComparison.Ordinal) ? ["İyi geceler.", "İyi geceler, iyi dinlen."]
+            : said.Contains("eline sağlık", StringComparison.Ordinal) ? ["Ne demek, ne zaman istersen.", "Ne demek."]
+            : ThanksWords().IsMatch(said) ? ["Rica ederim.", "Ne demek.", "Her zaman.", "Ne zaman istersen."]
+            : ["Tamam.", "Peki."];
+    }
+
+    [GeneratedRegex(@"teşekkür|sağ ?ol|eyvallah")]
+    private static partial Regex ThanksWords();
+
     private static QuickCommand? StatusReport(string sentence) => StatusRequest().IsMatch(sentence) ? Command("durum_raporu") : null;
 
     // "parlaklığı azalt", "ekran parlaklığını 40 yap", "ekranı biraz karart"

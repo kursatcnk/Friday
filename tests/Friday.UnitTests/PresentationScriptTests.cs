@@ -220,6 +220,39 @@ public sealed class HearingRepairTests
     [InlineData("Yarım saat onda spin planlamayı hatırlat.", "hatirlatici")]
     [InlineData("Yarım saat 10'da sprint planlamayı hatırlat.", "hatirlatici")]
     [InlineData("yarım saat 14:30 toplantıyı hatırlat", "hatirlatici")]
+    // Dördüncü ses provasında onarımla da kaçanlar.
+    [InlineData("Sığadaki fatura ne?", "sabit_gider")]
+    [InlineData("Sıradaki faturan ne?", "sabit_gider")]
+    [InlineData("Potal, sunum sonrası geri bildirimleri topla.", "not")]
+    [InlineData("Hotal, sunum sonrası geri bildirimleri topla.", "not")]
+    [InlineData("Dırım neler var?", "takvim")]
+    [InlineData("Yapılacakları neler?", "yapilacak")]
+    [InlineData("Ödeyebilirim neler?", "yapilacak")]
+    [InlineData("Bilişim Hukuku Ödevi Ne Zamanı?", "is_ne_zaman")]
+    [InlineData("Kronometreyi durduk.", "kronometre")]
+    [InlineData("Tesi 30'u yap.", "medya")]
+    [InlineData("Power, nasıl?", "hava_durumu")]
+    [InlineData("Ödev, Plasörün Ağaç.", "klasor_ac")]
+    [InlineData("Market listinde ne var?", "liste")]
+    // Beşinci ses provası.
+    [InlineData("Fıday, Bugün Neler Var?", "takvim")]
+    [InlineData("Fliday, Bugün neler var?", "takvim")]
+    [InlineData("Sesi 30 yaptı.", "medya")]
+    [InlineData("Hangi faturaların ödenmediği?", "sabit_gider")]
+    [InlineData("Kaptan nasıl geçti?", "haftalik_ozet")]
+    [InlineData("Avanasıl.", "hava_durumu")]
+    [InlineData("Hava nası", "hava_durumu")]
+    [InlineData("Kronometreyi buldu.", "kronometre")]
+    [InlineData("Kronometreyi gördü.", "kronometre")]
+    [InlineData("Not A. Sunum sonrası geri bildirimleri topla.", "not")]
+    [InlineData("Kitap okudun.", "aliskanlik")]
+    [InlineData("Market listende ne var?", "liste")]
+    [InlineData("Spotify Watch", "uygulama_ac")]
+    [InlineData("Spotify Arch.", "uygulama_ac")]
+    [InlineData("Ödevlerimi ver.", "yapilacak")]
+    [InlineData("Laktoz toleransın düşük, aklında olsun.", "hatirla")]
+    [InlineData("Laktoz toleransın düşük, aklımda olsun.", "hatirla")]
+    [InlineData("Yarım saat 10'da sıkın planlamayı hatırlardı.", "hatirlatici")]
     public void MisheardQuestionsReachTheirTool(string heard, string tool) => Assert.Equal(tool, Understood(heard)?.Tool);
 
     [Theory]
@@ -230,6 +263,12 @@ public sealed class HearingRepairTests
     [InlineData("Termometre kaç derece gösteriyor?")]
     [InlineData("Annem aradı.")]
     [InlineData("Sprint review için üç maddelik gündem yaz.")]
+    [InlineData("Power BI'da tablo nasıl birleştirilir?")]
+    [InlineData("Ne zamanı geldi sence?")]
+    [InlineData("Seni kim yaptı?")]
+    [InlineData("Seni kim geliştirdi?")]
+    [InlineData("Sen dün ne okudun?")]
+    [InlineData("Yarım saat 10'da ne vardı?")]
     public void ModelQuestionsAreLeftAlone(string sentence) => Assert.Null(Understood(sentence));
 
     /// <summary>Gerçek "yarım saat" istekleri yarına çevrilmez.</summary>
@@ -250,6 +289,67 @@ public sealed class HearingRepairTests
         Assert.Equal("takvim", Understood("Bugün neler var?")?.Tool);
         Assert.Equal("haftalik_ozet", Understood("Haftam nasıl geçti?")?.Tool);
     }
+}
+
+/// <summary>Sunumda sorulacak kimlik soruları ve kapanış sözleri.</summary>
+public sealed class PresentationManners
+{
+    private static readonly FridaySettings Settings = new() { UserName = "Kürşatcan" };
+
+    [Theory]
+    [InlineData("Seni kim yaptı?")]
+    [InlineData("Seni kim geliştirdi?")]
+    [InlineData("Yaratıcın kim?")]
+    public void CreatorIsTheUserNotGoogle(string question) => Assert.Contains("\"Beni Kürşatcan geliştirdi.\"", SystemPrompt.SelfContext(question, Settings));
+
+    [Theory]
+    [InlineData("Herkese merhaba de.")]
+    [InlineData("Seyircilere selam ver.")]
+    [InlineData("Jüriye merhaba de.")]
+    public void GreetingTheRoomBringsTheIntroduction(string question) => Assert.Contains("merhaba demen istenirse", SystemPrompt.SelfContext(question, Settings));
+
+    [Fact]
+    public void UnrelatedQuestionsGetNoSelfContext() => Assert.Equal("", SystemPrompt.SelfContext("Yarın hava nasıl?", Settings));
+
+    [Fact]
+    public void WithoutANameTheOwnerIsStillTheCreator() => Assert.Contains("\"Beni sen geliştirdin.\"", SystemPrompt.SelfContext("Seni kim yaptı?", new FridaySettings()));
+
+    [Theory]
+    [InlineData("Görüşürüz Friday", "Görüşürüz.")]
+    [InlineData("tamam teşekkürler görüşürüz", "Görüşürüz.")]
+    [InlineData("Hoşça kal", "Hoşça kal.")]
+    [InlineData("iyi geceler friday", "İyi geceler.")]
+    [InlineData("Teşekkür ederim yeterli", "Rica ederim.")]
+    [InlineData("tamam sağ ol bu kadar", "Rica ederim.")]
+    [InlineData("Sus", "Tamam.")]
+    [InlineData("şimdilik bu kadar", "Tamam.")]
+    public void ClosingRepliesMatchWhatWasSaid(string said, string first)
+    {
+        Assert.NotNull(QuickIntents.Match(said) is { Tool: "kapanis" } ? said : null);
+        Assert.Equal(first, QuickIntents.ClosingReplies(said)[0]);
+    }
+}
+
+/// <summary>"Hazırlık listesi çıkar": maddeleri model yazar; kayıtlı listelere ekleme liste aracında kalır.</summary>
+public sealed class DraftListNoteTests
+{
+    [Theory]
+    [InlineData("Ödeme modülü çalıştayı için hazırlık listesi çıkar.")]
+    [InlineData("Sunum için bir kontrol listesi hazırla.")]
+    [InlineData("Yarınki toplantı için yapılacaklar listesi çıkar.")]
+    [InlineData("Yarınki toplantı için 3 maddelik bir liste çıkarır mısın?")]
+    [InlineData("Bilişim hukuku ödevi için bir okuma listesi önerir misin?")]
+    public void DraftRequestsGetTheNote(string asked) => Assert.Contains("maddeleri sen yazacaksın", AgentPlan.DraftNote(asked));
+
+    [Theory]
+    [InlineData("Market listeme süt ve ekmek ekle.")]
+    [InlineData("Market listesi oluştur.")]
+    [InlineData("Alışveriş listesi hazırla: süt, yumurta.")]
+    [InlineData("Listemde ne var?")]
+    [InlineData("Yapılacaklarımı listele.")]
+    [InlineData("Sprint review için üç maddelik gündem yaz.")]
+    [InlineData("Bu listeyi kaydet.")]
+    public void SavedListsAndOtherRequestsDoNot(string asked) => Assert.Equal("", AgentPlan.DraftNote(asked));
 }
 
 /// <summary>Hızlı yolu kaçan dosya, masaüstü ve ekran işleri düşünme açık başlar (düşünmeden model gizlice düşünüp susuyordu).</summary>

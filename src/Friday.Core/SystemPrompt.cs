@@ -109,8 +109,17 @@ public static partial class SystemPrompt
         return $"Altyapın ya da hangi yapay zekâ modellerini kullandığın sorulursa saklamadan söyle: konuşmayı {hearing} yazıya çeviriyorsun, " +
                $"düşünen beynin {brain} modeli, ekrana ve kameraya {ModelLabel(settings.VisionModel)} ile bakıyorsun, {voice} konuşuyorsun, " +
                "\"Hey Friday\" sözünü openWakeWord ile dinliyorsun. Hepsi Ollama ve yerel motorlarla bu bilgisayarda, internetsiz ve verini dışarı göndermeden çalışıyor. " +
-               "Kim olduğun sorulursa bunu ve öne çıkan birkaç yeteneğini (ekranı görmek, bilgisayarı sesle yönetmek, hatırlatma ve hafıza) iki cümlede söyle.";
+               "Kim olduğun sorulursa bunu ve öne çıkan birkaç yeteneğini (ekranı görmek, bilgisayarı sesle yönetmek, hatırlatma ve hafıza) iki cümlede söyle. " +
+               $"Seni kimin yaptığı sorulursa \"{Creator(settings)}\" diye başla; Google ya da başka bir şirket seni yapmadı, Gemma ve Whisper gibi başkalarının açık modellerini yalnızca kullanıyorsun. " +
+               "Birilerine ya da herkese merhaba demen istenirse onları sıcak bir cümleyle selamla ve kendini tek cümleyle tanıt.";
     }
+
+    /// <summary>
+    /// Friday'i yapan: kullanıcının kendisi. 12 Aralık provasında "Seni kim yaptı?" sorusuna model, beyni Gemma olduğu için
+    /// "Beni Google DeepMind geliştirdi" diyordu.
+    /// </summary>
+    private static string Creator(FridaySettings settings) =>
+        settings.UserName.Trim() is { Length: > 0 } name ? $"Beni {name} geliştirdi." : "Beni sen geliştirdin.";
 
     /// <summary>"gemma4:12b" → "Google Gemma 4 12B"; tanınmayan adlar olduğu gibi kalır.</summary>
     public static string ModelLabel(string model)
@@ -128,7 +137,7 @@ public static partial class SystemPrompt
         return parts.Length == 2 && parts[1] is { Length: > 0 } size && size != "latest" ? $"{family} {size.ToUpperInvariant()}" : family;
     }
 
-    [System.Text.RegularExpressions.GeneratedRegex(@"\b(?:sen kimsin|kimsin|kendini tanıt|neler yapabilirsin|ne yapabilirsin|nasıl çalışıyorsun|hangi (?:yapay zek[aâ]|model|teknoloji|altyapı)\w*|(?:yapay zek[aâ]|dil) model\w*|altyapın\w*|seni kim yaptı|neyle çalışıyorsun|whisper|gemma|ollama|xtts|piper)\b")]
+    [System.Text.RegularExpressions.GeneratedRegex(@"\b(?:sen kimsin|kimsin|kendini tanıt|neler yapabilirsin|ne yapabilirsin|nasıl çalışıyorsun|hangi (?:yapay zek[aâ]|model|teknoloji|altyapı)\w*|(?:yapay zek[aâ]|dil) model\w*|altyapın\w*|seni kim (?:yaptı|yarattı|geliştirdi|yazdı|kodladı|programladı|tasarladı)|(?:yaratıcın|geliştiricin|yapımcın)\w*|(?:herkese|seyircilere|izleyicilere|arkadaşlara|hocama|hocaya|jüriye|sınıfa) (?:bir )?(?:merhaba|selam)\w*|neyle çalışıyorsun|whisper|gemma|ollama|xtts|piper)\b")]
     private static partial System.Text.RegularExpressions.Regex SelfQuestion();
 
     private static string Personality(string personality) => personality.Trim().ToLowerInvariant() switch

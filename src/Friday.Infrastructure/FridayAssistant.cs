@@ -1618,7 +1618,7 @@ public sealed partial class FridayAssistant : IDisposable
             // Teşekküre kısa bir karşılık; devam sorusu beklenmez.
             _endConversation = true;
             var address = _settings.AddressAs.Trim();
-            string[] replies = ["Rica ederim.", "Ne demek.", "Her zaman.", "Ne zaman istersen."];
+            var replies = QuickIntents.ClosingReplies(text);
             var answer = replies[Random.Shared.Next(replies.Length)];
             if (address.Length > 0 && Random.Shared.Next(2) == 0)
             {
@@ -1994,7 +1994,7 @@ public sealed partial class FridayAssistant : IDisposable
             + (smallTalk || backReference ? "" : _tools.AgendaContext(asked, DateTime.Now) + _tools.WeeklyContext(asked, DateTime.Now))
             + reading
             + (_tools.Style?.Hint is { } style ? "\n" + style : "")
-            + (pasted is null ? SystemPrompt.SelfContext(asked, _settings) : "")
+            + (pasted is null ? SystemPrompt.SelfContext(asked, _settings) + AgentPlan.DraftNote(asked) : "")
             + (_english ? LanguageMode.EnglishNote : "")
             + (pasted?.Note ?? "");
 
