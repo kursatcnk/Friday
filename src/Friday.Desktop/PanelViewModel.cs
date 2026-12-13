@@ -136,6 +136,9 @@ public sealed class PanelActions
     /// <summary>Friday'in kendi kendine öğrendikleri, gruplar halinde.</summary>
     public Func<IReadOnlyList<LearnedGroupView>> Learned { get; init; } = () => [];
 
+    /// <summary>Friday'in araç sayısı (Yetenekler sayfası).</summary>
+    public Func<int> ToolCount { get; init; } = () => 0;
+
     /// <summary>Haftam panosunun verisi.</summary>
     public Func<Friday.Core.WeekBoard?> Week { get; init; } = () => null;
 
@@ -339,7 +342,7 @@ public sealed partial class PanelViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PageTitle), nameof(PageSubtitle))]
     private bool _isBrain;
 
-    public string PageTitle => IsToday ? "Bugün" : IsAgenda ? "Ajanda" : IsMemory ? "Hafıza" : IsLearned ? "Öğrendikleri" : IsBrain ? "Beyin" : IsWeek ? "Haftam" : IsClipboard ? "Pano" : IsAutomations ? "Otomasyonlar" : IsRhythm ? "Ritim"
+    public string PageTitle => IsToday ? "Bugün" : IsAgenda ? "Ajanda" : IsMemory ? "Hafıza" : IsLearned ? "Öğrendikleri" : IsBrain ? "Beyin" : IsWeek ? "Haftam" : IsClipboard ? "Pano" : IsAutomations ? "Otomasyonlar" : IsSkills ? "Yetenekler" : IsRhythm ? "Ritim"
         : IsPrivacy ? "Gizlilik" : IsRoutines ? "Rutinler" : IsSettings ? "Ayarlar" : "Sohbet";
 
     /// <summary>Başlığın altındaki satır: yalnızca Bugün (tarih) ve Sohbet (durum); diğer sayfalar başlığı tekrar etmez.</summary>
@@ -407,8 +410,11 @@ public sealed partial class PanelViewModel : ObservableObject
     // ---------- Durum ----------
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StateBrush), nameof(PageSubtitle))]
+    [NotifyPropertyChangedFor(nameof(StateBrush), nameof(PageSubtitle), nameof(IsBusy))]
     private AssistantState _state = AssistantState.Starting;
+
+    /// <summary>Dinliyor, düşünüyor ya da konuşuyor: kenar çubuğundaki durum noktası nabız atar.</summary>
+    public bool IsBusy => State is AssistantState.Listening or AssistantState.Thinking or AssistantState.Speaking;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PageSubtitle))]
@@ -622,6 +628,8 @@ public sealed partial class PanelViewModel : ObservableObject
 
         _currentReply = null;
         AddLine(new ChatLine(true, text, DateTime.Now));
+        SkillsAsked = text;
+        SkillsReply = "";
     }
 
     public void OnAssistantSaid(string text)
@@ -635,6 +643,8 @@ public sealed partial class PanelViewModel : ObservableObject
         {
             _currentReply.Text = text;
         }
+
+        SkillsReply = text;
     }
 
     private List<MemoryItem> _allMemories = [];
@@ -915,6 +925,7 @@ public sealed partial class PanelViewModel : ObservableObject
         IsWeek = page == "week";
         IsClipboard = page == "clipboard";
         IsAutomations = page == "automations";
+        IsSkills = page == "skills";
         IsChat = page == "chat";
         IsMemory = page is "memory" or "import";
         IsRhythm = page == "rhythm";

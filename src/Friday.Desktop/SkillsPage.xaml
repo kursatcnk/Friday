@@ -1,0 +1,348 @@
+<UserControl x:Class="Friday.Desktop.SkillsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Friday.Desktop"
+             xmlns:core="clr-namespace:Friday.Core;assembly=Friday.Core">
+    <UserControl.Resources>
+        <Style x:Key="SkillPills" TargetType="ListBox" BasedOn="{StaticResource PillList}"/>
+
+        <!-- Akış şemasında bir halka: çalışırken vurgu renginde yanar, çevresinde yumuşak bir hale atar. -->
+        <DataTemplate x:Key="FlowNode" DataType="{x:Type local:FlowNodeView}">
+            <StackPanel Margin="0,0,0,4">
+                <Grid Height="56">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <!-- Gelen çizgi: halka çalışırken üzerinden ona doğru bir ışık akar. -->
+                    <Grid Grid.Column="0" Height="3" VerticalAlignment="Center" Visibility="{Binding HasPrevious, Converter={StaticResource Visible}}">
+                        <Border Height="1" Background="{DynamicResource LineStrongBrush}" VerticalAlignment="Center"/>
+                        <Border x:Name="Flow" Height="3" CornerRadius="1.5" Opacity="0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                    <GradientStop Color="Transparent" Offset="-0.5"/>
+                                    <GradientStop Color="{DynamicResource AccentColor}" Offset="-0.25"/>
+                                    <GradientStop Color="Transparent" Offset="0"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                    </Grid>
+                    <Border Grid.Column="1" Height="1" Background="{DynamicResource LineStrongBrush}" VerticalAlignment="Center"
+                            Visibility="{Binding HasNext, Converter={StaticResource Visible}}"/>
+                    <Ellipse x:Name="Halo" Grid.ColumnSpan="2" Width="56" Height="56" Fill="{DynamicResource AccentBrush}" Opacity="0"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border x:Name="Ring" Grid.ColumnSpan="2" Width="44" Height="44" CornerRadius="22" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1">
+                        <TextBlock x:Name="Glyph" Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="17" Foreground="{DynamicResource MutedBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </Grid>
+                <TextBlock x:Name="Title" Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" Margin="0,10,0,2"
+                           Foreground="{DynamicResource MutedBrush}"/>
+                <TextBlock Text="{Binding Name}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" Margin="6,0"/>
+                <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Foreground="{DynamicResource FaintBrush}" TextAlignment="Center"
+                           TextWrapping="Wrap" Margin="6,2,6,0"/>
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter TargetName="Ring" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                    <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource AccentInkBrush}"/>
+                    <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                    <Setter TargetName="Flow" Property="Opacity" Value="1"/>
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard x:Name="Pulse">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="Opacity" From="0.32" To="0.06"
+                                                 Duration="0:0:0.9" AutoReverse="True" RepeatBehavior="Forever"/>
+                                <DoubleAnimation Storyboard.TargetName="Flow" Storyboard.TargetProperty="(Border.Background).(GradientBrush.GradientStops)[0].(GradientStop.Offset)"
+                                                 From="-0.5" To="1" Duration="0:0:1.1" RepeatBehavior="Forever"/>
+                                <DoubleAnimation Storyboard.TargetName="Flow" Storyboard.TargetProperty="(Border.Background).(GradientBrush.GradientStops)[1].(GradientStop.Offset)"
+                                                 From="-0.25" To="1.25" Duration="0:0:1.1" RepeatBehavior="Forever"/>
+                                <DoubleAnimation Storyboard.TargetName="Flow" Storyboard.TargetProperty="(Border.Background).(GradientBrush.GradientStops)[2].(GradientStop.Offset)"
+                                                 From="0" To="1.5" Duration="0:0:1.1" RepeatBehavior="Forever"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <StopStoryboard BeginStoryboardName="Pulse"/>
+                    </DataTrigger.ExitActions>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- Kart etiketi: Anında (yeşil), İnternet (turuncu), Düşünerek (soluk). -->
+        <Style x:Key="SkillBadge" TargetType="TextBlock" BasedOn="{StaticResource TagText}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Badge}" Value="Anında">
+                    <Setter Property="Foreground" Value="{DynamicResource CalmBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Badge}" Value="İnternet">
+                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="{DynamicResource PageGutter}" MaxWidth="1180" HorizontalAlignment="Left">
+            <TextBlock Text="{Binding SkillsHeadline}" FontFamily="{StaticResource DisplayFont}" FontSize="22" TextWrapping="Wrap" Margin="0,0,0,6"/>
+            <TextBlock Text="{Binding SkillsSummary}" Style="{StaticResource Body}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                       MaxWidth="760" HorizontalAlignment="Left" LineHeight="21" Margin="0,0,0,24"/>
+
+            <!-- Sayılar -->
+            <ItemsControl Margin="0,0,0,28" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <local:AdaptiveGrid MinItemWidth="150" Gap="16" RowGap="16" MaxColumns="4"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <Border Style="{StaticResource Stat}">
+                    <StackPanel>
+                        <TextBlock Text="Anında cevaplanan örnek" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding SkillsInstant}" Style="{StaticResource StatValue}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Stat}">
+                    <StackPanel>
+                        <TextBlock Text="Araç" Style="{StaticResource Caption}"/>
+                        <TextBlock Text="{Binding SkillsTools}" Style="{StaticResource StatValue}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Stat}">
+                    <StackPanel>
+                        <TextBlock Text="Son isteklerde hızlı yol" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding BrainQuickShare}" Style="{StaticResource StatValue}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Stat}">
+                    <StackPanel>
+                        <TextBlock Text="İnternete çıkan istek" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding BrainOutbound}" Style="{StaticResource StatValue}"/>
+                    </StackPanel>
+                </Border>
+            </ItemsControl>
+
+            <!-- ================= Nasıl çalışıyor ================= -->
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,18">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="7" Height="7" Fill="{DynamicResource CalmBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Canlı · Friday çalışırken halkalar yanar" Style="{StaticResource Caption}"/>
+                        </StackPanel>
+                        <TextBlock Text="Nasıl çalışıyor" Style="{StaticResource SectionTitle}" Margin="0"/>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding FlowNodes}" ItemTemplate="{StaticResource FlowNode}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+
+                    <!-- Bu bilgisayar: bütün halkalar burada. -->
+                    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Margin="0,18,0,0" Padding="0,12,0,0">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE7F8;" FontSize="12" Foreground="{DynamicResource FaintBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding SkillsLocalNote}" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Son soru ve cevap (Yetenekler sayfasından ya da sesle). -->
+                    <Border Style="{StaticResource Card}" Margin="0,18,0,0" Padding="16,12"
+                            Visibility="{Binding HasSkillsExchange, Converter={StaticResource Visible}}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="60"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Sen" Style="{StaticResource Caption}" Margin="0,1,0,0"/>
+                                <TextBlock Grid.Column="1" Text="{Binding SkillsAsked}" TextWrapping="Wrap"/>
+                            </Grid>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="60"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Friday" Style="{StaticResource Caption}" Margin="0,1,0,0"/>
+                                <TextBlock Grid.Column="1" Text="{Binding SkillsReply}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"
+                                           MaxHeight="120" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Son tamamlanan isteğin yolu (Beyin sayfasındaki ölçümün kısası). -->
+                    <WrapPanel Margin="0,10,0,0" Visibility="{Binding HasBrainTurn, Converter={StaticResource Visible}}">
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,0,6,0">
+                            <Run Text="Son biten istek:"/>
+                            <Run Text="{Binding BrainLast.Path, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
+                            <Run Text="· ilk söz"/>
+                            <Run Text="{Binding BrainLast.First, Mode=OneWay}"/>
+                            <Run Text="· toplam"/>
+                            <Run Text="{Binding BrainLast.Total, Mode=OneWay}"/>
+                            <Run Text="·"/>
+                        </TextBlock>
+                        <TextBlock Text="{Binding BrainLast.Privacy}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding BrainLast.IsPrivate}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource CalmBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ================= Tanıtım turu ================= -->
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,14">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding TourProgress}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <Button Style="{StaticResource LinkButton}" Content="Baştan" Command="{Binding ResetTourCommand}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Tanıtım turu" Style="{StaticResource SectionTitle}" Margin="0"/>
+                            <TextBlock Text="Sunumda sırayla: önce anında cevaplar, sonra hafıza, en sonda dil modeli." Style="{StaticResource Caption}" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Adımlar: numaralı noktalar; biten adımda onay işareti. -->
+                    <ItemsControl ItemsSource="{Binding TourSteps}" Margin="0,0,0,14" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type local:TourStepView}">
+                                <Button Command="{Binding DataContext.SelectTourCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" Cursor="Hand" Margin="0,0,8,0" ToolTip="{Binding Say}" FocusVisualStyle="{x:Null}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Dot" Width="30" Height="30" CornerRadius="15" Background="Transparent"
+                                                    BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1">
+                                                <Grid>
+                                                    <TextBlock x:Name="Number" Text="{Binding Number}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource MutedBrush}"/>
+                                                    <TextBlock x:Name="Check" Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="11" HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" Foreground="{DynamicResource CalmBrush}" Visibility="Collapsed"/>
+                                                </Grid>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Dot" Property="Background" Value="{DynamicResource HoverWashBrush}"/>
+                                                </Trigger>
+                                                <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                                    <Setter TargetName="Number" Property="Visibility" Value="Collapsed"/>
+                                                    <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+                                                    <Setter TargetName="Dot" Property="BorderBrush" Value="{DynamicResource CalmBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                    <Setter TargetName="Dot" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                                    <Setter TargetName="Dot" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                    <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Border Style="{StaticResource Card}" Padding="22,18" DataContext="{Binding CurrentTour}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,8">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource Tag}">
+                                    <TextBlock Text="{Binding Badge}" Style="{StaticResource SkillBadge}"/>
+                                </Border>
+                                <TextBlock Text="Söyle ya da Çalıştır'a bas" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="24" TextWrapping="Wrap" Margin="0,0,0,8">
+                                <Run Text="“"/><Run Text="{Binding Say, Mode=OneWay}"/><Run Text="”"/>
+                            </TextBlock>
+                            <TextBlock Text="{Binding Shows}" Style="{StaticResource Body}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource AccentButton}" Padding="14,8"
+                                        Command="{Binding DataContext.RunTourCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" FontSize="11" Margin="0,0,8,0" Foreground="{DynamicResource AccentInkBrush}"/>
+                                        <TextBlock Text="Çalıştır" FontWeight="SemiBold" Foreground="{DynamicResource AccentInkBrush}"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource GhostButton}" Margin="10,0,0,0" Padding="12,8"
+                                        Command="{Binding DataContext.PreviousTourCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        IsEnabled="{Binding DataContext.TourHasPrevious, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE76B;" FontSize="10" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Önceki"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource GhostButton}" Margin="6,0,0,0" Padding="12,8"
+                                        Command="{Binding DataContext.NextTourCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        IsEnabled="{Binding DataContext.TourHasNext, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Sonraki"/>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="10" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- ================= Neler yapabilir ================= -->
+            <Border Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Text="Neler yapabilir" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
+                    <TextBlock Text="Örnek cümleye tıkla, Friday hemen cevaplasın. Aynısını sesle de söyleyebilirsin." Style="{StaticResource Caption}" Margin="0,0,0,14"/>
+                    <ListBox Style="{StaticResource SkillPills}" ItemsSource="{x:Static core:SkillCatalog.Categories}" SelectedItem="{Binding SkillCategory}" Margin="0,0,0,14"/>
+                    <ItemsControl ItemsSource="{Binding SkillCards}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <local:AdaptiveGrid MinItemWidth="250" Gap="36" RowGap="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type local:SkillView}">
+                                <Border Style="{StaticResource Section}" Padding="0,14,0,16">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,6">
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource Tag}" Margin="8,0,0,0">
+                                                <TextBlock Text="{Binding Badge}" Style="{StaticResource SkillBadge}"/>
+                                            </Border>
+                                            <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="15" Foreground="{DynamicResource MutedBrush}"
+                                                       Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="25,0,0,10" MinHeight="32"/>
+                                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Padding="10,5" MinHeight="28" Margin="25,0,0,0"
+                                                Command="{Binding DataContext.TrySkillCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding Example}" ToolTip="Friday'e sor">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" FontSize="9" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"
+                                                           VerticalAlignment="Center"/>
+                                                <TextBlock TextTrimming="CharacterEllipsis">
+                                                    <Run Text="“"/><Run Text="{Binding Example, Mode=OneWay}"/><Run Text="”"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

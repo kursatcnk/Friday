@@ -17,7 +17,7 @@ public sealed partial class PanelViewModel
     private static readonly (string Title, int Page, string Glyph)[] PalettePages =
     [
         ("Bugün", 1, "\uE80F"), ("Sohbet", 2, "\uE8BD"), ("Ritim", 3, "\uE9D9"), ("Hafıza", 4, "\uE8F1"),
-        ("Rutinler", 5, "\uE945"), ("Gizlilik", 6, "\uEA18"), ("Ayarlar", 7, "\uE713")
+        ("Rutinler", 5, "\uE945"), ("Gizlilik", 6, "\uEA18"), ("Ayarlar", 7, "\uE713"), ("Yetenekler", 8, "\uE734")
     ];
 
     private static readonly string[] PaletteCommands =

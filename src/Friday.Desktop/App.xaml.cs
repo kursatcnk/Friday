@@ -633,6 +633,7 @@ public sealed partial class App : Application, IDisposable
             },
             Learned = () => [.. tools.Learned(DateTime.Now).Select(LearnedView)],
             Week = () => tools.WeekBoard(DateTime.Now),
+            ToolCount = () => tools.Definitions.Count,
             Clips = () => tools.Clipboard.IsRunning ? tools.Clipboard.Entries : [],
             CopyClip = ClipboardText.Set,
             OpenClipLink = tools.OpenClipLink,
@@ -962,7 +963,11 @@ public sealed partial class App : Application, IDisposable
             hud.SetReply(text);
             panel.OnAssistantSaid(text);
         });
-        assistant.ToolStarted += (_, tool) => Ui(() => hud.SetTool(tool));
+        assistant.ToolStarted += (_, tool) => Ui(() =>
+        {
+            hud.SetTool(tool);
+            panel.OnToolStarted();
+        });
         // Beyin sayfası son istekleri diskten yükler; yeniden açılışta boş gelmez.
         panel.LoadBrainTurns(brainLog.Recent);
         assistant.TurnTraced += (_, trace) =>

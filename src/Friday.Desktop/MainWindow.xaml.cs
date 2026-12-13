@@ -55,7 +55,7 @@ public sealed partial class MainWindow : Window, IDisposable
             model.UndoLast(redo: e.Key == Key.Y);
             e.Handled = true;
         }
-        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is >= Key.D1 and <= Key.D7)
+        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is >= Key.D1 and <= Key.D8)
         {
             model.ShowPage(e.Key - Key.D0);
             e.Handled = true;

@@ -146,6 +146,7 @@ internal static class Snapshot
             Learner = SampleLearner(chatFolder, now),
             Agenda = SampleAgenda,
             Learned = SampleLearned,
+            ToolCount = () => 120,
             Week = () => new Friday.Core.WeekBoard("24 – 30 Kasım", "Bu hafta 9 saat odaklandın, geçen haftadan 2 saat fazla.",
                 [new("Pzt", 310, 95), new("Sal", 280, 120), new("Çar", 190, 40), new("Per", 350, 150), new("Cum", 240, 80), new("Cmt", 90, 0), new("Paz", 60, 25)],
                 Friday.Core.WeekBoard.Shares([("Visual Studio", 52000, "14 sa 26 dk"), ("Chrome", 31000, "8 sa 36 dk"), ("Spotify", 12000, "3 sa 20 dk")]),
@@ -363,6 +364,24 @@ internal static class Snapshot
         RenderPanel(panel, folder, "panel-automations");
         panel.AutomationDraft = "";
         panel.IsAutomations = false;
+        // Yetenekler: boşta; sonra Friday bir araç çalıştırırken (anlama ve araçlar halkası yanar) ve turun üçüncü adımında.
+        panel.IsSkills = true;
+        RenderPanel(panel, folder, "panel-skills");
+        panel.OnUserSaid("Bugün neler var?");
+        panel.OnAssistantSaid("Bugün 14:00'te sprint review var. Yarın saat 10'da sprint planlama hatırlatman kurulu; yapılacaklarında 3 iş bekliyor.");
+        panel.State = AssistantState.Thinking;
+        panel.OnToolStarted();
+        panel.NextTourCommand.Execute(null);
+        panel.NextTourCommand.Execute(null);
+        panel.TourSteps[0].IsDone = true;
+        panel.TourSteps[1].IsDone = true;
+        RenderPanel(panel, folder, "panel-skills-live", 1500);
+        panel.SkillCategory = "Para";
+        RenderPanel(panel, folder, "panel-skills-full", 2300);
+        panel.SkillCategory = Friday.Core.SkillCatalog.All;
+        RenderPanel(panel, folder, "panel-skills-narrow", 1500, 780);
+        panel.State = AssistantState.Idle;
+        panel.IsSkills = false;
         panel.IsSettings = true;
         RenderPanel(panel, folder, "panel-settings");
         RenderPanel(panel, folder, "panel-settings-narrow", 900, 780);

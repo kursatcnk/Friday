@@ -121,6 +121,19 @@ public static partial class SystemPrompt
     private static string Creator(FridaySettings settings) =>
         settings.UserName.Trim() is { Length: > 0 } name ? $"Beni {name} geliştirdi." : "Beni sen geliştirdin.";
 
+    /// <summary>Yetenekler sayfasındaki akış şeması için konuşmayı yazıya döken modelin kısa adı.</summary>
+    public static string HearingModel(FridaySettings settings) =>
+        settings.WhisperModelPath.Trim().Length == 0 ? "Whisper Large v3 Turbo" : "Whisper";
+
+    /// <summary>Yetenekler sayfasındaki akış şeması için ses motorunun kısa adı.</summary>
+    public static string VoiceModel(FridaySettings settings) => settings.SpeechEngine.Trim().ToLowerInvariant() switch
+    {
+        "xtts" => "Coqui XTTS v2",
+        "azure" => "Azure nöral ses",
+        "piper" => "Piper",
+        _ => "XTTS v2 ya da Piper"
+    };
+
     /// <summary>"gemma4:12b" → "Google Gemma 4 12B"; tanınmayan adlar olduğu gibi kalır.</summary>
     public static string ModelLabel(string model)
     {

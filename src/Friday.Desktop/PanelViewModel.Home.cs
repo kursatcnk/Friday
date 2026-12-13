@@ -96,10 +96,10 @@ public sealed partial class PanelViewModel
 
     private static string ScaleName(double value) => value switch { < 0.95 => "Küçük", > 1.18 => "Çok büyük", > 1.05 => "Büyük", _ => "Normal" };
 
-    /// <summary>Ctrl+1…7: Bugün, Sohbet, Ritim, Hafıza, Rutinler, Gizlilik, Ayarlar.</summary>
+    /// <summary>Ctrl+1…8: Bugün, Sohbet, Ritim, Hafıza, Rutinler, Gizlilik, Ayarlar, Yetenekler.</summary>
     public void ShowPage(int number)
     {
-        var page = number switch { 2 => "chat", 3 => "rhythm", 4 => "memory", 5 => "routines", 7 => "settings", _ => "" };
+        var page = number switch { 2 => "chat", 3 => "rhythm", 4 => "memory", 5 => "routines", 7 => "settings", 8 => "skills", _ => "" };
         GoTo(page);
         if (number == 1)
         {

@@ -16,6 +16,25 @@
             Sol gezinme: simge ve etiket. Seçili olanın zemini bir ton açılır, kenar çubuğunun en solunda vurgu renginde
             kısa bir çizgi durur. Dar düzende yalnızca simge kalır, ad ipucu olarak görünür.
         -->
+        <!-- Durum noktası: Friday bir şey yaparken yavaşça nabız atar, boştayken durur. -->
+        <Style x:Key="StatusDot" TargetType="Ellipse">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard x:Name="DotPulse">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.35" Duration="0:0:0.7"
+                                                 AutoReverse="True" RepeatBehavior="Forever"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <StopStoryboard BeginStoryboardName="DotPulse"/>
+                    </DataTrigger.ExitActions>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="NavItem" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -96,7 +115,7 @@
                         Visibility="{Binding Compact, RelativeSource={RelativeSource AncestorType=local:PanelView}, Converter={StaticResource Hidden}}">
                     <StackPanel>
                         <DockPanel>
-                            <Ellipse Width="6" Height="6" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="0,1,9,0"/>
+                            <Ellipse Style="{StaticResource StatusDot}" Width="6" Height="6" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="0,1,9,0"/>
                             <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis"/>
                         </DockPanel>
                         <TextBlock Style="{StaticResource Caption}" FontSize="11" Margin="15,5,0,0" TextTrimming="CharacterEllipsis">
@@ -106,7 +125,7 @@
                     </StackPanel>
                 </Border>
                 <!-- Dar düzende durum yalnızca bir nokta: üstüne gelince ne yaptığı yazar. -->
-                <Ellipse DockPanel.Dock="Bottom" Width="6" Height="6" Fill="{Binding StateBrush}" Margin="0,0,0,18" ToolTip="{Binding StatusText}"
+                <Ellipse Style="{StaticResource StatusDot}" DockPanel.Dock="Bottom" Width="6" Height="6" Fill="{Binding StateBrush}" Margin="0,0,0,18" ToolTip="{Binding StatusText}"
                          Visibility="{Binding Compact, RelativeSource={RelativeSource AncestorType=local:PanelView}, Converter={StaticResource Visible}}"/>
                 <!-- Gizlilik ve Ayarlar altta: her gün açılan sayfalardan ayrı dursun. -->
                 <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,10">
@@ -127,6 +146,7 @@
                         <RadioButton Style="{StaticResource NavItem}" Tag="&#xE77F;" Content="Pano" IsChecked="{Binding IsClipboard}"/>
                         <RadioButton Style="{StaticResource NavItem}" Tag="&#xE945;" Content="Rutinler" IsChecked="{Binding IsRoutines}"/>
                         <RadioButton Style="{StaticResource NavItem}" Tag="&#xE895;" Content="Otomasyonlar" IsChecked="{Binding IsAutomations}"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE734;" Content="Yetenekler" IsChecked="{Binding IsSkills}"/>
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>
@@ -1205,6 +1225,7 @@
                 <local:WeekPage Visibility="{Binding IsWeek, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
                 <local:ClipboardPage Visibility="{Binding IsClipboard, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
                 <local:AutomationsPage Visibility="{Binding IsAutomations, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
+                <local:SkillsPage Visibility="{Binding IsSkills, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
                 <local:MemoryMapPage Visibility="{Binding ShowMemoryMap, Converter={StaticResource Visible}}" local:PageMotion.Enter="True"/>
 
                 <!-- ================= Ayarlar ================= -->
