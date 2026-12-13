@@ -630,6 +630,11 @@ public sealed partial class PanelViewModel : ObservableObject
         AddLine(new ChatLine(true, text, DateTime.Now));
         SkillsAsked = text;
         SkillsReply = "";
+        // Turdan gönderilmemiş bir soru geldiyse (sesle ya da yazıyla) cevabı o adıma yazılmaz.
+        if (_tourRunning is { } running && !string.Equals(running.Say.Trim(), text.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            _tourRunning = null;
+        }
     }
 
     public void OnAssistantSaid(string text)
@@ -645,6 +650,7 @@ public sealed partial class PanelViewModel : ObservableObject
         }
 
         SkillsReply = text;
+        OnTourReply(text);
     }
 
     private List<MemoryItem> _allMemories = [];

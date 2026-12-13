@@ -206,11 +206,18 @@
                     <DockPanel Margin="0,0,0,14">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{Binding TourProgress}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <Button Style="{StaticResource LinkButton}" Content="Baştan" Command="{Binding ResetTourCommand}" VerticalAlignment="Center"/>
+                            <Button Style="{StaticResource LinkButton}" Content="Baştan" Command="{Binding ResetTourCommand}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                            <Button Style="{StaticResource GhostButton}" Padding="12,6" Command="{Binding PlayTourCommand}" VerticalAlignment="Center"
+                                    ToolTip="Friday her adımı cevaplayıp susunca sıradakine kendisi geçer. Sunum kumandası: Sayfa Aşağı / Yukarı.">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Icon}" Text="{Binding TourPlayGlyph}" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding TourPlayLabel}"/>
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="Tanıtım turu" Style="{StaticResource SectionTitle}" Margin="0"/>
-                            <TextBlock Text="Sunumda sırayla: önce anında cevaplar, sonra hafıza, en sonda dil modeli." Style="{StaticResource Caption}" Margin="0,3,0,0"/>
+                            <TextBlock Text="Sunumda sırayla: önce anında cevaplar, sonra hafıza, en sonda dil modeli. Kumandayla: Sayfa Aşağı ileri, Sayfa Yukarı geri." Style="{StaticResource Caption}" Margin="0,3,12,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </DockPanel>
 
@@ -270,6 +277,15 @@
                                 <Run Text="“"/><Run Text="{Binding Say, Mode=OneWay}"/><Run Text="”"/>
                             </TextBlock>
                             <TextBlock Text="{Binding Shows}" Style="{StaticResource Body}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+                            <!-- Adım çalıştıysa Friday'in cevabı ve ölçülen ilk cevap süresi. -->
+                            <Border BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2,0,0,0" Padding="14,2,0,2" Margin="0,0,0,16"
+                                    Visibility="{Binding HasReply, Converter={StaticResource Visible}}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Reply}" Style="{StaticResource Body}" TextWrapping="Wrap" MaxHeight="96" TextTrimming="WordEllipsis"/>
+                                    <TextBlock Text="{Binding LatencyText}" Style="{StaticResource Caption}" Margin="0,4,0,0"
+                                               Visibility="{Binding LatencyText, Converter={StaticResource TextVisible}}"/>
+                                </StackPanel>
+                            </Border>
                             <StackPanel Orientation="Horizontal">
                                 <Button Style="{StaticResource AccentButton}" Padding="14,8"
                                         Command="{Binding DataContext.RunTourCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
@@ -297,6 +313,10 @@
                             </StackPanel>
                         </StackPanel>
                     </Border>
+                    <DockPanel Margin="2,12,0,0" Visibility="{Binding TourSummary, Converter={StaticResource TextVisible}}">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="12" Foreground="{DynamicResource CalmBrush}" Margin="0,1,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding TourSummary}" Style="{StaticResource Caption}" Foreground="{DynamicResource CalmBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </DockPanel>
                 </StackPanel>
             </Border>
 

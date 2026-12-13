@@ -375,6 +375,9 @@ internal static class Snapshot
         panel.NextTourCommand.Execute(null);
         panel.TourSteps[0].IsDone = true;
         panel.TourSteps[1].IsDone = true;
+        panel.RunTourCommand.Execute(null);
+        panel.OnAssistantSaid("Tamam, laktoz toleransının düşük olduğunu aklımda tutuyorum; yemek önerilerinde buna dikkat ederim.");
+        panel.TourSteps[2].Latency = 0.4;
         RenderPanel(panel, folder, "panel-skills-live", 1500);
         panel.SkillCategory = "Para";
         RenderPanel(panel, folder, "panel-skills-full", 2300);

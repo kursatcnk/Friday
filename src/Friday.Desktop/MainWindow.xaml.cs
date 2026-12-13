@@ -60,6 +60,13 @@ public sealed partial class MainWindow : Window, IDisposable
             model.ShowPage(e.Key - Key.D0);
             e.Handled = true;
         }
+        else if (model.IsSkills && Keyboard.Modifiers == ModifierKeys.None && e.Key is Key.PageDown or Key.PageUp or Key.Next or Key.Prior
+            && Keyboard.FocusedElement is not (System.Windows.Controls.Primitives.TextBoxBase or System.Windows.Controls.PasswordBox))
+        {
+            // Sunum kumandası (sayfa aşağı / yukarı gönderir): turda ileri ya da geri.
+            model.TourClicker(forward: e.Key is Key.PageDown or Key.Next);
+            e.Handled = true;
+        }
         else if (e.Key == Key.Escape && model.IsPaletteOpen)
         {
             model.IsPaletteOpen = false;

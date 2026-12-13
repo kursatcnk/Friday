@@ -48,6 +48,22 @@ public sealed partial class TourStepView(int number, TourStep step) : Observable
 
     [ObservableProperty]
     private bool _isDone;
+
+    /// <summary>Bu adım çalıştırıldığında Friday'in verdiği cevap (turda kartın altında görünür).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasReply))]
+    private string _reply = "";
+
+    /// <summary>Gönderimden ilk cevap yazısına kadar ölçülen süre, saniye; ölçülmediyse boş.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LatencyText))]
+    private double? _latency;
+
+    public bool HasReply => Reply.Length > 0;
+
+    public string LatencyText => Latency is { } seconds
+        ? "İlk cevap " + seconds.ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) + " sn'de geldi"
+        : "";
 }
 
 /// <summary>
@@ -104,6 +120,23 @@ public sealed partial class PanelViewModel
 
     public bool TourHasNext => CurrentTour is not null && CurrentTour.Number < TourSteps.Count;
 
+    /// <summary>Otomatik oynatma: Friday bir adımı bitirince (konuşma sustu) kısa bir aradan sonra sıradakine geçer.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TourPlayLabel), nameof(TourPlayGlyph))]
+    private bool _isTourPlaying;
+
+    /// <summary>Bütün adımlar bitince: kaçı anında, kaçı modelle cevaplandı, ortalama ilk cevap süresi.</summary>
+    [ObservableProperty]
+    private string _tourSummary = "";
+
+    public string TourPlayLabel => IsTourPlaying ? "Durdur" : "Otomatik oynat";
+
+    public string TourPlayGlyph => IsTourPlaying ? "\uE71A" : "\uE768";
+
+    private TourStepView? _tourRunning;
+    private readonly System.Diagnostics.Stopwatch _tourClock = new();
+    private System.Windows.Threading.DispatcherTimer? _tourTimer;
+
     partial void OnIsSkillsChanged(bool value)
     {
         if (value)
@@ -114,7 +147,126 @@ public sealed partial class PanelViewModel
 
     partial void OnSkillCategoryChanged(string value) => FillSkillCards();
 
-    partial void OnStateChanged(AssistantState value) => LightFlow(value, tool: false);
+    partial void OnStateChanged(AssistantState value)
+    {
+        LightFlow(value, tool: false);
+        if (value == AssistantState.Error)
+        {
+            IsTourPlaying = false;
+        }
+        else if (value == AssistantState.Idle && IsTourPlaying && _tourRunning is { HasReply: true })
+        {
+            ScheduleNextTour();
+        }
+    }
+
+    /// <summary>Turda çalışan adıma gelen cevap: ilk yazıda süre ölçülür, sonraki parçalar metni günceller.</summary>
+    private void OnTourReply(string text)
+    {
+        if (_tourRunning is not { } step || string.IsNullOrWhiteSpace(text))
+        {
+            return;
+        }
+
+        step.Latency ??= Math.Round(_tourClock.Elapsed.TotalSeconds, 1);
+        step.Reply = text.Trim();
+        UpdateTourSummary();
+    }
+
+    /// <summary>Konuşma bitti: 1,6 sn sonra hâlâ boştaysa ve oynatma sürüyorsa sıradaki adım çalışır.</summary>
+    private void ScheduleNextTour()
+    {
+        _tourTimer ??= CreateTourTimer();
+        _tourTimer.Stop();
+        _tourTimer.Start();
+    }
+
+    private System.Windows.Threading.DispatcherTimer CreateTourTimer()
+    {
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.6) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            if (!IsTourPlaying || State != AssistantState.Idle)
+            {
+                return;
+            }
+
+            if (CurrentTour is { } step && step.Number < TourSteps.Count)
+            {
+                SelectTour(TourSteps[step.Number]);
+                RunTour();
+            }
+            else
+            {
+                IsTourPlaying = false;
+            }
+        };
+        return timer;
+    }
+
+    private void UpdateTourSummary()
+    {
+        if (TourSteps.Count == 0 || TourSteps.Any(step => !step.IsDone))
+        {
+            TourSummary = "";
+            return;
+        }
+
+        var instant = TourSteps.Count(step => step.IsInstant);
+        var timed = TourSteps.Where(step => step.Latency is not null).Select(step => step.Latency!.Value).ToList();
+        var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+        TourSummary = $"Tur tamamlandı · {TourSteps.Count} adım: {instant} anında, {TourSteps.Count - instant} dil modeliyle"
+            + (timed.Count > 0 ? $" · ortalama ilk cevap {timed.Average().ToString("0.0", tr)} sn" : "");
+    }
+
+    /// <summary>Sunum kumandası: ileri tuşu adımı çalıştırır, çalışmışsa sıradakine geçip onu çalıştırır; geri tuşu önceki adım.</summary>
+    public void TourClicker(bool forward)
+    {
+        if (!forward)
+        {
+            PreviousTour();
+            return;
+        }
+
+        if (CurrentTour is { IsDone: true } step && step.Number < TourSteps.Count)
+        {
+            SelectTour(TourSteps[step.Number]);
+        }
+
+        if (CurrentTour is { IsDone: false })
+        {
+            RunTour();
+        }
+    }
+
+    [RelayCommand]
+    private void PlayTour()
+    {
+        if (IsTourPlaying)
+        {
+            IsTourPlaying = false;
+            _tourTimer?.Stop();
+            return;
+        }
+
+        if (TourSteps.Count == 0)
+        {
+            return;
+        }
+
+        if (TourSteps.All(step => step.IsDone))
+        {
+            ResetTour();
+        }
+        else if (CurrentTour is { IsDone: true } done)
+        {
+            SelectTour(TourSteps.FirstOrDefault(step => !step.IsDone && step.Number > done.Number) ?? TourSteps.First(step => !step.IsDone));
+        }
+
+        IsTourPlaying = true;
+        RunTour();
+    }
 
     /// <summary>Bir araç çalışmaya başladı: "Araçlar" halkası yanar.</summary>
     public void OnToolStarted() => LightFlow(State, tool: true);
@@ -224,6 +376,10 @@ public sealed partial class PanelViewModel
         }
 
         step.IsDone = true;
+        step.Reply = "";
+        step.Latency = null;
+        _tourRunning = step;
+        _tourClock.Restart();
         _actions.Send(step.Say);
     }
 
@@ -267,7 +423,12 @@ public sealed partial class PanelViewModel
         foreach (var item in TourSteps)
         {
             item.IsDone = false;
+            item.Reply = "";
+            item.Latency = null;
         }
+
+        _tourRunning = null;
+        TourSummary = "";
 
         if (TourSteps.Count > 0)
         {
