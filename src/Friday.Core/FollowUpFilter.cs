@@ -29,6 +29,19 @@ public static partial class FollowUpFilter
     public static bool IsWakeOnly(string text) => WakeOnlyPattern().IsMatch(text.Trim());
 
     /// <summary>
+    /// Söz teşekkür ya da vedayla bitti ("Bugün neler var, teşekkürler.", "Tamam sağ ol Friday"): cevaptan sonra devam
+    /// sorusu beklenmez. Soru işaretiyle biten söz ("Ona nasıl teşekkür ederim?") sayılmaz.
+    /// </summary>
+    public static bool EndsWithThanks(string text)
+    {
+        var trimmed = text.Trim().TrimEnd('.', '!', '…', ' ', '"');
+        return !trimmed.EndsWith('?') && ThanksEnding().IsMatch(trimmed.ToLower(Turkish));
+    }
+
+    [GeneratedRegex(@"(?:^|[\s,.!])(?:teşekkürler|teşekkür ederim|teşekkür ediyorum|sağ ?ol(?:asın)?|eyvallah|görüşürüz|hoşça kal|iyi geceler)(?:,? friday)?$")]
+    private static partial Regex ThanksEnding();
+
+    /// <summary>
     /// Devam dinlemesinde duyulan tek, en çok beş harfli ve bilinen bir cevap olmayan sözcük. Sayı içeren söz ("5") gürültü
     /// sayılmaz. Kısa komutlar ("sus", "dur") hızlı komut olarak ayrıca tanındığı için çağıran bunları önce eler.
     /// </summary>

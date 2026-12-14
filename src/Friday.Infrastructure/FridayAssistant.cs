@@ -1040,8 +1040,10 @@ public sealed partial class FridayAssistant : IDisposable
                     return;
                 }
 
-                // Kontrol listesi gibi cevap bekleyen bir soru varsa dinleme sürer.
-                if ((_settings.FollowUpSeconds <= 0 && !_tools.InChecklist && !_tools.AwaitsAnswer) || stopListening.IsCancellationRequested || _endConversation)
+                // Kontrol listesi gibi cevap bekleyen bir soru varsa dinleme sürer. Söz teşekkürle bittiyse ("…, teşekkürler")
+                // konuşma da biter: devam sorusu beklenmez.
+                var thanked = FollowUpFilter.EndsWithThanks(text);
+                if (((_settings.FollowUpSeconds <= 0 || thanked) && !_tools.InChecklist && !_tools.AwaitsAnswer) || stopListening.IsCancellationRequested || _endConversation)
                 {
                     _endConversation = false;
                     return;

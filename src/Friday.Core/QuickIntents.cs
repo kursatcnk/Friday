@@ -365,7 +365,18 @@ public static partial class QuickIntents
     internal static string Normalize(string text)
     {
         var sentences = SentenceBreak().Split(text.Trim()).Where(part => part.Trim().Length > 0).ToArray();
-        var sentence = (sentences.Length > 0 ? sentences[^1] : text).Trim().TrimEnd('.', '!', '?', ' ').ToLower(Turkish);
+        // "Bugün neler var. Teşekkürler." son cümle yalnızca teşekkürse istek ondan öncekidir; eskiden yalnızca
+        // "Rica ederim" deniyor, istek kayboluyordu.
+        var last = sentences.Length - 1;
+        // Önceki cümle de yalnızca onay ya da kapanışsa ("Tamam. Teşekkürler.") bütünü kapanıştır, geri gidilmez.
+        static string Bare(string part) => part.Trim().TrimEnd('.', '!', ' ').Replace(",", "", StringComparison.Ordinal).ToLower(Turkish);
+        while (last > 0 && ThanksOnly().IsMatch(Bare(sentences[last]))
+            && !ClosingWords().IsMatch(Bare(sentences[last - 1])) && !AckOnly().IsMatch(Bare(sentences[last - 1])))
+        {
+            last--;
+        }
+
+        var sentence = (sentences.Length > 0 ? sentences[last] : text).Trim().TrimEnd('.', '!', '?', ' ').ToLower(Turkish);
         sentence = Address().Replace(sentence, "");
         sentence = LeadingConjunction().Replace(sentence, "");
         // Whisper'ın sık yanlış yazdıkları (ses ölçümü): "sesi kız" (kıs), "eurokaç" (euro kaç).
@@ -378,7 +389,12 @@ public static partial class QuickIntents
         sentence = MisheardPomodoro().Replace(sentence, "pomodoro");
         sentence = Politeness().Replace(" " + sentence, " ");
         sentence = OpenVerbs().Replace(sentence, " aç");
-        return Whitespace().Replace(sentence, " ").Trim().TrimEnd(',').Trim();
+        sentence = Whitespace().Replace(sentence, " ").Trim().TrimEnd(',').Trim();
+        // "Zamanlayıcı kur, teşekkürler": sondaki teşekkür atılır; yalnızca teşekkür ise ("tamam teşekkürler") kapanıştır.
+        var unpunctuated = sentence.Replace(",", "", StringComparison.Ordinal);
+        return ClosingWords().IsMatch(unpunctuated)
+            ? unpunctuated
+            : TrailingThanks().Replace(sentence, "").Trim().TrimEnd(',').Trim();
     }
 
     private static QuickCommand Command(string tool, params (string Key, string Value)[] arguments) =>
@@ -1073,6 +1089,15 @@ public static partial class QuickIntents
 
     [GeneratedRegex(@"\s+(?:lütfen|bana|benim için)(?=\s|$)")]
     private static partial Regex Politeness();
+
+    [GeneratedRegex(@"^(?:(?:tamam(?:dır)?|peki|süper|harika|güzel|çok),? )*(?:teşekkürler|teşekkür ederim|teşekkür ediyorum|sağ ?ol(?:asın)?|eyvallah)(?:,? friday)?$")]
+    private static partial Regex ThanksOnly();
+
+    [GeneratedRegex(@"^(?:(?:tamam(?:dır)?|peki|süper|harika|güzel|oldu|anladım|okey|ok|evet|mükemmel|çok güzel|harikasın|süpersin)(?: friday)? ?)+$")]
+    private static partial Regex AckOnly();
+
+    [GeneratedRegex(@"(?<=\S)[,\s]+(?:çok )?(?:teşekkürler|teşekkür ederim|teşekkür ediyorum|sağ ?ol(?:asın)?|eyvallah)(?:,? friday)?$")]
+    private static partial Regex TrailingThanks();
 
     // "aç" anlamına gelen söyleyişler: oynat, çal, başlat, dinlemek istiyorum, izlemek istiyorum, açar mısın…
     [GeneratedRegex(@"\s+(?:açar mısın|açabilir misin|açsana|açıver|aç|oynatır mısın|oynatabilir misin|oynatsana|oynat|çalar mısın|çalabilir misin|çalsana|çal|başlat|başlatır mısın|dinlemek istiyorum|dinlemek isterim|dinleyelim|dinlet|izlemek istiyorum|izlemek isterim|izleyelim|izlet)$")]
