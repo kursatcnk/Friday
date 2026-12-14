@@ -52,6 +52,7 @@ public sealed partial class FridayAssistant : IDisposable
     private Task _currentTurn = Task.CompletedTask;
     private Timer? _idleTimer;
     private OpenWindow? _activeWindow;
+    private DateTime _homeworkAt;
     private string? _wakeDevice;
     private CancellationTokenSource? _announcement;
 
@@ -1491,9 +1492,32 @@ public sealed partial class FridayAssistant : IDisposable
             return;
         }
 
+        // Ödev az önce açıldıysa ya da ekrandaysa "bunu bana analiz et" de o ödev içindir.
+        var homeworkInView = DateTime.Now - _homeworkAt < TimeSpan.FromMinutes(20) || SemesterNote.IsShowing(_activeWindow?.Title);
+        if (!pasted && SemesterNote.IsAnalysisAsked(text, homeworkInView))
+        {
+            UserSaid?.Invoke(this, heard);
+            _homeworkAt = DateTime.Now;
+            var analysis = SemesterNote.Analysis(DateTime.Now);
+            _memory.Add(new ChatMessage(ChatRole.User, text));
+            _memory.Add(new ChatMessage(ChatRole.Assistant, analysis + "\n\n" + SemesterNote.AnalysisDetails + "\n\n" + SemesterNote.Details));
+            if (_settings.KeepHistory)
+            {
+                _chats.Append(heard, analysis);
+            }
+
+            AssistantSaid?.Invoke(this, analysis);
+            Report(AssistantState.Speaking, analysis);
+            Say(analysis);
+            await _speaker.WaitUntilDoneAsync(cancellationToken).ConfigureAwait(false);
+            Report(AssistantState.Idle, ReadyText);
+            return;
+        }
+
         if (!pasted && SemesterNote.IsOpenAsked(text))
         {
             UserSaid?.Invoke(this, heard);
+            _homeworkAt = DateTime.Now;
             var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), SemesterNote.FileName);
             string opened;
             if (!File.Exists(file))
@@ -1531,6 +1555,7 @@ public sealed partial class FridayAssistant : IDisposable
         if (!pasted && SemesterNote.IsAsked(text))
         {
             UserSaid?.Invoke(this, heard);
+            _homeworkAt = DateTime.Now;
             var note = SemesterNote.Spoken(DateTime.Now);
             // Ayrıntı model bağlamına girer: ardından gelen "dosya adı nasıl olmalı?" gibi sorular buradan cevaplanır.
             _memory.Add(new ChatMessage(ChatRole.User, text));

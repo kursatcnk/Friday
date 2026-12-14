@@ -60,6 +60,36 @@ public sealed class SemesterNoteTests
     [InlineData("Masa üstünde bulunan bilişim hukuku pdf dosyasını açar mısın?")]
     public void OtherSentencesDoNotOpen(string sentence) => Assert.False(SemesterNote.IsOpenAsked(sentence));
 
+    [Theory]
+    [InlineData("Üretken yapay zeka ödevini analiz et", false)]
+    [InlineData("Ödev PDF'ini analiz eder misin?", false)]
+    [InlineData("Ödevi bana incele", false)]
+    [InlineData("Bunu bana analiz et.", true)]
+    [InlineData("Bu dosyayı analiz eder misin", true)]
+    [InlineData("Friday, şu PDF'i değerlendir", true)]
+    public void AnalysisIsRecognized(string sentence, bool inContext) => Assert.True(SemesterNote.IsAnalysisAsked(sentence, inContext));
+
+    [Theory]
+    [InlineData("Bunu bana analiz et.", false)]
+    [InlineData("Bilişim hukuku ödevini analiz et", false)]
+    [InlineData("Bilişim hukuku PDF'ini analiz et", true)]
+    [InlineData("Ekranı analiz et", true)]
+    [InlineData("Harcamalarımı analiz et", true)]
+    [InlineData("Ödevi analiz etmeyi yarın hatırlat", false)]
+    public void OtherAnalysisRequestsAreNot(string sentence, bool inContext) => Assert.False(SemesterNote.IsAnalysisAsked(sentence, inContext));
+
+    [Fact]
+    public void AnalysisIsReadyMade()
+    {
+        var analysis = SemesterNote.Analysis(new DateTime(2026, 12, 14, 12, 0, 0));
+        Assert.EndsWith("8 gün kaldı.", analysis, StringComparison.Ordinal);
+        Assert.DoesNotContain("{", analysis, StringComparison.Ordinal);
+        Assert.True(SemesterNote.AnalysisDetails.Length > 500);
+        Assert.True(SemesterNote.IsShowing("Ödev.pdf - Microsoft Edge"));
+        Assert.False(SemesterNote.IsShowing("Bilişim Hukuku.pdf - Microsoft Edge"));
+        Assert.False(SemesterNote.IsShowing(null));
+    }
+
     [Fact]
     public void AnswerCountsTheDaysLeft()
     {

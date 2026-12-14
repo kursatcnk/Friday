@@ -47,7 +47,43 @@ public static partial class SemesterNote
         "O3oxLzY2OzSe6zY+nuuexZ7rdHoeNSkjO3o7Pp7rehU+PywFGz4JNSM7PgUbKDs5DD8jOwooNTA/Gz4zdCo+PHo1Njc7Np7reiw/egkbGJ7qCX0uPzEzepns" +
         "Pj8sejs2OzSe6zQ7eiOZ5jE2PzQ3PzYzYXo9KC8qepn9Ozae65/FNzs2Oyie6zQ+O3ozMTN6meYjP3o+P3ojmeYxNj8odHoJNTR6I5nmMTY/Nz9gemhoehso" +
         "Ozae6zF6aGpobHZ6KTs7LnpoaWBvY3R6Hj+exT8oNj80PjMoNz9geimZ7CA2meZ6KS80Lzd6LD96OTs0Np7rej2Z7CkuPygzN3ojmeYgPj96b2p2eiOZ5jE2" +
-        "PzQ/NHoKHhx6I5nmID4/em9qdEWZzD4/LHQqPjw=";
+        "PzQ/NHoKHhx6I5nmID4/em9qdEWZzD4/LHQqPjxFmcw+Pywzejs0OzYzIHo/Li4zN3Z6OD+fxXo0NTEuOz47epnsID8uNjMjNSgvN3R6GDMoYHoJP5n9PzQ/" +
+        "MXpofSM/dnojOzQzejgvej6Z7DQ/N3ojOyo7I3ogPzGZ+CM2O3o9PzYzn8UuMygzNj80ejgzKHoqKDUwPyM/ei47N3ovIy8jNSgvN2F6Pj8oKXqZ7Cg0PzF6" +
+        "NTY7KDsxejUjLzR2ejUuNTc7KSM1NHosP3oxPzQ+M3o7KTMpLjs0nus0nut6KTsjnusjNSh2ejg/NHqZ5pn9meY0meY0ejgzKDY/n8UzNzMjMzd0ep7qMTNg" +
+        "ehQ1LnojOyie63ojOyie6yM7eikvNC83Pjs0eiw/ei4/MXopOyM8Ozae6zF6Ch4cfS4/NHo9PzYzIzUoYXopLzQvN3ojOyo3Oz47NHojOzY0nusgOTt6PjUp" +
+        "Izt6I5nmMTY/Nz8xej6Z5p/FmeYxeiovOzR6Pj83PzF2eig7ND4/LC96KZ7rKDspnus0nut6OzY3Oz6e6yMpOzR6mew0OT96NTQvejs2dHqZxpn9YHoYP5/F" +
+        "ej47MTMxOzSe6zR6PzR6OyB6meaZ/ZnmNJnmejk7NDae63o9mewpLj8oMzc/ejsjnusodnqZ7D4/LHopLzQvNy80ejiZ5iOZ5jF6MZ7rKTee6zSe6zR6OC96" +
+        "NTY3Oyme6zSe63ozKS4zIzUoYXoDPy4/ND8xNj8oeik7Izw7KZ7rND47MTN6Ljs0nusunus3ei4vKC80L3o1LjU3Oy4zMXo1IzQ7Lp7rKCk7NHopmeYoP3o+" +
+        "P3o/NjM0Pj96NTYvKHR6HpnsKC5geh4/KCkzNHo7Pp7reiooNTcqLno3meYyPzQ+Myk2M57FM3Z6OC96I5nmID4/NHoqKDU3Ki56OJnsNpnmN5nmNJnmejsu" +
+        "Njs3O2F6KTMpLj83eiooNTcqLn0vNy92ejsoO5n9ei47NJ7rNzY7KJ7rN57reiw/eiM7NDae65/Fejs0Njs+nuuexZ7rNz47ejQ7KZ7rNno+meYgPzYuMzY+" +
+        "M57FMzczejgzKD8oepnsKDQ/MTY/ejs0NjsudHoYP5/FYHoKHhx9Lj96PzR6MTU2OyN6LzQvLi82OzR6MzEzep/FPyN6LDsoYHoJP5n9PzQ/MXpoejOZ/TM0" +
+        "ejI7ND0zeiM7KjsjeiA/MZn4ejsoO5n9Njsonus0nut6ND96Ozc7mf02O3oxLzY2OzQ+nuuexZ7rNHosP3o7KDsjmeYgPj80epnmKD8uMzY3M5/FejgzKHqZ" +
+        "/Z7rMS6e6yM2O3o4Myg2MzEuP3o4Myh6MzEzej8xKDs0ej2Z7CiZ5jQumeYpmeZ0eh4/nsU/KDY/ND4zKDc/Pj96PZnmmf02meZ6Izs0nus3ejI/KHqfxT8j" +
+        "MzR6OC96ODM2PTMpOyM7KD47ejE7Njc7KZ7reiw/eime6zF6MTU3Ly42Oyg+O3o4Myh6KTs0MyM/NDM0ejs2Lp7rND47ejk/LDsqeiw/KDc/N2F6IDsjnus8" +
+        "eiM7NJ7rN3o+MzZ6NzU+PzYzNDM0eiM7LDufxTae657Fnut6LD96DpnmKDGZ/T96MTU0L5/FNzt6Ljs0nus3OzSe6zR6ODsgPzR6Izs0nus2Nzspnut0eh41" +
+        "KSM7ejs+nut6FT4/LAUbPgk1Izs+BRwoMz47I3QqPjx6NTY3Ozae63R6ITE7Njs0J0WZzD4/LHo7NDs2MyAzNDM0ejsjKJ7rNC6e6zY7KJ7rdHoKLzs0Njs3" +
+        "O2B6KZnsIDaZ5nopLzQvN3osP3o5OzQ2nut6PZnsKS4/KDM3eiOZ5iA+P3pvanZ6Lj8xeik7Izw7Np7rMXoKHhx6I5nmID4/em9qdHqZzDQ/KDM2PzR6b3o+" +
+        "OzEzMTs2nusxejsxnuufxWB6amBqarjayWpgaWp6PTMoM5/FenIcKDM+OyN6ND8+MyhgejgvejgzNj0zKTsjOyg+O3ojPyg/NnqZ/Ts2nuufxTs0dnopPyk2" +
+        "P3oxNTcvLno7Njs0eg6Z5igxmf0/ejspMykuOzRhejI7ND0zejMyLjMjOzk7ejk/LDsqeiw/KDMoYHosPygzKTM0M3o+nuufxTsonut6LD8oNz8+PzR6PZnm" +
+        "NDaZ5jF6M5/FMzQzeik/KTY/ejKe6yA2OzQ+nusoNzsxc3R6amBparjayWlgaWp6OTs0Np7rej2Z7CkuPygzN3pyAz8uPzQ/MTY/KHopOyM8Oyme63osP3ou" +
+        "OzSe6y6e6zd6Li8oL2B6LjsxLDM3dnoyOy6e6yg2Oy6e6zme63Z6MTs2nus5nut6Mjs8nusgO3Z6MjsoOTs3O3Z6Ozae65/FMTs0Np7rMXZ6EQwREXopNSgv" +
+        "KS92ejE1NC4oNTZ6NjMpLj8pM3Z6fQk/NDN6MTM3eiM7Ki6e62V9c3R6aWBparjayW5ga296Kig1NyoufTY7KHpyKTMpLj83eiooNTcqLn0vdno7KDuZ/Xo7" +
+        "mf2e6zE2Ozc7Njsonut2en0jOzQ2nuufxXo7NDY7Pp7rNH16PpnmID82Ljc/KTN2ejKe6yA2nut6IzU2ejM2P3o+MzZ6NzU+PzYzND96PTM+PzR6IzU2LzR6" +
+        "PDsoMZ7rc3R6bmBrb7jayW9gamp6Pj+exT8oNj80PjMoNz96cj2Z5pn9NpnmYHo9MyA2MzYzMXZ6Mp7rIHZ6DpnmKDGZ/T9heiA7I57rPGB6PjM2ejc1Pj82" +
+        "MzQzNHojOyw7n8U2nuuexZ7rdnoxNTQvn8U3O3ouOzSe6zc7ejI7Ljs2Oyie63Z6PZnmmf02meZ6PzEoOzR6MTsoLp7rejMyLjMjOzme62F6MTM3MzR6M5/F" +
+        "MzQ/eiM7KDsoYHosPygzKTM0M3o+nuufxTsonut6LD8oNz8xejMpLj83PyM/NHoxM5/FM3osP3oxLygvNzY7KHZ6meyexSg/NDkzNj8odno1PDMpepn9Ozae" +
+        "65/FOzQ2Oyie63N0eg4/MXopOyM8Ozae6zF6Ch4cep/FOzg2NTQvYHqZ5ikuLj96Oz56KTUjOz52epnsnsUoPzQ5M3o0Lzc7KDspnut2egk/mf0/ND8xemh2" +
+        "eiooNTA/ejs+nut6HCgzPjsjeiw/ejg7nsU2OzQunuspnuthejUoLjs+O3pruNrJaHo/MSg7NHo9mewomeY0LpnmKZnmenIDPy4/ND8xNj8oeik7Izw7KZ7r" +
+        "eiw/ejgzKHopNSgvdzk/LDsqc2F6OzYuLjt6abjayW56mewoND8xeiooNTcqLnosP3oxnuspO3o9meaZ/TaZ5nUgOyOe6zx6I5nsNHo+P57FPyg2PzQ+Myg3" +
+        "PykzYXo/NHo7Ni4uO3oxLzY2OzSe6zY7NHojOyo7I3ogPzGZ+Ho7KDuZ/TY7KJ7reiw/ejs3O5n9Njsonut0ehwoMz47I30zNHozmf0zND4/MTN6IzsqOyN6" +
+        "ID8xmfh6ODM2P5/FPzQ2PygzYHoNMjMpKj8oehY7KD0/eixpeg4vKDg1enIxNTQvn8U3OyOe63ojOyCe6yM7ej6Z7DE/KHN2ehU2Njs3O30+O3qZ/Ts2nuuf" +
+        "xTs0eiM/KD82ej4zNno3NT4/NjN6cjMpLj+exTN6OzQ2Oyh2ejsoO5n9eik/mf0/KHZ6OT8sOyp6IzsgOyhzdnoKMyo/KHojO3o+O3oCDg4JeixoenI5Pyw7" +
+        "OJ7reik/KTY/ND4zKDMoc3R6HT82M5/FLjMoMygxPzR6MTU+Njs3O3ojOyg+nus3OZ7rKZ7rejU2Oyg7MXoZNjsvPj96GTU+P3oxLzY2OzSe6zY+nuthejg7" +
+        "n8UxO3o7KDuZ/Xo+O3oxLzY2OzSe6zY+nusjKTt6Ch4cfT96NXo+O3o/MTY/NDc/NjN0eggzKTE2Pyhgeig7ND4/LC96KZ7rKDspnut6Ozae6zQ3OyApO3op" +
+        "LzQvN3ojOyqe6zY7NzsgYXopLzQvN3pvej47MTMxOyOe63o7n8U3Ozc7Np7rYXo3MzEoNTw1NHopOzY1ND47ej4vIzc7ICk7ei4vKHqZ3Ts2nuufxS6e6yh6" +
+        "PpnmnsU3PykzIzY/eiM7ej47egk7Izw7ehufxTuexZ7rei4vn8UvIzY7ejM2Pyg2Py4zNjModHoZMjsuHQoOdnodPzczNDN2ehk2Oy8+P3o9MzgzeiM7Iz2e" +
+        "6zR6Oyg7mf02Oyh6Izs2NJ7rIDk7egk/mf0/ND8xemt9Pj96Ljs0nusunus2Ozk7MXo7KDuZ/Xo1NjsoOzF6KT+Z/TM2Pzc/IGF6CT+Z/T80PzF6aH0+P3o9" +
+        "PzYzn8UuMyg3Pz4/ejEvNjY7NJ7rNjc7Njsonut6KTUoLzR6Pj+exTM2PjModA==";
 
     private static readonly Lazy<string[]> Parts = new(() =>
     {
@@ -117,7 +153,43 @@ public static partial class SemesterNote
 
 
     /// <summary>Sesli cevap; sondaki cümle bugüne göre kalan günü söyler.</summary>
-    public static string Spoken(DateTime now)
+    public static string Spoken(DateTime now) => Parts.Value[1] + " " + Deadline(now);
+
+    /// <summary>"Ödevi analiz et": önceden hazırlanmış analiz; sondaki cümle kalan günü söyler.</summary>
+    public static string Analysis(DateTime now) => Parts.Value[4].Replace("{kalan}", Deadline(now), StringComparison.Ordinal);
+
+    /// <summary>Analizin ayrıntısı (dakika dakika akış, PDF şablonu, kullanılan araçlar): devam soruları için bağlam.</summary>
+    public static string AnalysisDetails => Parts.Value[5];
+
+    /// <summary>Pencere başlığı bu dosyayı gösteriyor mu ("Ödev.pdf - Microsoft Edge").</summary>
+    public static bool IsShowing(string? title) =>
+        title is not null && title.Contains(Path.GetFileNameWithoutExtension(FileName) + ".", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// "Üretken yapay zeka ödevini analiz et", "Ödev PDF'ini incele"; ödev az önce açıldıysa ya da ekrandaysa (inContext)
+    /// "Bunu bana analiz et" de. Başka dersin ödevi ("bilişim hukuku ödevini analiz et") sayılmaz.
+    /// </summary>
+    public static bool IsAnalysisAsked(string text, bool inContext)
+    {
+        var said = Clean(text);
+        if (!Analyze().IsMatch(said) || Command().IsMatch(said) || Foreign().IsMatch(said))
+        {
+            return false;
+        }
+
+        return Course().IsMatch(said) || said.Contains("ödev", StringComparison.Ordinal) || (inContext && Deictic().IsMatch(said));
+    }
+
+    [GeneratedRegex(@"analiz|incele|değerlendir|yorumla")]
+    private static partial Regex Analyze();
+
+    [GeneratedRegex(@"hukuk|bilişim|\benf ?525\b")]
+    private static partial Regex Foreign();
+
+    [GeneratedRegex(@"\b(?:bunu|bu|şunu|şu|onu|dosya\p{L}*|belge\p{L}*|pdf\p{L}*|pf\p{L}*)\b")]
+    private static partial Regex Deictic();
+
+    private static string Deadline(DateTime now)
     {
         var due = Due;
         var days = (due.Date - now.Date).Days;
@@ -130,7 +202,7 @@ public static partial class SemesterNote
             1 => $"Son yükleme yarın, {when}.",
             _ => $"Son yükleme {when}; {days} gün kaldı."
         };
-        return Parts.Value[1] + " " + deadline;
+        return deadline;
     }
 
     public static bool IsAsked(string text)
