@@ -72,8 +72,13 @@ public static partial class SemesterNote
     public static bool IsOpenAsked(string text)
     {
         var said = Clean(text);
-        return Course().IsMatch(said) && said.Contains("ödev", StringComparison.Ordinal) && !Command().IsMatch(said) && Open().IsMatch(said);
+        // Ders adı söylenmeden "Ödev PDF'i aç", "Ödevi aç" da bu dosyadır (eskiden masaüstündeki en yeni PDF açılıyordu).
+        return GenericOpen().IsMatch(said)
+            || (Course().IsMatch(said) && said.Contains("ödev", StringComparison.Ordinal) && !Command().IsMatch(said) && Open().IsMatch(said));
     }
+
+    [GeneratedRegex(@"^(?:hey )?(?:friday )?(?:benim )?(?:şu )?(?:masaüstündeki |masa üstündeki )?ödev(?:im|imin|in|i)?(?: (?:p ?d ?f|pf|pdf\p{L}*|pf\p{L}*)(?: (?:i|ini|ni|yi|imi|imin))?| dosya(?:sı|sını|mı|mın)?| belge(?:si|sini|mi)?)? (?:aç\p{L}*|göster\p{L}*)(?: m[ıiuü]s[ıiuü]n)?(?: friday)?$")]
+    private static partial Regex GenericOpen();
 
     /// <summary>Sesli cevap; sondaki cümle bugüne göre kalan günü söyler.</summary>
     public static string Spoken(DateTime now)
