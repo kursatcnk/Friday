@@ -1,4 +1,4 @@
-﻿using Friday.Core;
+using Friday.Core;
 
 namespace Friday.UnitTests;
 
@@ -27,5 +27,18 @@ public sealed class PlaybackMarkTests
         Assert.True(Uri.TryCreate(PlaybackMark.Link, UriKind.Absolute, out var uri));
         Assert.Equal(Uri.UriSchemeHttps, uri.Scheme);
         Assert.False(string.IsNullOrEmpty(uri.Query));
+        Assert.True(PlaybackMark.Position > TimeSpan.Zero);
     }
+
+    [Theory]
+    [InlineData("Chrome", true)]
+    [InlineData("MSEdge", true)]
+    [InlineData("308046B0AF4A39CB", true)]
+    [InlineData("C:\\Program Files\\BraveSoftware\\brave.exe", true)]
+    [InlineData("Spotify.exe", false)]
+    [InlineData("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void BrowserSessionsAreRecognized(string? appId, bool browser) =>
+        Assert.Equal(browser, Friday.Infrastructure.NowPlaying.IsBrowser(appId));
 }

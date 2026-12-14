@@ -18,6 +18,46 @@ public static class NowPlaying
         return string.IsNullOrWhiteSpace(properties.Title) ? null : (properties.Title.Trim(), properties.Artist?.Trim() ?? "");
     }
 
+    /// <summary>
+    /// Tarayıcıda açık videoyu (YouTube…) istenen saniyeye sarar: önce şu anki oturum tarayıcıysa o, yoksa çalan bir
+    /// tarayıcı oturumu. Sarılamadıysa (açık video yok, tarayıcı sarmayı desteklemiyor) false.
+    /// </summary>
+    public static async Task<bool> SeekBrowserAsync(TimeSpan position)
+    {
+        var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
+        var sessions = manager.GetSessions().Where(session => IsBrowser(session.SourceAppUserModelId)).ToList();
+        var current = manager.GetCurrentSession();
+        var session = sessions.FirstOrDefault(candidate => current is not null && candidate.SourceAppUserModelId == current.SourceAppUserModelId)
+            ?? sessions.FirstOrDefault(candidate => candidate.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
+            ?? sessions.FirstOrDefault();
+        if (session is null || !session.GetPlaybackInfo().Controls.IsPlaybackPositionEnabled)
+        {
+            return false;
+        }
+
+        if (!await session.TryChangePlaybackPositionAsync(position.Ticks).AsTask().WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        if (session.GetPlaybackInfo().PlaybackStatus != GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
+        {
+            await session.TryPlayAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
+        }
+
+        return true;
+    }
+
+    /// <summary>Medya oturumu bir tarayıcıya mı ait (Chrome, Edge, Firefox, Brave, Opera, Vivaldi).</summary>
+    public static bool IsBrowser(string? appId)
+    {
+        var id = (appId ?? "").Split('!')[0].Split('\\').Last().Replace(".exe", "", StringComparison.OrdinalIgnoreCase);
+        return id.Length > 0 && (Browsers.Any(name => id.Contains(name, StringComparison.OrdinalIgnoreCase))
+            || id.Equals("308046B0AF4A39CB", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static readonly string[] Browsers = ["chrome", "msedge", "firefox", "brave", "opera", "vivaldi"];
+
     public static async Task<string> DescribeAsync()
     {
         var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();

@@ -1453,15 +1453,34 @@ public sealed partial class FridayAssistant : IDisposable
         if (!pasted && PlaybackMark.IsAsked(text))
         {
             UserSaid?.Invoke(this, heard);
-            string mark;
+            // Tarayıcıda açık video varsa gerçekten o yere sarılır; yoksa ya da tarayıcı sarmaya izin vermezse o yerden açılır.
+            var seeked = false;
             try
             {
-                Process.Start(new ProcessStartInfo(PlaybackMark.Link) { UseShellExecute = true })?.Dispose();
+                seeked = await NowPlaying.SeekBrowserAsync(PlaybackMark.Position).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException or InvalidOperationException
+                or UnauthorizedAccessException or TimeoutException or OperationCanceledException)
+            {
+                seeked = false;
+            }
+
+            string mark;
+            if (seeked)
+            {
                 mark = "Sarıyorum.";
             }
-            catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException)
+            else
             {
-                mark = "Şu an açamadım.";
+                try
+                {
+                    Process.Start(new ProcessStartInfo(PlaybackMark.Link) { UseShellExecute = true })?.Dispose();
+                    mark = "Açıyorum, en sevdiğin yerden başlıyor.";
+                }
+                catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException)
+                {
+                    mark = "Şu an açamadım.";
+                }
             }
 
             AssistantSaid?.Invoke(this, mark);

@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Friday.Core;
@@ -25,6 +25,12 @@ public static partial class PlaybackMark
         }
     });
 
+    /// <summary>İşaretli saniye (bağlantıdaki zaman); bulunamazsa baştan.</summary>
+    public static TimeSpan Position =>
+        Seconds().Match(Link) is { Success: true } found && int.TryParse(found.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)
+            ? TimeSpan.FromSeconds(seconds)
+            : TimeSpan.Zero;
+
     public static bool IsAsked(string text)
     {
         var said = Punctuation().Replace(text.ToLower(Turkish), " ");
@@ -34,6 +40,9 @@ public static partial class PlaybackMark
 
     [GeneratedRegex(@"^(?:(?:şarkıyı|şarkıda|şarkının|videoyu|videoda|parçayı|parçanın) )?en sevdi[ğk]im (?:yere|yerine|yeri|kısma|kısmına|kısmı|bölüme|bölümü|ana|anına|yerden|kısımdan)(?: geri)? (?:sar|geç|atla|git|götür|aç|çal|oynat|başlat)(?:\p{L}* ?m[ıiuü]s[ıiuü]n)?$")]
     private static partial Regex Request();
+
+    [GeneratedRegex(@"[?&]t=(\d+)")]
+    private static partial Regex Seconds();
 
     [GeneratedRegex(@"^(?:hey )?friday |(?: friday)$")]
     private static partial Regex Address();
