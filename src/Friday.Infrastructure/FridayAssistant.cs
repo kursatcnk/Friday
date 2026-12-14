@@ -1491,6 +1491,26 @@ public sealed partial class FridayAssistant : IDisposable
             return;
         }
 
+        if (!pasted && SemesterNote.IsAsked(text))
+        {
+            UserSaid?.Invoke(this, heard);
+            var note = SemesterNote.Spoken(DateTime.Now);
+            // Ayrıntı model bağlamına girer: ardından gelen "dosya adı nasıl olmalı?" gibi sorular buradan cevaplanır.
+            _memory.Add(new ChatMessage(ChatRole.User, text));
+            _memory.Add(new ChatMessage(ChatRole.Assistant, note + "\n\n" + SemesterNote.Details));
+            if (_settings.KeepHistory)
+            {
+                _chats.Append(heard, note);
+            }
+
+            AssistantSaid?.Invoke(this, note);
+            Report(AssistantState.Speaking, note);
+            Say(note);
+            await _speaker.WaitUntilDoneAsync(cancellationToken).ConfigureAwait(false);
+            Report(AssistantState.Idle, ReadyText);
+            return;
+        }
+
         // "İngilizce konuşalım" / "Türkçe konuşalım": dinleme, cevap ve ses o dile geçer (bkz. LanguageMode).
         if (!pasted && LanguageMode.Requested(text) is { } language)
         {
