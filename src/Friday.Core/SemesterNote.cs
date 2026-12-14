@@ -77,7 +77,7 @@ public static partial class SemesterNote
             || (Course().IsMatch(said) && said.Contains("ödev", StringComparison.Ordinal) && !Command().IsMatch(said) && Open().IsMatch(said));
     }
 
-    [GeneratedRegex(@"^(?:hey )?(?:friday )?(?:benim )?(?:şu )?(?:masaüstündeki |masa üstündeki )?ödev(?:im|imin|in|i)?(?: (?:p ?d ?f|pf|pdf\p{L}*|pf\p{L}*)(?: (?:i|ini|ni|yi|imi|imin))?| dosya(?:sı|sını|mı|mın)?| belge(?:si|sini|mi)?)? (?:aç\p{L}*|göster\p{L}*)(?: m[ıiuü]s[ıiuü]n)?(?: friday)?$")]
+    [GeneratedRegex(@"^(?:hey )?(?:friday )?(?:benim )?(?:şu )?(?:masaüstündeki |masa üstündeki )?ödev(?:im|imin|in|i|e ait)?(?: (?:p ?d ?f\p{L}*|pf\p{L}*|dosya\p{L}*|belge\p{L}*|i|ini|ni|yi|imi|imin|olan\p{L}*|şu|o)){0,4} (?:aç\p{L}*|göster\p{L}*)(?: m[ıiuü]s[ıiuü]n)?(?: friday)?$")]
     private static partial Regex GenericOpen();
 
     /// <summary>Sesli cevap; sondaki cümle bugüne göre kalan günü söyler.</summary>

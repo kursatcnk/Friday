@@ -32,6 +32,14 @@ public sealed class SemesterNoteTests
     [InlineData("Ödev dosyasını açar mısın")]
     [InlineData("Masaüstündeki ödev PDF'ini aç")]
     [InlineData("Friday, ödev PF'ini aç.")]
+    [InlineData("Ödev PDF dosyasını açar mısın?")]
+    [InlineData("Ödev olan PDF'i aç")]
+    [InlineData("Ödev olan dosyayı açar mısın")]
+    [InlineData("Ödevin PDF dosyasını aç.")]
+    [InlineData("Ödev PDF belgesini göster")]
+    [InlineData("Ödev.pdf olanı aç.")]
+    [InlineData("Ödev.pdf'i açar mısın?")]
+    [InlineData("ödev.pdf dosyasını aç")]
     public void OpenRequestOpensTheFile(string sentence)
     {
         Assert.True(SemesterNote.IsOpenAsked(sentence));
