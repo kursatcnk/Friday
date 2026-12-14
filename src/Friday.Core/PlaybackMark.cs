@@ -35,11 +35,54 @@ public static partial class PlaybackMark
     {
         var said = Punctuation().Replace(text.ToLower(Turkish), " ");
         said = Address().Replace(Whitespace().Replace(said, " ").Trim(), "").Trim();
-        return Request().IsMatch(said);
+        return Mentions(said);
     }
 
-    [GeneratedRegex(@"^(?:(?:şarkıyı|şarkıda|şarkının|videoyu|videoda|parçayı|parçanın) )?en sevdi[ğk]im (?:yere|yerine|yeri|kısma|kısmına|kısmı|bölüme|bölümü|ana|anına|yerden|kısımdan)(?: geri)? (?:sar|geç|atla|git|götür|aç|çal|oynat|başlat)(?:\p{L}* ?m[ıiuü]s[ıiuü]n)?$")]
-    private static partial Regex Request();
+    /// <summary>
+    /// Sözcük sırasına bakılmaz: "en sevdiğim", bir yer sözü (yere, yerini, kısmına…) ve bir eylem (sar, aç, çal…) olmalı;
+    /// geri kalan sözcükler yalnızca "bu şarkıyı", "Friday", "mısın" gibi dolgu olabilir. Eskiden "Bu şarkıyı en sevdiğim
+    /// yere sarar mısın?" baştaki "bu" yüzünden tanınmıyordu.
+    /// </summary>
+    private static bool Mentions(string said)
+    {
+        var words = said.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        bool favorite = false, place = false, action = false;
+        for (var index = 0; index < words.Length; index++)
+        {
+            var word = words[index];
+            if (word == "en" && index + 1 < words.Length && Beloved().IsMatch(words[index + 1]))
+            {
+                favorite = true;
+                index++;
+            }
+            else if (Place().IsMatch(word))
+            {
+                place = true;
+            }
+            else if (Action().IsMatch(word))
+            {
+                action = true;
+            }
+            else if (!MarkFiller().IsMatch(word))
+            {
+                return false;
+            }
+        }
+
+        return favorite && place && action;
+    }
+
+    [GeneratedRegex(@"^sevdi[ğk]im$")]
+    private static partial Regex Beloved();
+
+    [GeneratedRegex(@"^(?:yer\p{L}*|kısım\p{L}*|kısm\p{L}*|bölüm\p{L}*|an|anı|ana|anına|anından)$")]
+    private static partial Regex Place();
+
+    [GeneratedRegex(@"^(?:sar|geç|atla|git|götür|aç|çal|oynat|başlat|gel)\p{L}*$")]
+    private static partial Regex Action();
+
+    [GeneratedRegex(@"^(?:bu|şu|o|şarkı\p{L}*|video\p{L}*|parça\p{L}*|müzi\p{L}*|klib\p{L}*|lütfen|bana|mısın|misin|musun|müsün|mi|mı|geri|direkt|direk|hemen|şimdi|doğru|kadar|de|da|bir)$")]
+    private static partial Regex MarkFiller();
 
     [GeneratedRegex(@"[?&]t=(\d+)")]
     private static partial Regex Seconds();

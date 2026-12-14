@@ -19,15 +19,16 @@ public static class NowPlaying
     }
 
     /// <summary>
-    /// Tarayıcıda açık videoyu (YouTube…) istenen saniyeye sarar: önce şu anki oturum tarayıcıysa o, yoksa çalan bir
-    /// tarayıcı oturumu. Sarılamadıysa (açık video yok, tarayıcı sarmayı desteklemiyor) false.
+    /// Çalan şarkıyı ya da videoyu istenen saniyeye sarar: önce şu anki medya oturumu (Spotify, tarayıcı…; "bu şarkıyı"
+    /// denince kastedilen o), yoksa çalan ya da açık bir tarayıcı oturumu. Sarılamadıysa (açık medya yok, uygulama sarmayı
+    /// desteklemiyor) false.
     /// </summary>
     public static async Task<bool> SeekBrowserAsync(TimeSpan position)
     {
         var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
         var sessions = manager.GetSessions().Where(session => IsBrowser(session.SourceAppUserModelId)).ToList();
         var current = manager.GetCurrentSession();
-        var session = sessions.FirstOrDefault(candidate => current is not null && candidate.SourceAppUserModelId == current.SourceAppUserModelId)
+        var session = (current is not null && current.GetPlaybackInfo().Controls.IsPlaybackPositionEnabled ? current : null)
             ?? sessions.FirstOrDefault(candidate => candidate.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
             ?? sessions.FirstOrDefault();
         if (session is null || !session.GetPlaybackInfo().Controls.IsPlaybackPositionEnabled)

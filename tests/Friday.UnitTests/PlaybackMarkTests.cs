@@ -11,6 +11,9 @@ public sealed class PlaybackMarkTests
     [InlineData("Şarkıyı en sevdiğim yere sarar mısın?")]
     [InlineData("En sevdiğim yeri aç.")]
     [InlineData("En sevdiğim kısmı çal Friday")]
+    [InlineData("Bu şarkıyı en sevdiğim yere sarar mısın?")]
+    [InlineData("Bu şarkının en sevdiğim yerini açar mısın?")]
+    [InlineData("Şarkıyı en sevdiğim kısmına geçir")]
     public void FavoritePartIsRecognized(string sentence) => Assert.True(PlaybackMark.IsAsked(sentence));
 
     [Theory]
@@ -18,6 +21,8 @@ public sealed class PlaybackMarkTests
     [InlineData("Videoyu ileri sar.")]
     [InlineData("En sevdiğim yemek ne?")]
     [InlineData("Sevdiğim yere sar")]
+    [InlineData("En sevdiğim yeri anlat")]
+    [InlineData("En sevdiğim şarkıyı listeye ekle")]
     [InlineData("")]
     public void OtherSentencesAreNot(string sentence) => Assert.False(PlaybackMark.IsAsked(sentence));
 
