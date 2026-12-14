@@ -19,6 +19,23 @@ public sealed class SemesterNoteTests
     [InlineData("")]
     public void OtherSentencesAreNot(string sentence) => Assert.False(SemesterNote.IsAsked(sentence));
 
+    [Theory]
+    [InlineData("Üretken yapay zeka ödevinin PF'ini açar mısın?")]
+    [InlineData("Üretken yapay zeka ödevinin PDF'ini aç.")]
+    [InlineData("ENF 553 ödevini göster")]
+    [InlineData("Friday üretken yapay zekâ ödev dosyasını açabilir misin")]
+    public void OpenRequestOpensTheFile(string sentence)
+    {
+        Assert.True(SemesterNote.IsOpenAsked(sentence));
+        Assert.False(SemesterNote.IsAsked(sentence));
+    }
+
+    [Theory]
+    [InlineData("Üretken yapay zeka ödevini hatırlıyor musun?")]
+    [InlineData("Ödevimi aç")]
+    [InlineData("Üretken yapay zeka ödevi için not al: PDF'i aç.")]
+    public void OtherSentencesDoNotOpen(string sentence) => Assert.False(SemesterNote.IsOpenAsked(sentence));
+
     [Fact]
     public void AnswerCountsTheDaysLeft()
     {
@@ -27,5 +44,6 @@ public sealed class SemesterNoteTests
         Assert.EndsWith("bugün son gün.", SemesterNote.Spoken(new DateTime(2026, 12, 22, 9, 0, 0)), StringComparison.Ordinal);
         Assert.EndsWith("geçti.", SemesterNote.Spoken(new DateTime(2026, 12, 23, 9, 0, 0)), StringComparison.Ordinal);
         Assert.True(SemesterNote.Details.Length > 500);
+        Assert.EndsWith(".pdf", SemesterNote.FileName, StringComparison.OrdinalIgnoreCase);
     }
 }

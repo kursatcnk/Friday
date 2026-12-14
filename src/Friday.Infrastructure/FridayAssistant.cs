@@ -1491,6 +1491,43 @@ public sealed partial class FridayAssistant : IDisposable
             return;
         }
 
+        if (!pasted && SemesterNote.IsOpenAsked(text))
+        {
+            UserSaid?.Invoke(this, heard);
+            var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), SemesterNote.FileName);
+            string opened;
+            if (!File.Exists(file))
+            {
+                opened = "Masaüstünde ödevin PDF'ini bulamadım.";
+            }
+            else
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo(file) { UseShellExecute = true })?.Dispose();
+                    opened = "Ödevin PDF'ini açtım.";
+                }
+                catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException)
+                {
+                    opened = "Ödevin PDF'ini açamadım.";
+                }
+            }
+
+            _memory.Add(new ChatMessage(ChatRole.User, text));
+            _memory.Add(new ChatMessage(ChatRole.Assistant, opened + "\n\n" + SemesterNote.Details));
+            if (_settings.KeepHistory)
+            {
+                _chats.Append(heard, opened);
+            }
+
+            AssistantSaid?.Invoke(this, opened);
+            Report(AssistantState.Speaking, opened);
+            Say(opened);
+            await _speaker.WaitUntilDoneAsync(cancellationToken).ConfigureAwait(false);
+            Report(AssistantState.Idle, ReadyText);
+            return;
+        }
+
         if (!pasted && SemesterNote.IsAsked(text))
         {
             UserSaid?.Invoke(this, heard);

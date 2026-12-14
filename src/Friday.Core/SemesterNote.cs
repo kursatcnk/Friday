@@ -47,7 +47,7 @@ public static partial class SemesterNote
         "O3oxLzY2OzSe6zY+nuuexZ7rdHoeNSkjO3o7Pp7rehU+PywFGz4JNSM7PgUbKDs5DD8jOwooNTA/Gz4zdCo+PHo1Njc7Np7reiw/egkbGJ7qCX0uPzEzepns" +
         "Pj8sejs2OzSe6zQ7eiOZ5jE2PzQ3PzYzYXo9KC8qepn9Ozae65/FNzs2Oyie6zQ+O3ozMTN6meYjP3o+P3ojmeYxNj8odHoJNTR6I5nmMTY/Nz9gemhoehso" +
         "Ozae6zF6aGpobHZ6KTs7LnpoaWBvY3R6Hj+exT8oNj80PjMoNz9geimZ7CA2meZ6KS80Lzd6LD96OTs0Np7rej2Z7CkuPygzN3ojmeYgPj96b2p2eiOZ5jE2" +
-        "PzQ/NHoKHhx6I5nmID4/em9qdA==";
+        "PzQ/NHoKHhx6I5nmID4/em9qdEWZzD4/LHQqPjw=";
 
     private static readonly Lazy<string[]> Parts = new(() =>
     {
@@ -64,6 +64,16 @@ public static partial class SemesterNote
 
     /// <summary>Model bağlamına giden ayrıntı: devam soruları ("dosya adı nasıl olmalı?") buradan cevaplanır.</summary>
     public static string Details => Parts.Value[2];
+
+    /// <summary>Masaüstündeki dosyanın adı ("PDF'ini aç" denince açılır).</summary>
+    public static string FileName => Parts.Value[3];
+
+    /// <summary>"Üretken yapay zeka ödevinin PDF'ini aç", "ENF 553 ödevini açar mısın": özet değil, dosyanın kendisi.</summary>
+    public static bool IsOpenAsked(string text)
+    {
+        var said = Clean(text);
+        return Course().IsMatch(said) && said.Contains("ödev", StringComparison.Ordinal) && !Command().IsMatch(said) && Open().IsMatch(said);
+    }
 
     /// <summary>Sesli cevap; sondaki cümle bugüne göre kalan günü söyler.</summary>
     public static string Spoken(DateTime now)
@@ -84,10 +94,17 @@ public static partial class SemesterNote
 
     public static bool IsAsked(string text)
     {
-        var said = Whitespace().Replace(Punctuation().Replace(text.ToLower(Turkish), " "), " ").Trim();
+        // Soru işareti tek başına yetmez: "PDF'ini açar mısın?" da soru işaretiyle biter ama özet değil dosya ister.
+        var said = Clean(text);
         return Course().IsMatch(said) && said.Contains("ödev", StringComparison.Ordinal) && !Command().IsMatch(said)
-            && (Question().IsMatch(said) || text.TrimEnd().EndsWith('?'));
+            && !Open().IsMatch(said) && Question().IsMatch(said);
     }
+
+    private static string Clean(string text) =>
+        Whitespace().Replace(Punctuation().Replace(text.ToLower(Turkish), " "), " ").Trim();
+
+    [GeneratedRegex(@"\baç(?:ar|abilir|sana|ıver|ın)?\b|göster")]
+    private static partial Regex Open();
 
     [GeneratedRegex(@"üretken yapay zek[aâ]|\benf ?553\b|prompt mühendisliği")]
     private static partial Regex Course();
