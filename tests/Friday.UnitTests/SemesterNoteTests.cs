@@ -40,6 +40,10 @@ public sealed class SemesterNoteTests
     [InlineData("Ödev.pdf olanı aç.")]
     [InlineData("Ödev.pdf'i açar mısın?")]
     [InlineData("ödev.pdf dosyasını aç")]
+    [InlineData("Masa üstünde bulunan ödev pdf dosyasını açar mısın?")]
+    [InlineData("Masaüstünde duran ödev PDF'ini aç")]
+    [InlineData("Bana ödev dosyasını açar mısın lütfen")]
+    [InlineData("Ödev adlı PDF'i aç")]
     public void OpenRequestOpensTheFile(string sentence)
     {
         Assert.True(SemesterNote.IsOpenAsked(sentence));
@@ -52,6 +56,8 @@ public sealed class SemesterNoteTests
     [InlineData("Bilişim hukuku PDF'ini aç")]
     [InlineData("Üretken yapay zeka ödevi için not al: PDF'i aç.")]
     [InlineData("Ödev için müzik aç")]
+    [InlineData("Ödevi açıkla")]
+    [InlineData("Masa üstünde bulunan bilişim hukuku pdf dosyasını açar mısın?")]
     public void OtherSentencesDoNotOpen(string sentence) => Assert.False(SemesterNote.IsOpenAsked(sentence));
 
     [Fact]

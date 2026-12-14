@@ -73,12 +73,48 @@ public static partial class SemesterNote
     {
         var said = Clean(text);
         // Ders adı söylenmeden "Ödev PDF'i aç", "Ödevi aç" da bu dosyadır (eskiden masaüstündeki en yeni PDF açılıyordu).
-        return GenericOpen().IsMatch(said)
-            || (Course().IsMatch(said) && said.Contains("ödev", StringComparison.Ordinal) && !Command().IsMatch(said) && Open().IsMatch(said));
+        if (Command().IsMatch(said))
+        {
+            return false;
+        }
+
+        return IsPlainOpen(said) || (Course().IsMatch(said) && said.Contains("ödev", StringComparison.Ordinal) && Open().IsMatch(said));
     }
 
-    [GeneratedRegex(@"^(?:hey )?(?:friday )?(?:benim )?(?:şu )?(?:masaüstündeki |masa üstündeki )?ödev(?:im|imin|in|i|e ait)?(?: (?:p ?d ?f\p{L}*|pf\p{L}*|dosya\p{L}*|belge\p{L}*|i|ini|ni|yi|imi|imin|olan\p{L}*|şu|o)){0,4} (?:aç\p{L}*|göster\p{L}*)(?: m[ıiuü]s[ıiuü]n)?(?: friday)?$")]
-    private static partial Regex GenericOpen();
+    /// <summary>
+    /// Sözcük sırasına bakılmaz: cümlede "ödev" ve "aç/göster" varsa, geri kalan her sözcük de yalnızca yer, dosya türü
+    /// ya da nezaket sözüyse ("Masa üstünde bulunan ödev PDF dosyasını açar mısın?") istenen bu dosyadır. Başka bir
+    /// konu adı ("bilişim hukuku ödevini aç") ya da başka bir şey ("ödev için müzik aç") varsa değildir.
+    /// </summary>
+    private static bool IsPlainOpen(string said)
+    {
+        var homework = false;
+        var open = false;
+        foreach (var word in said.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (word.StartsWith("ödev", StringComparison.Ordinal))
+            {
+                homework = true;
+            }
+            else if (OpenWord().IsMatch(word))
+            {
+                open = true;
+            }
+            else if (!Filler().IsMatch(word))
+            {
+                return false;
+            }
+        }
+
+        return homework && open;
+    }
+
+    [GeneratedRegex(@"^(?:aç(?!ıkla)\p{L}*|göster\p{L}*)$")]
+    private static partial Regex OpenWord();
+
+    [GeneratedRegex(@"^(?:p|d|f|pdf\p{L}*|pf\p{L}*|dosya\p{L}*|belge\p{L}*|i|ı|ini|ni|yi|imi|imin|olan\p{L}*|bulunan|duran|şu|o|bu|benim|bana|lütfen|hey|friday|masaüstü\p{L}*|masa|üst\p{L}*|adlı|isimli|ismi|adı|diye|mi|mı|mısın|misin|musun|bir|ver|üretken|yapay|zeka|zekâ|enf|553|prompt|mühendisliği|ders\p{L}*|hemen|şimdi|de|da|ki)$")]
+    private static partial Regex Filler();
+
 
     /// <summary>Sesli cevap; sondaki cümle bugüne göre kalan günü söyler.</summary>
     public static string Spoken(DateTime now)
