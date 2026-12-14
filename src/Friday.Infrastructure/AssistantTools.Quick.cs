@@ -89,6 +89,7 @@ public sealed partial class AssistantTools
                 "rutin_adim" => new QuickReply(AddRoutineStep(Arg("ad"), Arg("metin"))),
                 "rutin" => await RoutineReplyAsync(Arg("ad"), cancellationToken).ConfigureAwait(false),
                 "video_ac" => new QuickReply(await OpenVideoAsync(Arg("arama"), cancellationToken).ConfigureAwait(false)),
+                "spotify_cal" => new QuickReply(await PlaySpotifyAsync(Arg("arama"), cancellationToken).ConfigureAwait(false)),
                 "ritim" => RhythmCommand(Arg("islem"), Arg("dakika"), Arg("is"), Arg("donem")),
                 "hatirla" => RememberQuick(Arg("bilgi")),
                 "hatirlatici" when Arg("islem") == "duzelt" => FixNewestReminder(Arg("zaman")),

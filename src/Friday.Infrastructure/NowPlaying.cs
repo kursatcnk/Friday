@@ -48,6 +48,36 @@ public static class NowPlaying
         return true;
     }
 
+    /// <summary>
+    /// Bir uygulamanın (Spotify…) medya oturumu belirene kadar bekler ve çalmıyorsa çalmaya başlatır. Oturum süre içinde
+    /// belirmezse ya da çalma reddedilirse false.
+    /// </summary>
+    public static async Task<bool> ResumeAppAsync(string app, TimeSpan wait, CancellationToken cancellationToken)
+    {
+        var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(3), cancellationToken).ConfigureAwait(false);
+        var deadline = DateTime.UtcNow + wait;
+        while (true)
+        {
+            var session = manager.GetSessions().FirstOrDefault(candidate => candidate.SourceAppUserModelId.Contains(app, StringComparison.OrdinalIgnoreCase));
+            if (session is not null)
+            {
+                if (session.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
+                {
+                    return true;
+                }
+
+                return await session.TryPlayAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(3), cancellationToken).ConfigureAwait(false);
+            }
+
+            if (DateTime.UtcNow >= deadline)
+            {
+                return false;
+            }
+
+            await Task.Delay(400, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     /// <summary>Medya oturumu bir tarayıcıya mı ait (Chrome, Edge, Firefox, Brave, Opera, Vivaldi).</summary>
     public static bool IsBrowser(string? appId)
     {

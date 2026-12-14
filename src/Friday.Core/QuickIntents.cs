@@ -261,6 +261,7 @@ public static partial class QuickIntents
             ?? Repeat(sentence)
             ?? CurrencyConversion(sentence)
             ?? WakeUp(sentence)
+            ?? Spotify(sentence)
             ?? Video(sentence)
             ?? Clock(sentence)
             ?? Weather(sentence)
@@ -406,8 +407,45 @@ public static partial class QuickIntents
         : ClearChat().IsMatch(sentence) ? Command("sohbet", ("islem", "temizle"))
         : null;
 
+    /// <summary>
+    /// "Spotify'da Open Hearts şarkısını aç", "Open Hearts'ı Spotify'dan çal", "Spotify üzerinden şarkı aç". Eskiden "şarkısını
+    /// aç" kalıbı yüzünden YouTube açılıyordu. Şarkı adı yoksa ("şarkı", "müzik") Spotify açılıp kaldığı yerden çalar;
+    /// yalnızca "Spotify'ı aç" uygulama açmadır.
+    /// </summary>
+    private static QuickCommand? Spotify(string sentence)
+    {
+        if (!sentence.Contains("spotify", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        foreach (var pattern in new[] { SpotifyFirst(), SpotifyLast() })
+        {
+            var match = pattern.Match(sentence);
+            if (!match.Success)
+            {
+                continue;
+            }
+
+            var query = SongSuffix().Replace(match.Groups["q"].Value.Trim(), "").Trim();
+            if (query.StartsWith("ve ", StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            return Command("spotify_cal", ("arama", GenericMusic().IsMatch(query) ? "" : query));
+        }
+
+        return null;
+    }
+
     private static QuickCommand? Video(string sentence)
     {
+        if (sentence.Contains("spotify", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
         foreach (var pattern in new[] { YouTubeFirst(), YouTubeLast(), VideoLast() })
         {
             var match = pattern.Match(sentence);
@@ -866,6 +904,18 @@ public static partial class QuickIntents
     // "tarkan'ın kuzu kuzu klibini aç", "kedi videosu aç", "naruto kokuten şarkısını aç"
     [GeneratedRegex(@"^(?<q>.+?)\s+(?:videosunu|videosu|klibini|klibi|şarkısını|şarkısının klibini|parçasını|müziğini)\s+aç$")]
     private static partial Regex VideoLast();
+
+    [GeneratedRegex(@"^spotify(?:['’]?(?:da|dan|de|den|ta|tan|te|ten))?(?: üzerinden| ile| uygulamasından| uygulamasında)?\s+(?<q>.+?)(?:\s+(?:şarkısını|şarkısı|parçasını|parçası|albümünü|çalma listesini|listesini|müziğini|şarkılarını))?\s+aç$")]
+    private static partial Regex SpotifyFirst();
+
+    [GeneratedRegex(@"^(?<q>.+?)(?:\s+(?:şarkısını|şarkısı|parçasını|parçası|albümünü|çalma listesini|listesini|müziğini|şarkılarını))?\s+spotify(?:['’]?(?:da|dan|de|den|ta|tan|te|ten))?(?: üzerinden| ile)?\s+aç$")]
+    private static partial Regex SpotifyLast();
+
+    [GeneratedRegex(@"['’](?:y?[ıiuü]|n[ıiuü])$")]
+    private static partial Regex SongSuffix();
+
+    [GeneratedRegex(@"^(?:(?:bir|biraz|rastgele|güzel|bana|bir kaç|birkaç) )*(?:şarkı|şarkılar|müzik|bir şey|bir şeyler|şey|parça|liste)(?:yı|yi|ları|leri|ı|i)?$")]
+    private static partial Regex GenericMusic();
 
     [GeneratedRegex(@"^(?:şu an |şimdi )?(?:saat kaç(?: oldu)?|saati söyle(?:r misin)?|saat ne)$")]
     private static partial Regex TimeQuestion();
