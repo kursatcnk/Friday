@@ -1450,6 +1450,28 @@ public sealed partial class FridayAssistant : IDisposable
         var heard = text;
         var correction = "";
 
+        if (!pasted && PlaybackMark.IsAsked(text))
+        {
+            UserSaid?.Invoke(this, heard);
+            string mark;
+            try
+            {
+                Process.Start(new ProcessStartInfo(PlaybackMark.Link) { UseShellExecute = true })?.Dispose();
+                mark = "Sarıyorum.";
+            }
+            catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException)
+            {
+                mark = "Şu an açamadım.";
+            }
+
+            AssistantSaid?.Invoke(this, mark);
+            Report(AssistantState.Speaking, mark);
+            Say(mark);
+            await _speaker.WaitUntilDoneAsync(cancellationToken).ConfigureAwait(false);
+            Report(AssistantState.Idle, ReadyText);
+            return;
+        }
+
         // "İngilizce konuşalım" / "Türkçe konuşalım": dinleme, cevap ve ses o dile geçer (bkz. LanguageMode).
         if (!pasted && LanguageMode.Requested(text) is { } language)
         {
