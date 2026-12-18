@@ -43,21 +43,38 @@ public partial class PanelView : UserControl
     public PanelView()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) =>
+        // Görünüm modeli değişirse eskisinin olaylarından çıkılır; yoksa eski model kart sırasını ve odağı yönetmeyi sürdürür.
+        DataContextChanged += (_, change) =>
         {
-            if (DataContext is PanelViewModel model)
+            if (change.OldValue is PanelViewModel old)
+            {
+                old.HomeLayoutChanged -= OnHomeLayoutChanged;
+                old.PropertyChanged -= OnModelChanged;
+            }
+
+            if (change.NewValue is PanelViewModel model)
             {
                 TodayCards.Order = model.HomeOrder;
-                model.HomeLayoutChanged += (_, _) => TodayCards.Order = model.HomeOrder;
-                model.PropertyChanged += (_, e) =>
-                {
-                    if (e.PropertyName == nameof(PanelViewModel.IsPaletteOpen) && model.IsPaletteOpen)
-                    {
-                        Dispatcher.BeginInvoke(() => PaletteBox.Focus(), DispatcherPriority.Input);
-                    }
-                };
+                model.HomeLayoutChanged += OnHomeLayoutChanged;
+                model.PropertyChanged += OnModelChanged;
             }
         };
+    }
+
+    private void OnHomeLayoutChanged(object? sender, EventArgs e)
+    {
+        if (sender == DataContext && sender is PanelViewModel model)
+        {
+            TodayCards.Order = model.HomeOrder;
+        }
+    }
+
+    private void OnModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PanelViewModel.IsPaletteOpen) && sender is PanelViewModel { IsPaletteOpen: true })
+        {
+            Dispatcher.BeginInvoke(() => PaletteBox.Focus(), DispatcherPriority.Input);
+        }
     }
 
     private void OnPaletteKey(object sender, KeyEventArgs e)

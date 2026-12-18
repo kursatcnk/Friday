@@ -148,4 +148,21 @@ public sealed class PanelLayoutTests
         Assert.Equal(warning, outbound);
         Assert.Equal(calm, local);
     }
+
+    /// <summary>Görünüm modeli değişince eski modelin "ana ekran düzeni değişti" olayı kart sırasını hâlâ değiştiriyordu.</summary>
+    [Fact]
+    public void ReplacedModelNoLongerRearrangesTheCards()
+    {
+        var (order, expected) = UiHost.Run(() =>
+        {
+            var first = Panel();
+            var second = Panel();
+            var view = new PanelView { DataContext = first };
+            view.DataContext = second;
+            first.MoveHomeCardDownCommand.Execute(first.HomeCards[0]);
+            return (((CardFlowPanel)Named(view, "TodayCards")).Order, second.HomeOrder);
+        });
+
+        Assert.Equal(expected, order);
+    }
 }
