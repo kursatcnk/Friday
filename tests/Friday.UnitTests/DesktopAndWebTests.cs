@@ -88,7 +88,7 @@ public class TabTitleTests
     [InlineData("Trendyol - Bellek kullanımı - 1,2 GB", "Trendyol")]
     [InlineData("YouTube - Ses çalıyor", "YouTube - Ses çalıyor")]
     public void RemovesChromeMemorySuffix(string title, string expected) =>
-        Assert.Equal(expected, Desktop.CleanTitle(title));
+        Assert.Equal(expected, Friday.Infrastructure.Desktop.CleanTitle(title));
 }
 
 public class FocusedExtractionTests

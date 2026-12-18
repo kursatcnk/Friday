@@ -16,7 +16,7 @@ public sealed class OpenFileTests
     {
         var before = new Dictionary<IntPtr, string> { [1] = "Ödev teslimi - Classroom - Google Chrome", [2] = "Spotify" };
         var windows = new[] { Window(1, "chrome", "Ödev teslimi - Classroom - Google Chrome"), Window(2, "Spotify", "Spotify"), Window(3, "msedge", "Ödev.pdf - Microsoft Edge") };
-        Assert.Equal(3, (int)Desktop.OpenedFileWindow(windows, before, "Ödev.pdf")!.Handle);
+        Assert.Equal(3, (int)Friday.Infrastructure.Desktop.OpenedFileWindow(windows, before, "Ödev.pdf")!.Handle);
     }
 
     [Fact]
@@ -24,14 +24,14 @@ public sealed class OpenFileTests
     {
         var before = new Dictionary<IntPtr, string> { [1] = "Haberler - Microsoft Edge", [2] = "Ödev teslimi - Google Chrome" };
         var windows = new[] { Window(2, "chrome", "Ödev teslimi - Google Chrome"), Window(1, "msedge", "Ödev - Profil 1 - Microsoft Edge") };
-        Assert.Equal(1, (int)Desktop.OpenedFileWindow(windows, before, "Ödev.pdf")!.Handle);
+        Assert.Equal(1, (int)Friday.Infrastructure.Desktop.OpenedFileWindow(windows, before, "Ödev.pdf")!.Handle);
     }
 
     [Fact]
     public void FindsNothingWhenNoWindowAppeared()
     {
         var before = new Dictionary<IntPtr, string> { [1] = "Ödev teslimi - Google Chrome" };
-        Assert.Null(Desktop.OpenedFileWindow([Window(1, "chrome", "Ödev teslimi - Google Chrome")], before, "Ödev.pdf"));
+        Assert.Null(Friday.Infrastructure.Desktop.OpenedFileWindow([Window(1, "chrome", "Ödev teslimi - Google Chrome")], before, "Ödev.pdf"));
     }
 
     [Theory]

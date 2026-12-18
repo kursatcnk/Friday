@@ -169,8 +169,12 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- ================= Üst bilgi: sayfa adı, alt satırda durum ya da tarih; altında tam genişlikte ince çizgi ================= -->
-            <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
+            <!--
+                ================= Üst bilgi: sayfa adı, alt satırda durum ya da tarih; altında tam genişlikte ince çizgi =================
+                Alt satır boşken de yerini korur: sayfa değişince ya da Friday sohbette konuşmaya başlayınca başlık büyüyüp
+                içeriği aşağı itmez.
+            -->
+            <Border x:Name="PageHeader" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
                 <Grid Margin="{DynamicResource HeaderGutter}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -178,9 +182,23 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="{Binding PageTitle}" Style="{StaticResource PageTitle}"/>
-                        <DockPanel Margin="0,3,0,0" Visibility="{Binding PageSubtitle, Converter={StaticResource TextVisible}}">
-                            <Ellipse Width="6" Height="6" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="1,1,8,0"
-                                     Visibility="{Binding IsChat, Converter={StaticResource Visible}}"/>
+                        <DockPanel Margin="0,3,0,0">
+                            <!-- Durum noktası yalnızca sohbette ve yazının yanında; boş satırda tek başına durmaz. -->
+                            <Ellipse Width="6" Height="6" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="1,1,8,0">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsChat}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding PageSubtitle}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
                             <TextBlock Text="{Binding PageSubtitle}" Foreground="{DynamicResource MutedBrush}" FontSize="{StaticResource TextBody}" TextTrimming="CharacterEllipsis"/>
                         </DockPanel>
                     </StackPanel>

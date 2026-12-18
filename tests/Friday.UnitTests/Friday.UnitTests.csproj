@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <!-- Panel görünüm modeli (Friday.Desktop) WPF türleri kullanır. -->
+    <UseWPF>true</UseWPF>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,10 +19,14 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Friday.Core\Friday.Core.csproj" />
     <ProjectReference Include="..\..\src\Friday.Infrastructure\Friday.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Friday.Desktop\Friday.Desktop.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <!-- UseWPF bu iki örtük using'i kaldırır; dosya ve HTTP kullanan testler için geri eklenir. -->
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
   </ItemGroup>
 
   <ItemGroup>

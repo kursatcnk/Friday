@@ -32,6 +32,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Panel görünüm modelinin ve tasarım ölçülerinin testleri. -->
+    <InternalsVisibleTo Include="Friday.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Friday.Core\Friday.Core.csproj" />
     <ProjectReference Include="..\Friday.Infrastructure\Friday.Infrastructure.csproj" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
