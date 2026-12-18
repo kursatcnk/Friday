@@ -70,4 +70,84 @@ public sealed class PanelViewModelTests
         var titles = string.Join(", ", PanelViewModel.PageShortcuts.Select(item => item.Title));
         Assert.Contains($"Ctrl+1…{PanelViewModel.PageShortcuts.Count} sayfalar arasında geçer ({titles})", readme, StringComparison.Ordinal);
     }
+
+    // ---------- Gizlilik defteri ve saat ----------
+
+    /// <summary>Yerel saatle bir defter kaydı (makinenin saat dilimiyle).</summary>
+    private static LedgerEntry Entry(DateTime local, DataFlow flow, string category = "Pano") =>
+        new(new DateTimeOffset(local), flow, category, "ayrıntı");
+
+    [Fact]
+    public void LedgerShowsOnlyTodaysEntriesNewestFirst()
+    {
+        var panel = Panel();
+        panel.ShowLedger(
+        [
+            Entry(Noon.AddDays(-1).AddHours(11), DataFlow.Outbound, "Hava durumu"),
+            Entry(Noon.AddHours(-3), DataFlow.Local, "Mikrofon"),
+            Entry(Noon.AddHours(-2), DataFlow.Local)
+        ], Noon);
+
+        Assert.Equal(["10:00", "09:00"], panel.Ledger.Select(item => item.Time));
+        Assert.Equal(2, panel.LocalCount);
+        Assert.Equal(0, panel.OutboundCount);
+        Assert.Equal("Bugün 1 kayıt · ses kaydedilmedi", panel.MicrophoneSummary);
+    }
+
+    /// <summary>Eskiden boş liste sayıları sıfırlamıyordu: gün değişip defter yeniden yüklenince dünün sayıları kalıyordu.</summary>
+    [Fact]
+    public void EmptyLedgerResetsTheCounts()
+    {
+        var panel = Panel();
+        panel.ShowLedger([Entry(Noon, DataFlow.Outbound), Entry(Noon, DataFlow.Local, "Mikrofon")], Noon);
+        panel.ShowLedger([], Noon.AddDays(1));
+
+        Assert.Empty(panel.Ledger);
+        Assert.Equal(0, panel.LocalCount);
+        Assert.Equal(0, panel.OutboundCount);
+        Assert.Equal("Bugün açılmadı", panel.MicrophoneSummary);
+        Assert.Equal("Bugün henüz bir kayıt yok.", panel.LocalShareText);
+    }
+
+    /// <summary>Gece yarısından sonraki ilk kayıt "Bugünün defteri"ne dünün kayıtlarıyla birlikte eklenmemeli.</summary>
+    [Fact]
+    public void FirstEntryAfterMidnightStartsANewDay()
+    {
+        var panel = Panel();
+        panel.ShowLedger([Entry(Noon, DataFlow.Outbound), Entry(Noon.AddHours(11), DataFlow.Local, "Mikrofon")], Noon);
+        panel.AddLedger(Entry(Noon.AddHours(12).AddMinutes(5), DataFlow.Local));
+
+        Assert.Equal(["00:05"], panel.Ledger.Select(item => item.Time));
+        Assert.Equal(1, panel.LocalCount);
+        Assert.Equal(0, panel.OutboundCount);
+        Assert.Equal("Bugün açılmadı", panel.MicrophoneSummary);
+    }
+
+    [Fact]
+    public void ClockEmptiesYesterdaysLedgerAtMidnight()
+    {
+        var panel = Panel();
+        panel.ShowLedger([Entry(Noon, DataFlow.Outbound)], Noon);
+
+        panel.TickClock(Noon.AddHours(6));
+        Assert.Single(panel.Ledger);
+
+        panel.TickClock(Noon.AddHours(12).AddMinutes(1));
+        Assert.Empty(panel.Ledger);
+        Assert.Equal(0, panel.OutboundCount);
+    }
+
+    /// <summary>Sabah açılan pencere akşam hâlâ "Günaydın" diyordu; saat tıkladıkça selam ve tarih yeniden okunur.</summary>
+    [Fact]
+    public void ClockRefreshesTheGreetingAndTheDate()
+    {
+        var panel = Panel();
+        var changed = new List<string?>();
+        panel.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        panel.TickClock(DateTime.Now);
+
+        Assert.Contains(nameof(PanelViewModel.TimeGreeting), changed);
+        Assert.Contains(nameof(PanelViewModel.PageSubtitle), changed);
+    }
 }

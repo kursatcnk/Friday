@@ -811,24 +811,66 @@ public sealed partial class PanelViewModel : ObservableObject
         WeatherDetail = $"En yüksek {card.Max}° · en düşük {card.Min}° · yağış %{card.RainChance}";
     }
 
-    public void ShowLedger(IEnumerable<LedgerEntry> entries)
+    /// <summary>Gizlilik sayfasındaki defterin günü. Gün değişince dünün kayıtları "Bugünün defteri"nden ve sayılardan çıkar.</summary>
+    private DateOnly _ledgerDay = DateOnly.FromDateTime(DateTime.Now);
+
+    /// <summary>Açılışta bugünün kayıtları (eskiden yeniye gelir, en yenisi üstte gösterilir). Boş liste sayıları da sıfırlar.</summary>
+    public void ShowLedger(IEnumerable<LedgerEntry> entries, DateTime? now = null)
     {
+        _ledgerDay = DateOnly.FromDateTime(now ?? DateTime.Now);
         Ledger.Clear();
-        foreach (var entry in entries)
+        foreach (var entry in entries.Where(entry => LedgerDay(entry) == _ledgerDay).OrderBy(entry => entry.Time))
         {
-            AddLedger(entry);
+            Ledger.Insert(0, ToLedgerView(entry));
         }
+
+        RecountLedger();
     }
 
+    /// <summary>Friday çalışırken eklenen kayıt. Gece yarısından sonraki ilk kayıt defteri yeni güne taşır.</summary>
     public void AddLedger(LedgerEntry entry)
     {
-        Ledger.Insert(0, new LedgerView(entry.Time.ToString("HH:mm", Turkish), entry.Category, entry.Detail, entry.Flow == DataFlow.Outbound));
+        if (LedgerDay(entry) != _ledgerDay)
+        {
+            _ledgerDay = LedgerDay(entry);
+            Ledger.Clear();
+        }
+
+        Ledger.Insert(0, ToLedgerView(entry));
+        RecountLedger();
+    }
+
+    private static DateOnly LedgerDay(LedgerEntry entry) => DateOnly.FromDateTime(entry.Time.LocalDateTime);
+
+    private static LedgerView ToLedgerView(LedgerEntry entry) =>
+        new(entry.Time.LocalDateTime.ToString("HH:mm", Turkish), entry.Category, entry.Detail, entry.Flow == DataFlow.Outbound);
+
+    private void RecountLedger()
+    {
         LocalCount = Ledger.Count(item => !item.IsOutbound);
         OutboundCount = Ledger.Count(item => item.IsOutbound);
-        var microphone = Ledger.Where(item => item.Category == "Mikrofon").ToList();
-        MicrophoneSummary = microphone.Count == 0
+        var microphone = Ledger.Count(item => item.Category == "Mikrofon");
+        MicrophoneSummary = microphone == 0
             ? "Bugün açılmadı"
-            : $"Bugün {microphone.Count} kayıt · ses kaydedilmedi";
+            : $"Bugün {microphone} kayıt · ses kaydedilmedi";
+    }
+
+    /// <summary>
+    /// Saat ilerledikçe değişen yazılar: selam (günaydın → iyi akşamlar), başlıktaki tarih ve gece yarısında defterin günü.
+    /// Uygulamanın beş dakikalık saatinden ve Bugün ekranı yenilenirken çağrılır; eskiden bunlar yalnızca sayfa ya da
+    /// ayar değişince güncelleniyordu, sabah açılan pencere akşam hâlâ "Günaydın" diyordu.
+    /// </summary>
+    public void TickClock(DateTime now)
+    {
+        OnPropertyChanged(nameof(TimeGreeting));
+        OnPropertyChanged(nameof(PageSubtitle));
+        var today = DateOnly.FromDateTime(now);
+        if (today != _ledgerDay)
+        {
+            _ledgerDay = today;
+            Ledger.Clear();
+            RecountLedger();
+        }
     }
 
     // ---------- Komutlar ----------

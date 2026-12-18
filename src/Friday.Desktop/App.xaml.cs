@@ -904,10 +904,24 @@ public sealed partial class App : Application, IDisposable
         tools.Calendar.Changed += (_, _) => Ui(ShowPlan);
         ShowPlan();
         var planClock = new DispatcherTimer { Interval = TimeSpan.FromMinutes(5) };
+        var shownDay = DateOnly.FromDateTime(DateTime.Now);
         planClock.Tick += (_, _) =>
         {
             ShowPlan();
             ShowSummary();
+            // Selam ve başlıktaki tarih saatle değişir; gece yarısından sonra "yarın 09:00" gibi gün sözleri, alışkanlıkların
+            // bugünkü işaretleri ve notların saatleri de yeni güne göre yeniden yazılır.
+            panel.TickClock(DateTime.Now);
+            var today = DateOnly.FromDateTime(DateTime.Now);
+            if (today != shownDay)
+            {
+                shownDay = today;
+                ShowToday();
+                panel.ShowNotes(notes.All);
+                panel.ShowTodos(todos.Visible(DateTime.Now));
+                panel.ShowHabits(habitBook.Habits, today);
+                panel.ShowSpending(expenses, DateTime.Now);
+            }
         };
         planClock.Start();
         ShowToday();
