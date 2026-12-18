@@ -177,4 +177,18 @@ public sealed class PanelViewModelTests
         Assert.Equal("Doktor", panel.NextUpText);
         Assert.Equal("2 sa sonra", panel.NextUpLeft);
     }
+
+    // ---------- Beyin ----------
+
+    [Fact]
+    public void BrainMarksARequestThatLeftTheComputer()
+    {
+        var panel = Panel();
+        panel.OnTurnTraced(new TurnTrace(Noon, "Hava nasıl?", "Hızlı yol", [], 120, 480, ["open-meteo.com"]));
+        Assert.False(panel.BrainLast!.IsPrivate);
+        Assert.StartsWith("İnternete çıktı", panel.BrainLast.Privacy, StringComparison.Ordinal);
+
+        panel.OnTurnTraced(new TurnTrace(Noon, "Saat kaç?", "Hızlı yol", [], 40, 90, []));
+        Assert.True(panel.BrainLast!.IsPrivate);
+    }
 }

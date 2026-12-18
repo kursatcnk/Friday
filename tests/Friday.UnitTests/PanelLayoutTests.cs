@@ -62,4 +62,90 @@ public sealed class PanelLayoutTests
 
         Assert.True(greeting < intro, $"selam {greeting:0} px, tanışma {intro:0} px");
     }
+
+    private static int PageNumber(string title) =>
+        PanelViewModel.PageShortcuts.Select((item, index) => (item.Title, Number: index + 1)).First(item => item.Title == title).Number;
+
+    private static Color BrushColor(object brush) => ((SolidColorBrush)brush).Color;
+
+    [Fact]
+    public void EmptyLedgerExplainsWhatWillAppear()
+    {
+        var (empty, filled) = UiHost.Run(() =>
+        {
+            var panel = Panel();
+            var view = new PanelView { DataContext = panel };
+            panel.ShowPage(PageNumber("Gizlilik"));
+            panel.ShowLedger([]);
+            UiHost.Layout(view);
+            var before = Named(view, "LedgerEmpty").Visibility;
+            panel.AddLedger(new LedgerEntry(DateTimeOffset.Now, DataFlow.Local, "Pano", "Panodaki yazı okundu"));
+            UiHost.Layout(view);
+            return (before, Named(view, "LedgerEmpty").Visibility);
+        });
+
+        Assert.Equal(Visibility.Visible, empty);
+        Assert.Equal(Visibility.Collapsed, filled);
+    }
+
+    /// <summary>Boş hafıza mesajı listenin üstünde boş bir satır bırakıyordu.</summary>
+    [Fact]
+    public void EmptyMemoryNoticeTakesNoSpace()
+    {
+        var (empty, shown) = UiHost.Run(() =>
+        {
+            var panel = Panel();
+            var view = new PanelView { DataContext = panel };
+            panel.ShowPage(PageNumber("Hafıza"));
+            UiHost.Layout(view);
+            var before = Named(view, "MemoryNotice").Visibility;
+            panel.MemoryMessage = "3 bilgi aktarıldı.";
+            UiHost.Layout(view);
+            return (before, Named(view, "MemoryNotice").Visibility);
+        });
+
+        Assert.Equal(Visibility.Collapsed, empty);
+        Assert.Equal(Visibility.Visible, shown);
+    }
+
+    /// <summary>Kenar çubuğundaki durum yazısı tek satırda kesiliyordu; iki satıra kadar sarar, daha fazlasına büyümez.</summary>
+    [Fact]
+    public void SidebarStatusWrapsToTwoLines()
+    {
+        var (shortHeight, longHeight) = UiHost.Run(() =>
+        {
+            var panel = Panel();
+            var view = new PanelView { DataContext = panel };
+            UiHost.Layout(view);
+            var status = Named(view, "SidebarStatus");
+            var single = status.ActualHeight;
+            panel.StatusText = "Dinliyorum… Bitirmek için Ctrl+Alt+F tuşlarına yeniden bas ya da sus; bir saniye sessizlikte biter.";
+            UiHost.Layout(view);
+            return (single, status.ActualHeight);
+        });
+
+        Assert.True(longHeight > shortHeight * 1.5, $"tek satır {shortHeight:0.#} px, uzun yazı {longHeight:0.#} px");
+        Assert.True(longHeight <= 32.5, $"uzun yazı {longHeight:0.#} px");
+    }
+
+    /// <summary>Beyin sayfası internete çıkan isteği de yeşil yazıyordu; Yetenekler'deki kart gibi uyarı rengiyle yazmalı.</summary>
+    [Fact]
+    public void BrainPageColorsARequestThatLeftTheComputer()
+    {
+        var (outbound, local, warning, calm) = UiHost.Run(() =>
+        {
+            var panel = Panel();
+            var page = new BrainPage { DataContext = panel };
+            panel.OnTurnTraced(new TurnTrace(DateTime.Now, "Hava nasıl?", "Hızlı yol", [], 120, 480, ["open-meteo.com"]));
+            UiHost.Layout(page);
+            var text = (TextBlock)page.FindName("LastPrivacy");
+            var first = BrushColor(text.Foreground);
+            panel.OnTurnTraced(new TurnTrace(DateTime.Now, "Saat kaç?", "Hızlı yol", [], 40, 90, []));
+            UiHost.Layout(page);
+            return (first, BrushColor(text.Foreground), BrushColor(page.FindResource("WarningBrush")), BrushColor(page.FindResource("CalmBrush")));
+        });
+
+        Assert.Equal(warning, outbound);
+        Assert.Equal(calm, local);
+    }
 }

@@ -126,8 +126,10 @@
                         Visibility="{Binding Compact, RelativeSource={RelativeSource AncestorType=local:PanelView}, Converter={StaticResource Hidden}}">
                     <StackPanel>
                         <DockPanel>
-                            <Ellipse Style="{StaticResource StatusDot}" Width="6" Height="6" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="0,1,9,0"/>
-                            <TextBlock Text="{Binding StatusText}" FontSize="{StaticResource TextCaption}" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis"/>
+                            <Ellipse Style="{StaticResource StatusDot}" Width="6" Height="6" Fill="{Binding StateBrush}" VerticalAlignment="Top" Margin="0,5,9,0"/>
+                            <!-- Durum iki satıra kadar sarar ("Dinliyorum… Ctrl+Alt+F ile bitir" gibi yazılar tek satırda kesiliyordu). -->
+                            <TextBlock x:Name="SidebarStatus" Text="{Binding StatusText}" FontSize="{StaticResource TextCaption}" Foreground="{DynamicResource MutedBrush}"
+                                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="16" LineStackingStrategy="BlockLineHeight" MaxHeight="32"/>
                         </DockPanel>
                         <TextBlock Style="{StaticResource Caption}" FontSize="{StaticResource TextMicro}" Margin="15,5,0,0" TextTrimming="CharacterEllipsis">
                             <Run Text="{Binding SelectedHotkey, Mode=OneWay}"/><Run Text=" konuş"/>
@@ -1041,7 +1043,8 @@
                     <Grid Grid.Row="3">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding HasImport, Converter={StaticResource Hidden}}">
                             <StackPanel>
-                                <TextBlock Text="{Binding MemoryMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="{StaticResource TextCaption}" Margin="2,2,0,10"/>
+                                <TextBlock x:Name="MemoryNotice" Text="{Binding MemoryMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="{StaticResource TextCaption}" Margin="2,2,0,10"
+                                           TextWrapping="Wrap" Visibility="{Binding MemoryMessage, Converter={StaticResource TextVisible}}"/>
                                 <!-- Bilgiler çoğalınca süzme kutusu: yazdıkça liste daralır. -->
                                 <Grid Margin="0,0,0,6" MaxWidth="320" HorizontalAlignment="Left" Visibility="{Binding HasManyMemories, Converter={StaticResource Visible}}">
                                     <TextBox Style="{StaticResource SearchField}" Text="{Binding MemoryFilter, UpdateSourceTrigger=PropertyChanged}" Width="320" local:Field.Placeholder="Hafızada ara"/>
@@ -1141,13 +1144,29 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <StackPanel Margin="0,0,0,24" MaxWidth="980" HorizontalAlignment="Left">
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="{StaticResource TextBody}" LineHeight="20">
-                            <Run Text="Mikrofon:"/> <Run Text="{Binding MicrophoneSummary, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
-                            <Run Text="  ·  Bilgisayarda kalan:"/> <Run Text="{Binding LocalCount, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
-                            <Run Text="  ·  Dışarı giden:"/> <Run Text="{Binding OutboundCount, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
-                        </TextBlock>
+                        <!-- Özet: bugünün üç sayısı yan yana (dar pencerede alt alta sarar). -->
+                        <WrapPanel x:Name="PrivacyStats">
+                            <Border Style="{StaticResource Stat}" Margin="0,0,40,12" MinWidth="140">
+                                <StackPanel>
+                                    <TextBlock Text="Bilgisayarında kalan" Style="{StaticResource Caption}"/>
+                                    <TextBlock Text="{Binding LocalCount}" Style="{StaticResource StatValue}" Foreground="{DynamicResource CalmBrush}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Stat}" Margin="0,0,40,12" MinWidth="140">
+                                <StackPanel>
+                                    <TextBlock Text="Dışarı giden" Style="{StaticResource Caption}"/>
+                                    <TextBlock Text="{Binding OutboundCount}" Style="{StaticResource StatValue}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Stat}" Margin="0,0,40,12" MinWidth="140">
+                                <StackPanel>
+                                    <TextBlock Text="Mikrofon" Style="{StaticResource Caption}"/>
+                                    <TextBlock Text="{Binding MicrophoneSummary}" Style="{StaticResource Lead}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
                         <!-- Bugünkü kayıtların ne kadarı bilgisayarda kaldı: yeşil yerel, turuncu dışarı giden. Dar pencerede kısalır. -->
-                        <Grid Margin="0,14,0,8">
+                        <Grid Margin="0,10,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" MaxWidth="520"/>
                                 <ColumnDefinition Width="0"/>
@@ -1169,6 +1188,10 @@
                     <Border Grid.Row="1" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="0,16,0,6">
                         <TextBlock Text="Bugünün defteri" Style="{StaticResource SectionTitle}"/>
                     </Border>
+                    <!-- Boş defter: neyin kaydedileceğini söyler; boş bir alan bırakmaz. -->
+                    <TextBlock x:Name="LedgerEmpty" Grid.Row="2" Style="{StaticResource Body}" MaxWidth="640" HorizontalAlignment="Left" Margin="0,6,0,0"
+                               Visibility="{Binding Ledger.Count, Converter={StaticResource ZeroVisible}}"
+                               Text="Bugün henüz bir kayıt yok. Mikrofon açıldığında, Friday ekrana ya da panoya baktığında ve bilgisayardan bir istek çıktığında burada saatiyle görünür."/>
                     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding Ledger}">
                             <ItemsControl.ItemTemplate>

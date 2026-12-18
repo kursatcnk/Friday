@@ -52,7 +52,19 @@
                         <TextBlock Style="{StaticResource Caption}" Text="   ·   Toplam " VerticalAlignment="Center"/>
                         <TextBlock Text="{Binding Total}" FontSize="{StaticResource TextCaption}" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center"/>
                         <TextBlock Style="{StaticResource Caption}" Text="   ·   " VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding Privacy}" FontSize="{StaticResource TextCaption}" Foreground="{DynamicResource CalmBrush}" VerticalAlignment="Center"/>
+                        <!-- İnternete çıkan istek uyarı renginde; yalnızca bilgisayarda kalan istek yeşil (Yetenekler'deki kartla aynı). -->
+                        <TextBlock x:Name="LastPrivacy" Text="{Binding Privacy}" FontSize="{StaticResource TextCaption}" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPrivate}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource CalmBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </WrapPanel>
                     <!-- Adımlar: zaman, tür ve açıklama hizalı sütunlarda. -->
                     <ItemsControl ItemsSource="{Binding Steps}" Grid.IsSharedSizeScope="True">
