@@ -118,7 +118,10 @@ public sealed partial class PanelViewModel
                     group = title;
                 }
 
-                ChatList.Add(new ChatItemView(chat.Id, chat.Title, When(chat.Updated.LocalDateTime, now), "", chat.Pinned) { IsCurrent = chat.Id == current });
+                ChatList.Add(new ChatItemView(chat.Id, chat.Title, When(chat.Updated.LocalDateTime, now, underDayGroup: !chat.Pinned), "", chat.Pinned)
+                {
+                    IsCurrent = chat.Id == current
+                });
             }
 
             ChatListEmpty = store.Count == 0 ? "Henüz sohbet yok. Konuştukların burada ayrı sohbetler olarak durur." : "";
@@ -320,10 +323,14 @@ public sealed partial class PanelViewModel
         _ => "Daha eski"
     };
 
-    private static string When(DateTime time, DateTime now) => (now.Date - time.Date).Days switch
+    /// <summary>
+    /// Sohbetin listede görünen zamanı. Tarih gruplarında ("Dün" başlığının altında) aynı sözü satırda tekrarlamak yerine
+    /// saat yazılır; sabitlenenlerde ve arama sonuçlarında başlık gün söylemediği için "Dün" kalır.
+    /// </summary>
+    internal static string When(DateTime time, DateTime now, bool underDayGroup = false) => (now.Date - time.Date).Days switch
     {
         0 => time.ToString("HH:mm", CultureInfo.InvariantCulture),
-        1 => "Dün",
+        1 => underDayGroup ? time.ToString("HH:mm", CultureInfo.InvariantCulture) : "Dün",
         < 7 => time.ToString("dddd", Turkish),
         _ => time.ToString("d MMM", Turkish)
     };
