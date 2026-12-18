@@ -69,7 +69,10 @@ public sealed class CardFlowPanel : Panel
         set => SetValue(TwoColumnsFromProperty, value);
     }
 
-    /// <summary>Görünecek kartların anahtarları, sırasıyla. Boşsa XAML'deki sıra kullanılır. "intro" her zaman en üsttedir.</summary>
+    /// <summary>
+    /// Görünecek kartların anahtarları, sırasıyla. Boşsa XAML'deki sıra kullanılır. "intro" (tanışma) bu sıraya bağlı
+    /// değildir: selam kartı en üstteyse onun hemen altına, değilse en üste konur.
+    /// </summary>
     public IReadOnlyList<string> Order
     {
         get => _order;
@@ -137,8 +140,11 @@ public sealed class CardFlowPanel : Panel
         return finalSize;
     }
 
-    /// <summary>Gösterilecek kartlar sırasıyla: önce "intro" (görünürse), sonra Order'daki anahtarlar.</summary>
-    private List<UIElement> Shown()
+    /// <summary>
+    /// Gösterilecek kartlar sırasıyla: Order'daki anahtarlar, araya "intro" (görünürse). Tanışma kartı eskiden selamın
+    /// üstüne çıkıyordu; ilk açılışta sayfa "Tanışalım" ile başlıyor, "Günaydın" onun altında kalıyordu.
+    /// </summary>
+    internal List<UIElement> Shown()
     {
         var children = InternalChildren.Cast<UIElement>().Where(child => child.Visibility != Visibility.Collapsed).ToList();
         if (_order.Count == 0)
@@ -146,12 +152,14 @@ public sealed class CardFlowPanel : Panel
             return children;
         }
 
-        var shown = children.Where(child => GetKey(child) == "intro").ToList();
+        var shown = new List<UIElement>();
         foreach (var key in _order)
         {
             shown.AddRange(children.Where(child => GetKey(child) == key));
         }
 
+        var intro = children.Where(child => GetKey(child) == "intro").ToList();
+        shown.InsertRange(shown.Count > 0 && GetKey(shown[0]) == "greeting" ? 1 : 0, intro);
         return shown;
     }
 }

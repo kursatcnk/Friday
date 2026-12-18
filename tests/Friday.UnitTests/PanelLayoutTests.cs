@@ -46,4 +46,20 @@ public sealed class PanelLayoutTests
         Assert.All(heights, height => Assert.True(Math.Abs(height.Height - heights[0].Height) < 0.5,
             $"{height.Page}: {height.Height:0.#} px, Bugün: {heights[0].Height:0.#} px"));
     }
+
+    /// <summary>İlk açılışta sayfa "Tanışalım" ile başlıyor, selam onun altında kalıyordu.</summary>
+    [Fact]
+    public void IntroCardSitsUnderTheGreeting()
+    {
+        var (greeting, intro) = UiHost.Run(() =>
+        {
+            var view = new PanelView { DataContext = Panel(new FridaySettings { UserName = "" }) };
+            UiHost.Layout(view);
+            var cards = (CardFlowPanel)Named(view, "TodayCards");
+            double Top(string key) => cards.Children.Cast<UIElement>().First(card => CardFlowPanel.GetKey(card) == key).TranslatePoint(default, cards).Y;
+            return (Top("greeting"), Top("intro"));
+        });
+
+        Assert.True(greeting < intro, $"selam {greeting:0} px, tanışma {intro:0} px");
+    }
 }

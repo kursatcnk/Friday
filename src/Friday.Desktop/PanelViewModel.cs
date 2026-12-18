@@ -754,11 +754,29 @@ public sealed partial class PanelViewModel : ObservableObject
             return;
         }
 
-        var left = at - now;
-        NextUpLeft = left <= TimeSpan.Zero ? "şimdi"
-            : left < TimeSpan.FromMinutes(1) ? "1 dk içinde"
-            : left < TimeSpan.FromHours(1) ? $"{Math.Ceiling(left.TotalMinutes):0} dk sonra"
-            : $"{(int)left.TotalHours} sa {left.Minutes} dk sonra";
+        NextUpLeft = LeftText(at - now);
+    }
+
+    /// <summary>
+    /// Kalan süre, kısa ve yukarı yuvarlanmış dakikayla: "şimdi", "41 dk sonra", "2 sa sonra" (tam saatte "0 dk" yazılmaz),
+    /// "2 sa 5 dk sonra". 59,5 dakika "60 dk" değil "1 sa" olur.
+    /// </summary>
+    internal static string LeftText(TimeSpan left)
+    {
+        if (left <= TimeSpan.Zero)
+        {
+            return "şimdi";
+        }
+
+        if (left < TimeSpan.FromMinutes(1))
+        {
+            return "1 dk içinde";
+        }
+
+        var minutes = (int)Math.Ceiling(left.TotalMinutes);
+        return minutes < 60 ? $"{minutes} dk sonra"
+            : minutes % 60 == 0 ? $"{minutes / 60} sa sonra"
+            : $"{minutes / 60} sa {minutes % 60} dk sonra";
     }
 
     public ObservableCollection<ScreenTimeRow> ScreenTimeRows { get; } = [];

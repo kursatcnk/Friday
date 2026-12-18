@@ -150,4 +150,31 @@ public sealed class PanelViewModelTests
         Assert.Contains(nameof(PanelViewModel.TimeGreeting), changed);
         Assert.Contains(nameof(PanelViewModel.PageSubtitle), changed);
     }
+
+    // ---------- Kalan süre ----------
+
+    [Theory]
+    [InlineData(0, "şimdi")]
+    [InlineData(30, "1 dk içinde")]
+    [InlineData(41 * 60, "41 dk sonra")]
+    [InlineData((59 * 60) + 30, "1 sa sonra")]
+    [InlineData(2 * 3600, "2 sa sonra")]
+    [InlineData((2 * 3600) + (5 * 60), "2 sa 5 dk sonra")]
+    [InlineData((2 * 3600) + (4 * 60) + 10, "2 sa 5 dk sonra")]
+    public void TimeLeftReadsNaturally(int seconds, string expected) =>
+        Assert.Equal(expected, PanelViewModel.LeftText(TimeSpan.FromSeconds(seconds)));
+
+    /// <summary>"Sıradaki" satırı tam saatte "2 sa 0 dk sonra" yazıyordu.</summary>
+    [Fact]
+    public void NextUpCountsDownWithoutAZeroMinute()
+    {
+        var panel = Panel();
+        var due = DateTime.Now.AddHours(3);
+        panel.ShowToday([new Reminder("r1", due, "doktor", DateTime.Now)], []);
+
+        panel.TickNextUp(due.AddHours(-2));
+
+        Assert.Equal("Doktor", panel.NextUpText);
+        Assert.Equal("2 sa sonra", panel.NextUpLeft);
+    }
 }
