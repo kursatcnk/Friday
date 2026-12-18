@@ -128,7 +128,10 @@
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="Arayüz boyutu" FontWeight="SemiBold"/>
-                            <TextBlock Style="{StaticResource Hint}" Text="Yazılar ve kartlar birlikte büyür ya da küçülür. Kısayollar: Ctrl+1…7 sayfalar arasında geçer, Esc düzenlemeyi kapatır." Margin="0,2,0,8"/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,8">
+                                <Run Text="Yazılar ve kartlar birlikte büyür ya da küçülür."/>
+                                <Run Text="{x:Static local:PanelViewModel.ShortcutHint}"/>
+                            </TextBlock>
                             <ListBox AutomationProperties.Name="Arayüz boyutu" Style="{StaticResource Pills}" ItemsSource="{Binding ScaleOptions}" SelectedItem="{Binding SelectedScale}"/>
                         </StackPanel>
                     </StackPanel>

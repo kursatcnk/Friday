@@ -96,16 +96,37 @@ public sealed partial class PanelViewModel
 
     private static string ScaleName(double value) => value switch { < 0.95 => "Küçük", > 1.18 => "Çok büyük", > 1.05 => "Büyük", _ => "Normal" };
 
-    /// <summary>Ctrl+1…8: Bugün, Sohbet, Ritim, Hafıza, Rutinler, Gizlilik, Ayarlar, Yetenekler.</summary>
+    /// <summary>
+    /// Ctrl+rakam kısayollarının tek listesi: sıradaki yeri tuşudur (1 Bugün … 8 Yetenekler). Pencere, Ayarlar'daki ipucu ve
+    /// gezinme buradan okur; eskiden ipucu "1…7" derken pencere sekiz sayfa açıyordu.
+    /// </summary>
+    public static IReadOnlyList<(string Title, string Page)> PageShortcuts { get; } =
+    [
+        ("Bugün", "today"), ("Sohbet", "chat"), ("Ritim", "rhythm"), ("Hafıza", "memory"),
+        ("Rutinler", "routines"), ("Gizlilik", "privacy"), ("Ayarlar", "settings"), ("Yetenekler", "skills")
+    ];
+
+    /// <summary>Ayarlar › Görünüm'deki kısayol satırı.</summary>
+    public static string ShortcutHint { get; } =
+        $"Kısayollar: Ctrl+1…{PageShortcuts.Count} sayfalar arasında geçer ("
+        + string.Join(", ", PageShortcuts.Select((shortcut, index) => $"{index + 1} {shortcut.Title}"))
+        + "), Ctrl+K komutları açar, Esc düzenlemeyi kapatır.";
+
+    /// <summary>Ctrl+rakam: <see cref="PageShortcuts"/> sırasıyla. Listede olmayan rakam sayfayı değiştirmez.</summary>
     public void ShowPage(int number)
     {
-        var page = number switch { 2 => "chat", 3 => "rhythm", 4 => "memory", 5 => "routines", 7 => "settings", 8 => "skills", _ => "" };
-        GoTo(page);
-        if (number == 1)
+        if (number < 1 || number > PageShortcuts.Count)
+        {
+            return;
+        }
+
+        var page = PageShortcuts[number - 1].Page;
+        GoTo(page is "today" or "privacy" ? "" : page);
+        if (page == "today")
         {
             IsToday = true;
         }
-        else if (number == 6)
+        else if (page == "privacy")
         {
             IsPrivacy = true;
         }

@@ -35,7 +35,7 @@ public sealed partial class MainWindow : Window, IDisposable
     public void ApplyScale(double scale) =>
         Panel.LayoutTransform = Math.Abs(scale - 1) < 0.01 ? Transform.Identity : new ScaleTransform(scale, scale);
 
-    /// <summary>Ctrl+1…7 sayfalar arasında geçer; Esc ana ekran düzenlemesini kapatır.</summary>
+    /// <summary>Ctrl+1…8 sayfalar arasında geçer (bkz. PanelViewModel.PageShortcuts); Esc ana ekran düzenlemesini kapatır.</summary>
     private void OnShortcut(object sender, KeyEventArgs e)
     {
         if (DataContext is not PanelViewModel model)
@@ -55,7 +55,7 @@ public sealed partial class MainWindow : Window, IDisposable
             model.UndoLast(redo: e.Key == Key.Y);
             e.Handled = true;
         }
-        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is >= Key.D1 and <= Key.D8)
+        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key >= Key.D1 && e.Key < Key.D1 + PanelViewModel.PageShortcuts.Count)
         {
             model.ShowPage(e.Key - Key.D0);
             e.Handled = true;
