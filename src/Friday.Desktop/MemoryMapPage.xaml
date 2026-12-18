@@ -6,9 +6,9 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="{DynamicResource PageGutter}" MaxWidth="1180" HorizontalAlignment="Left">
             <DockPanel Margin="0,0,0,16">
-                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding ToggleMemoryMapCommand}" VerticalAlignment="Top" Margin="16,0,0,0">
+                <Button AutomationProperties.Name="Liste olarak gör" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding ToggleMemoryMapCommand}" VerticalAlignment="Top" Margin="16,0,0,0">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8FD;" FontSize="12" Margin="0,0,8,0"/>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8FD;" FontSize="{StaticResource IconS}" Margin="0,0,8,0"/>
                         <TextBlock Text="Liste olarak gör"/>
                     </StackPanel>
                 </Button>
@@ -46,12 +46,12 @@
                             </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type local:MapNodeView}">
-                                    <Border x:Name="Node" Width="150" Height="54" CornerRadius="6" BorderThickness="1"
+                                    <Border x:Name="Node" Width="150" Height="54" CornerRadius="{StaticResource RadiusContainer}" BorderThickness="1"
                                             BorderBrush="{DynamicResource LineStrongBrush}" Background="{DynamicResource SurfaceRaisedBrush}">
                                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                            <TextBlock x:Name="Title" Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center"
+                                            <TextBlock x:Name="Title" Text="{Binding Name}" FontWeight="SemiBold" FontSize="{StaticResource TextBody}" HorizontalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis" MaxWidth="132"/>
-                                            <TextBlock x:Name="Facts" Text="{Binding Count}" FontSize="11" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center"/>
+                                            <TextBlock x:Name="Facts" Text="{Binding Count}" FontSize="{StaticResource TextMicro}" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
                                     <DataTemplate.Triggers>
@@ -92,15 +92,18 @@
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Text}" FontSize="13" TextWrapping="Wrap" LineHeight="19" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Text}" FontSize="{StaticResource TextBody}" TextWrapping="Wrap" LineHeight="19" VerticalAlignment="Center"/>
                                                 <Button x:Name="Forget" Grid.Column="1" Style="{StaticResource IconButton}" ToolTip="Unut" Margin="6,0,-6,0" Padding="6" Opacity="0.4"
                                                         Command="{Binding DataContext.ForgetMemoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding Id}">
-                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="10"/>
+                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="{StaticResource IconXS}"/>
                                                 </Button>
                                             </Grid>
                                             <DataTemplate.Triggers>
                                                 <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Forget" Property="Opacity" Value="1"/>
+                                                </Trigger>
+                                                <Trigger SourceName="Row" Property="IsKeyboardFocusWithin" Value="True">
                                                     <Setter TargetName="Forget" Property="Opacity" Value="1"/>
                                                 </Trigger>
                                             </DataTemplate.Triggers>

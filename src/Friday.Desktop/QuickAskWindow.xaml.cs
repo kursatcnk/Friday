@@ -116,7 +116,6 @@ public partial class QuickAskWindow : Window
     private void Filter()
     {
         var query = Input.Text.Trim().ToLower(Turkish);
-        Placeholder.Visibility = Input.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         var matches = (query.Length == 0
                 ? _all
                 : _all.Where(item => item.Text.ToLower(Turkish).Contains(query, StringComparison.Ordinal)))

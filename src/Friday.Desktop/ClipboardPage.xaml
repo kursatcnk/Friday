@@ -25,17 +25,11 @@
                 <DockPanel Margin="0,0,0,8">
                     <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="Tümünü temizle" Margin="8,0,0,0"
                             Command="{Binding ClearClipsCommand}" Visibility="{Binding ClipsEmpty, Converter={StaticResource Hidden}}"/>
-                    <Grid>
-                        <TextBox x:Name="Search" Text="{Binding ClipQuery, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Pano geçmişinde ara"
-                                 ToolTip="Metinde ya da türde ara (ör. bağlantı, e-posta)" Padding="30,6,10,6"/>
-                        <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="11" Foreground="{DynamicResource FaintBrush}" Margin="11,0,0,0"
-                                   HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <TextBlock Text="Ara: metin, bağlantı, e-posta…" Foreground="{DynamicResource FaintBrush}" IsHitTestVisible="False"
-                                   VerticalAlignment="Center" Margin="31,0,0,0" TextTrimming="CharacterEllipsis"
-                                   Visibility="{Binding ClipQuery, Converter={StaticResource TextHidden}}"/>
-                    </Grid>
+                    <TextBox x:Name="Search" Style="{StaticResource SearchField}" Text="{Binding ClipQuery, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="Pano geçmişinde ara" local:Field.Placeholder="Ara: metin, bağlantı, e-posta…"
+                             ToolTip="Metinde ya da türde ara (ör. bağlantı, e-posta)"/>
                 </DockPanel>
-                <TextBlock Text="{Binding ClipMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="12" Margin="0,4,0,4"
+                <TextBlock Text="{Binding ClipMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="{StaticResource TextCaption}" Margin="0,4,0,4"
                            Visibility="{Binding ClipMessage, Converter={StaticResource TextVisible}}"/>
                 <TextBlock Style="{StaticResource Body}" Margin="0,12,0,0"
                            Visibility="{Binding ClipsEmpty, Converter={StaticResource Visible}}"
@@ -64,33 +58,36 @@
                                                 Visibility="{Binding IsLink, Converter={StaticResource Visible}}"
                                                 Command="{Binding DataContext.OpenClipCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding Text}">
-                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8A7;" FontSize="12"/>
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8A7;" FontSize="{StaticResource IconS}"/>
                                         </Button>
                                         <Button Style="{StaticResource IconButton}" ToolTip="Panoya kopyala" Width="28" Height="28" Padding="0"
                                                 Command="{Binding DataContext.CopyClipCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding Text}">
-                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8C8;" FontSize="12"/>
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8C8;" FontSize="{StaticResource IconS}"/>
                                         </Button>
                                         <Button Style="{StaticResource IconButton}" ToolTip="Telefona gönder (QR)" Width="28" Height="28" Padding="0"
                                                 Command="{Binding DataContext.PhoneClipCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding Text}">
-                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8EA;" FontSize="12"/>
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8EA;" FontSize="{StaticResource IconS}"/>
                                         </Button>
                                         <Button Style="{StaticResource IconButton}" ToolTip="Not al" Width="28" Height="28" Padding="0"
                                                 Command="{Binding DataContext.NoteClipCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding Text}">
-                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE70B;" FontSize="12"/>
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE70B;" FontSize="{StaticResource IconS}"/>
                                         </Button>
                                         <Button Style="{StaticResource IconButton}" ToolTip="Geçmişten sil" Width="28" Height="28" Padding="0"
                                                 Command="{Binding DataContext.RemoveClipCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding Text}">
-                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="12"/>
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="{StaticResource IconS}"/>
                                         </Button>
                                     </StackPanel>
                                 </Grid>
                             </Border>
                             <DataTemplate.Triggers>
                                 <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Actions" Property="Opacity" Value="1"/>
+                                </Trigger>
+                                <Trigger SourceName="Row" Property="IsKeyboardFocusWithin" Value="True">
                                     <Setter TargetName="Actions" Property="Opacity" Value="1"/>
                                 </Trigger>
                             </DataTemplate.Triggers>

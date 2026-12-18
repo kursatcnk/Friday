@@ -7,18 +7,18 @@
             <Setter Property="Padding" Value="0,18,0,26"/>
         </Style>
         <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource Body}">
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="{StaticResource TextCaption}"/>
             <Setter Property="Margin" Value="0,2,0,0"/>
         </Style>
         <Style x:Key="CategoryLink" TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingInset}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root" Background="Transparent" CornerRadius="4" Padding="10,6">
-                            <ContentPresenter HorizontalAlignment="Left" TextElement.FontSize="13"/>
+                        <Border x:Name="Root" Background="Transparent" CornerRadius="{StaticResource RadiusControl}" Padding="10,6">
+                            <ContentPresenter HorizontalAlignment="Left" TextElement.FontSize="{StaticResource TextBody}"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -86,11 +86,7 @@
 
         <!-- Solda arama ve bölümler: Windows Ayarlar gibi dikey bir liste. -->
         <Grid Style="{StaticResource SearchSlot}">
-            <TextBox x:Name="SearchBox" Padding="30,6,10,6" FontSize="12.5" TextChanged="OnSearch" AutomationProperties.Name="Ayarlarda ara"/>
-            <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="11" Foreground="{DynamicResource FaintBrush}" Margin="11,0,0,0"
-                       VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False"/>
-            <TextBlock x:Name="SearchHint" Text="Ayarlarda ara" Foreground="{DynamicResource FaintBrush}" FontSize="12.5" Margin="31,0,0,0"
-                       VerticalAlignment="Center" IsHitTestVisible="False"/>
+            <TextBox x:Name="SearchBox" Style="{StaticResource SearchField}" TextChanged="OnSearch" local:Field.Placeholder="Ayarlarda ara"/>
         </Grid>
         <ScrollViewer Style="{StaticResource CategorySlot}">
         <StackPanel Width="168" Margin="32,0,16,16">
@@ -123,17 +119,17 @@
                         <StackPanel Style="{StaticResource Row}">
                             <TextBlock Text="Tema" FontWeight="SemiBold"/>
                             <TextBlock Style="{StaticResource Hint}" Text="Windows'a uy: Windows açık temadaysa açık, koyudaysa koyu." Margin="0,2,0,8"/>
-                            <ListBox Style="{StaticResource Pills}" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}"/>
+                            <ListBox AutomationProperties.Name="Tema" Style="{StaticResource Pills}" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}"/>
                         </StackPanel>
                         <StackPanel Style="{StaticResource Row}">
                             <TextBlock Text="Vurgu rengi" FontWeight="SemiBold"/>
                             <TextBlock Style="{StaticResource Hint}" Text="Seçili öğe ve ana düğme bu renkte olur. Windows: sistemin vurgu rengi." Margin="0,2,0,8"/>
-                            <ListBox Style="{StaticResource Pills}" ItemsSource="{Binding AccentOptions}" SelectedItem="{Binding SelectedAccent}"/>
+                            <ListBox AutomationProperties.Name="Vurgu rengi" Style="{StaticResource Pills}" ItemsSource="{Binding AccentOptions}" SelectedItem="{Binding SelectedAccent}"/>
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="Arayüz boyutu" FontWeight="SemiBold"/>
                             <TextBlock Style="{StaticResource Hint}" Text="Yazılar ve kartlar birlikte büyür ya da küçülür. Kısayollar: Ctrl+1…7 sayfalar arasında geçer, Esc düzenlemeyi kapatır." Margin="0,2,0,8"/>
-                            <ListBox Style="{StaticResource Pills}" ItemsSource="{Binding ScaleOptions}" SelectedItem="{Binding SelectedScale}"/>
+                            <ListBox AutomationProperties.Name="Arayüz boyutu" Style="{StaticResource Pills}" ItemsSource="{Binding ScaleOptions}" SelectedItem="{Binding SelectedScale}"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -145,8 +141,8 @@
                         <StackPanel Style="{StaticResource Row}">
                             <TextBlock Text="Konuşma kısayolu" FontWeight="SemiBold"/>
                             <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,8" Text="Basınca dinlemeye başlar; konuşurken basarsan susar ve seni dinler."/>
-                            <ListBox Style="{StaticResource Pills}" ItemsSource="{Binding HotkeyOptions}" SelectedItem="{Binding SelectedHotkey}"/>
-                            <TextBlock Text="{Binding HotkeyNote}" Foreground="{DynamicResource WarningBrush}" FontSize="11.5" Margin="2,4,0,0">
+                            <ListBox AutomationProperties.Name="Konuşma kısayolu" Style="{StaticResource Pills}" ItemsSource="{Binding HotkeyOptions}" SelectedItem="{Binding SelectedHotkey}"/>
+                            <TextBlock Text="{Binding HotkeyNote}" Foreground="{DynamicResource WarningBrush}" FontSize="{StaticResource TextCaption}" Margin="2,4,0,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Style.Triggers>
@@ -162,7 +158,7 @@
                             <TextBlock Text="Hızlı komut kutusu" FontWeight="SemiBold"/>
                             <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,8"
                                        Text="Her yerden açılan küçük bir yazı kutusu: yaz, Enter'a bas. Rutinleri ve son sorularını önerir; cevap köşede görünür ve okunur."/>
-                            <ListBox Style="{StaticResource Pills}" ItemsSource="{Binding QuickAskOptions}" SelectedItem="{Binding SelectedQuickAsk}"/>
+                            <ListBox AutomationProperties.Name="Hızlı komut kutusunun kısayolu" Style="{StaticResource Pills}" ItemsSource="{Binding QuickAskOptions}" SelectedItem="{Binding SelectedQuickAsk}"/>
                         </StackPanel>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding StartWithWindows}">
                             <StackPanel>
@@ -272,15 +268,15 @@
                         <local:AdaptiveGrid MinItemWidth="150" Gap="12" RowGap="12" MaxColumns="3" Margin="0,0,0,8">
                             <StackPanel>
                                 <TextBlock Text="Adın" Style="{StaticResource Label}"/>
-                                <TextBox Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBox AutomationProperties.Name="Adın" Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
                             <StackPanel>
                                 <TextBlock Text="Hitap (ör. patron)" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis"/>
-                                <TextBox Text="{Binding AddressAs, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBox AutomationProperties.Name="Hitap" Text="{Binding AddressAs, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
                             <StackPanel>
                                 <TextBlock Text="Varsayılan şehir" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis"/>
-                                <TextBox Text="{Binding City, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBox AutomationProperties.Name="Varsayılan şehir" Text="{Binding City, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
                         </local:AdaptiveGrid>
                         <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,16"
@@ -599,10 +595,10 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBox Text="{Binding CalendarUrl, UpdateSourceTrigger=PropertyChanged}" FontSize="12"/>
+                            <TextBox AutomationProperties.Name="Takvim adresi" Text="{Binding CalendarUrl, UpdateSourceTrigger=PropertyChanged}" FontSize="{StaticResource TextCaption}"/>
                             <Button Grid.Column="1" Style="{StaticResource GhostButton}" Content="Bağlantıyı dene" Command="{Binding TestCalendarCommand}" Margin="8,0,0,0"/>
                         </Grid>
-                        <TextBlock Text="{Binding CalendarMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="12" Margin="2,8,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding CalendarMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="{StaticResource TextCaption}" Margin="2,8,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
 
@@ -623,7 +619,7 @@
 
                         <StackPanel Visibility="{Binding EnginePiper, Converter={StaticResource Visible}}" Margin="0,0,0,8">
                             <TextBlock Text="Piper sesi" Style="{StaticResource Label}"/>
-                            <ListBox Style="{StaticResource Pills}" ItemsSource="{Binding PiperVoices}" SelectedItem="{Binding SelectedPiperVoice}">
+                            <ListBox AutomationProperties.Name="Piper sesi" Style="{StaticResource Pills}" ItemsSource="{Binding PiperVoices}" SelectedItem="{Binding SelectedPiperVoice}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding Label}"/>
@@ -656,16 +652,16 @@
 
                         <StackPanel Visibility="{Binding EngineXtts, Converter={StaticResource Visible}}">
                             <TextBlock Text="XTTS sesi" Style="{StaticResource Label}"/>
-                            <ListBox Style="{StaticResource Pills}" ItemsSource="{Binding Voices}" SelectedItem="{Binding SelectedVoice}" Margin="0,0,0,8">
+                            <ListBox AutomationProperties.Name="XTTS sesi" Style="{StaticResource Pills}" ItemsSource="{Binding Voices}" SelectedItem="{Binding SelectedVoice}" Margin="0,0,0,8">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding Label}"/>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
-                            <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Command="{Binding PreviewVoiceCommand}" Margin="0,0,0,18">
+                            <Button AutomationProperties.Name="Seçili sesi dinle" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Command="{Binding PreviewVoiceCommand}" Margin="0,0,0,18">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE767;" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"/>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE767;" FontSize="{StaticResource IconS}" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"/>
                                     <TextBlock Text="Seçili sesi dinle"/>
                                 </StackPanel>
                             </Button>
@@ -682,11 +678,11 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="Speech anahtarı" Style="{StaticResource Caption}" Margin="0,0,0,6"/>
-                                    <PasswordBox x:Name="AzureKeyBox"/>
+                                    <PasswordBox AutomationProperties.Name="Azure Speech anahtarı" x:Name="AzureKeyBox"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Bölge" Style="{StaticResource Caption}" Margin="0,0,0,6"/>
-                                    <TextBox Text="{Binding AzureRegion, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBox AutomationProperties.Name="Azure bölgesi" Text="{Binding AzureRegion, UpdateSourceTrigger=PropertyChanged}"/>
                                 </StackPanel>
                             </Grid>
                             <Border Style="{StaticResource SegmentTrack}">
@@ -706,7 +702,7 @@
                         <TextBlock Text="Mikrofon" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
                         <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
                                    Text="Otomatik'te bütün mikrofonlar dinlenir ve seni duyan seçilir; sanal cihazlar (ör. SteelSeries Sonar) sorun olmaz."/>
-                        <ListBox Style="{StaticResource Pills}" ItemsSource="{Binding Microphones}" SelectedItem="{Binding SelectedMicrophone}"/>
+                        <ListBox AutomationProperties.Name="Mikrofon" Style="{StaticResource Pills}" ItemsSource="{Binding Microphones}" SelectedItem="{Binding SelectedMicrophone}"/>
                     </StackPanel>
                 </Border>
 
@@ -725,7 +721,7 @@
                         <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
                                    Text="Yarım dakikadan uzun baktığın PDF ve Word belgelerinin metni bu bilgisayarda saklanır: &quot;geçen hafta okuduğum sözleşmede depozito ne kadardı&quot;, &quot;bunun öncekinden farkı ne&quot;. Ekran görüntüsü alınmaz. &quot;Okuduklarımı unut&quot; hepsini siler."/>
                         <TextBlock Text="Klasörler (her satıra bir tane)" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6"/>
-                        <TextBox Text="{Binding DocumentFoldersText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="58" TextWrapping="NoWrap"/>
+                        <TextBox AutomationProperties.Name="Belge klasörleri" Text="{Binding DocumentFoldersText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="58" TextWrapping="NoWrap"/>
                         <DockPanel Margin="0,10,0,0">
                             <Button Style="{StaticResource GhostButton}" Content="Şimdi tara" Command="{Binding ScanDocumentsCommand}" Margin="0,0,12,0" VerticalAlignment="Top"/>
                             <TextBlock Text="{Binding DocumentStatus}" Style="{StaticResource Hint}" VerticalAlignment="Center" TextWrapping="Wrap"/>
@@ -742,7 +738,7 @@
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding RemoteAccessEnabled}" Margin="0,0,0,12">
                             <TextBlock Text="Telefondan erişime izin ver" FontWeight="SemiBold"/>
                         </CheckBox>
-                        <TextBox Text="{Binding RemoteAddress, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                        <TextBox AutomationProperties.Name="Telefondan erişim adresi" Text="{Binding RemoteAddress, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
                                  Visibility="{Binding RemoteAddress, Converter={StaticResource TextVisible}}"/>
                         <WrapPanel Margin="0,10,0,0" Visibility="{Binding RemoteAddress, Converter={StaticResource TextVisible}}">
                             <Button Style="{StaticResource GhostButton}" Content="Bağlantıyı kopyala" Command="{Binding CopyRemoteAddressCommand}" Margin="0,0,8,8"/>
@@ -765,7 +761,7 @@
                             </Border>
                         </WrapPanel>
                         <TextBlock Style="{StaticResource Hint}" Text="{Binding BrainHint}" Margin="152,2,0,4"/>
-                        <TextBlock Style="{StaticResource Hint}" Text="{Binding LastLatency}" Margin="152,0,0,16" Foreground="{DynamicResource AccentBrush}"/>
+                        <TextBlock Style="{StaticResource Hint}" Text="{Binding LastLatency}" Margin="152,0,0,16" Foreground="{DynamicResource AccentTextBrush}"/>
                         <WrapPanel Margin="0,0,0,10">
                             <TextBlock Text="Ekran kartını boşalt" Style="{StaticResource FieldLabel}"/>
                             <Border Style="{StaticResource SegmentTrack}">
@@ -831,27 +827,27 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <TextBlock Text="{Binding DataMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="12" Margin="2,8,0,0"/>
+                        <TextBlock Text="{Binding DataMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="{StaticResource TextCaption}" Margin="2,8,0,0"/>
 
                         <TextBlock Text="Yedek ve yer" FontWeight="SemiBold" Margin="0,16,0,2"/>
                         <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8"
                                    Text="Yedek yalnızca kişisel verilerini içerir (birkaç MB). Friday'i silip yeniden kurduğunda setup.ps1 modelleri indirir, yedeği geri yüklersin; her şey kaldığı yerden devam eder."/>
                         <WrapPanel>
-                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding BackupCommand}">
+                            <Button AutomationProperties.Name="Yedekle" Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding BackupCommand}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE74E;" FontSize="12" Margin="0,0,8,0" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE74E;" FontSize="{StaticResource IconS}" Margin="0,0,8,0" Foreground="{DynamicResource AccentBrush}"/>
                                     <TextBlock Text="Yedekle"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding RestoreCommand}">
+                            <Button AutomationProperties.Name="Yedekten geri yükle" Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding RestoreCommand}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE777;" FontSize="12" Margin="0,0,8,0"/>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE777;" FontSize="{StaticResource IconS}" Margin="0,0,8,0"/>
                                     <TextBlock Text="Yedekten geri yükle"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ScanReclaimCommand}">
+                            <Button AutomationProperties.Name="Yer aç" Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ScanReclaimCommand}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xEA99;" FontSize="12" Margin="0,0,8,0"/>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xEA99;" FontSize="{StaticResource IconS}" Margin="0,0,8,0"/>
                                     <TextBlock Text="Yer aç"/>
                                 </StackPanel>
                             </Button>
@@ -872,7 +868,7 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <TextBlock Text="{Binding MaintenanceMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="12" Margin="2,8,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding MaintenanceMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="{StaticResource TextCaption}" Margin="2,8,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
 
@@ -886,7 +882,7 @@
                         <StackPanel Margin="0,0,16,0">
                             <TextBlock Text="{Binding VersionText}" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
                             <TextBlock Style="{StaticResource Hint}" Text="Yerel, Türkçe sesli asistan · github.com/kursatcnk/Friday" TextWrapping="Wrap"/>
-                            <TextBlock Text="{Binding UpdateMessage}" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding UpdateMessage}" Foreground="{DynamicResource MutedBrush}" FontSize="{StaticResource TextCaption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                             <Button Style="{StaticResource AccentButton}" Content="İndir" Command="{Binding OpenUpdateCommand}" Margin="0,0,8,0"
@@ -899,7 +895,7 @@
         </ScrollViewer>
 
         <!-- Değişiklikler anında kaydedilir; burada yalnızca sonucu yazılır. -->
-        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SavedMessage}" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="32,6,32,12"
+        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SavedMessage}" Foreground="{DynamicResource MutedBrush}" FontSize="{StaticResource TextCaption}" Margin="32,6,32,12"
                    Visibility="{Binding SavedMessage, Converter={StaticResource TextVisible}}"/>
     </Grid>
 </UserControl>

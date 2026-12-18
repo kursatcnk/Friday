@@ -5,7 +5,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="{DynamicResource PageGutter}" MaxWidth="1180" HorizontalAlignment="Left">
             <TextBlock Text="{Binding LearnedSummary}" Style="{StaticResource Body}" Margin="0,0,0,4"/>
-            <TextBlock Text="{Binding LearnedMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4"
+            <TextBlock Text="{Binding LearnedMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,4"
                        Visibility="{Binding LearnedMessage, Converter={StaticResource TextVisible}}"/>
 
             <!-- Gruplar: kutusuz sütunlar, her biri üstünde ince bir çizgiyle. -->
@@ -21,7 +21,7 @@
                             <StackPanel>
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                    <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="14" Foreground="{DynamicResource FaintBrush}"
+                                    <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="{StaticResource IconM}" Foreground="{DynamicResource FaintBrush}"
                                                VerticalAlignment="Center" Margin="0,0,10,0"/>
                                     <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center"/>
                                 </DockPanel>
@@ -45,11 +45,14 @@
                                                         VerticalAlignment="Top" Opacity="0.4" Margin="8,-3,-4,0"
                                                         Command="{Binding DataContext.ForgetLearnedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}">
-                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="11"/>
+                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="{StaticResource IconS}"/>
                                                 </Button>
                                             </Grid>
                                             <DataTemplate.Triggers>
                                                 <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Forget" Property="Opacity" Value="1"/>
+                                                </Trigger>
+                                                <Trigger SourceName="Row" Property="IsKeyboardFocusWithin" Value="True">
                                                     <Setter TargetName="Forget" Property="Opacity" Value="1"/>
                                                 </Trigger>
                                             </DataTemplate.Triggers>

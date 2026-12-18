@@ -25,27 +25,25 @@
                     <Grid Width="176" Height="176" Margin="0,0,32,0" VerticalAlignment="Top">
                         <local:ProgressDial Progress="{Binding DialProgress}" Color="{Binding DialColor}" Thickness="4"/>
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding DialClock}" FontFamily="{StaticResource DisplayFont}" FontSize="38" FontWeight="Normal"
+                            <TextBlock Text="{Binding DialClock}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextHero}" FontWeight="Normal"
                                        HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular"/>
-                            <TextBlock Text="{Binding DialCaption}" Style="{StaticResource Caption}" HorizontalAlignment="Center" FontSize="12"/>
+                            <TextBlock Text="{Binding DialCaption}" Style="{StaticResource Caption}" HorizontalAlignment="Center" FontSize="{StaticResource TextCaption}"/>
                         </StackPanel>
                     </Grid>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="Şu an" Style="{StaticResource Label}" Margin="0"/>
-                        <TextBlock Text="{Binding DialLabel}" FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="SemiBold" Margin="0,2,0,6" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding DialSentence}" Style="{StaticResource Body}" FontSize="13.5" LineHeight="21" MaxWidth="480" HorizontalAlignment="Left"/>
+                        <TextBlock Text="{Binding DialLabel}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextDisplay}" FontWeight="SemiBold" Margin="0,2,0,6" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding DialSentence}" Style="{StaticResource Body}" FontSize="{StaticResource TextLead}" LineHeight="21" MaxWidth="480" HorizontalAlignment="Left"/>
 
                         <!-- Kipe göre düğmeler. -->
                         <Grid Margin="0,16,0,0" MaxWidth="420" HorizontalAlignment="Left" Visibility="{Binding IsWorkMode, Converter={StaticResource Visible}}">
                             <TextBox x:Name="FocusTaskBox" Text="{Binding FocusTaskText, UpdateSourceTrigger=PropertyChanged}" Padding="10,7"
-                                     ToolTip="Yazarsan odak oturumu o işe sayılır; bitince bitirip bitirmediğini sorarım."/>
-                            <TextBlock Text="Ne üzerinde çalışacaksın? (isteğe bağlı)" Foreground="{DynamicResource FaintBrush}" Margin="12,0,0,0" VerticalAlignment="Center"
-                                       IsHitTestVisible="False" Visibility="{Binding FocusTaskText, Converter={StaticResource TextHidden}}"/>
+                                     ToolTip="Yazarsan odak oturumu o işe sayılır; bitince bitirip bitirmediğini sorarım." local:Field.Placeholder="Ne üzerinde çalışacaksın? (isteğe bağlı)"/>
                         </Grid>
                         <WrapPanel Margin="0,8,0,0" Visibility="{Binding IsWorkMode, Converter={StaticResource Visible}}">
-                            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="mola" Padding="16,9">
+                            <Button AutomationProperties.Name="Mola ver" Style="{StaticResource AccentButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="mola" Padding="16,9">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xEC32;" FontSize="12" Margin="0,0,8,0" Foreground="{DynamicResource AccentInkBrush}"/>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xEC32;" FontSize="{StaticResource IconS}" Margin="0,0,8,0" Foreground="{DynamicResource AccentInkBrush}"/>
                                     <TextBlock Text="Mola ver" FontWeight="SemiBold" Foreground="{DynamicResource AccentInkBrush}"/>
                                 </StackPanel>
                             </Button>
@@ -54,9 +52,9 @@
                             <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="odak:90" Content="90 dk odak"/>
                             <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Command="{Binding ControlCommand}" CommandParameter="pomodoro:4" Content="4 pomodoro"
                                     ToolTip="25 dk odak + 5 dk mola, dört tur; duraklatılabilir, her an bitirilebilir"/>
-                            <Border Margin="0,0,8,8" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource ControlBorderBrush}" Background="{DynamicResource ControlBrush}">
+                            <Border Margin="0,0,8,8" CornerRadius="{StaticResource RadiusControl}" BorderThickness="1" BorderBrush="{DynamicResource ControlBorderBrush}" Background="{DynamicResource ControlBrush}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBox Text="{Binding CustomFocusMinutes, UpdateSourceTrigger=PropertyChanged}" Width="44" BorderThickness="0" Background="Transparent"
+                                    <TextBox AutomationProperties.Name="Odak süresi, dakika" Text="{Binding CustomFocusMinutes, UpdateSourceTrigger=PropertyChanged}" Width="44" BorderThickness="0" Background="Transparent"
                                              VerticalAlignment="Center" HorizontalContentAlignment="Center" ToolTip="Dakika (5–240)"/>
                                     <Button Style="{StaticResource GhostButton}" BorderThickness="0" Background="Transparent" Content="dk odak" Command="{Binding StartCustomFocusCommand}" Padding="4,6,12,6"/>
                                 </StackPanel>
@@ -98,7 +96,7 @@
                         <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                             <TextBlock Text="{Binding RhythmRule}" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
                             <Button Style="{StaticResource IconButton}" Padding="5" Margin="6,0,0,0" ToolTip="Ritim ayarları" Command="{Binding GoToCommand}" CommandParameter="settings">
-                                <TextBlock Style="{StaticResource Icon}" Text="&#xE713;" FontSize="10"/>
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE713;" FontSize="{StaticResource IconXS}"/>
                             </Button>
                         </StackPanel>
                         <!-- Mola önerilerini sustur ya da yeniden aç (yalnızca çalışma kipinde). -->
@@ -138,15 +136,15 @@
                                 </Border.Width>
                             </Border>
                         </Grid>
-                        <ListBox Style="{StaticResource RhythmPills}" ItemsSource="{Binding GoalOptions}" SelectedItem="{Binding SelectedGoal}"/>
+                        <ListBox AutomationProperties.Name="Günlük odak hedefi" Style="{StaticResource RhythmPills}" ItemsSource="{Binding GoalOptions}" SelectedItem="{Binding SelectedGoal}"/>
                         <!-- Odak sesi hedefin altında: iki sütun aynı boyda kalır (eskiden solda büyük bir boşluk vardı). -->
                         <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Margin="0,16,0,12"/>
                         <TextBlock Text="Odakta ses" Style="{StaticResource Caption}" Margin="0,0,0,6"/>
-                        <ListBox Style="{StaticResource RhythmPills}" ItemsSource="{Binding FocusSoundOptions}" SelectedItem="{Binding SelectedFocusSound}" HorizontalAlignment="Left"/>
+                        <ListBox AutomationProperties.Name="Odakta ses" Style="{StaticResource RhythmPills}" ItemsSource="{Binding FocusSoundOptions}" SelectedItem="{Binding SelectedFocusSound}" HorizontalAlignment="Left"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" MinWidth="220" MaxWidth="300">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE945;" FontSize="14" Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" Margin="0,0,8,4"/>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE945;" FontSize="{StaticResource IconM}" Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" Margin="0,0,8,4"/>
                             <TextBlock Text="Seri" Style="{StaticResource SectionTitle}"/>
                         </StackPanel>
                         <TextBlock Text="{Binding StreakText}" Style="{StaticResource Body}" Margin="0,6,0,14" TextWrapping="Wrap" MaxWidth="260" HorizontalAlignment="Left"/>
@@ -210,7 +208,7 @@
                         </StackPanel>
                         <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="7" Margin="0,0,-8,0" ToolTip="Bir bardak su içtim"
                                 Command="{Binding RhythmCommand}" CommandParameter="Su içtim">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="11"/>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="{StaticResource IconS}"/>
                         </Button>
                     </Grid>
                 </Border>
@@ -220,7 +218,7 @@
             <Border Style="{StaticResource Section}">
                 <StackPanel>
                     <TextBlock Text="Günün akışı" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
-                    <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Bilgisayar başında geçen her aralık bir çubuk; aradaki boşluklar molaların."/>
+                    <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" Text="Bilgisayar başında geçen her aralık bir çubuk; aradaki boşluklar molaların."/>
                     <local:RhythmTimeline Segments="{Binding RhythmSegments}" Now="{Binding RhythmNow}" Margin="0,16,0,4"/>
                     <WrapPanel Margin="0,6,0,0">
                         <Rectangle Width="12" Height="6" RadiusX="3" RadiusY="3" Fill="{DynamicResource FaintBrush}" VerticalAlignment="Center"/>
@@ -232,7 +230,7 @@
                     </WrapPanel>
                     <!-- Bugünkü odak oturumları ve işleri. -->
                     <StackPanel Margin="0,16,0,0" Visibility="{Binding HasFocusSessions, Converter={StaticResource Visible}}">
-                        <TextBlock Text="{Binding FocusSessionsSummary}" Style="{StaticResource Body}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <TextBlock Text="{Binding FocusSessionsSummary}" Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                         <ItemsControl ItemsSource="{Binding FocusSessions}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type local:FocusSessionView}">
@@ -242,9 +240,9 @@
                                             <ColumnDefinition Width="72"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding Time}" Foreground="{DynamicResource MutedBrush}" FontSize="12.5"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding Length}" FontSize="12.5"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding Task}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Time}" Foreground="{DynamicResource MutedBrush}" FontSize="{StaticResource TextBody}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Length}" FontSize="{StaticResource TextBody}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Task}" FontSize="{StaticResource TextBody}" TextTrimming="CharacterEllipsis"/>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -260,7 +258,7 @@
                         <TextBlock Text="Son 7 gün" Style="{StaticResource SectionTitle}"/>
                         <TextBlock Text="{Binding WeekAverage}" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                     </Grid>
-                    <TextBlock Text="{Binding WeekSummary}" Style="{StaticResource Body}" FontSize="12" Margin="0,0,0,14"/>
+                    <TextBlock Text="{Binding WeekSummary}" Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" Margin="0,0,0,14"/>
                     <ItemsControl ItemsSource="{Binding WeekBars}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -323,25 +321,25 @@
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE916;" FontSize="16" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Left"/>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE916;" FontSize="{StaticResource IconL}" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Left"/>
                             <TextBlock Text="1 · Ölçer" Style="{StaticResource HowTitle}"/>
-                            <TextBlock Style="{StaticResource Body}" FontSize="12"
+                            <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}"
                                        Text="Yalnızca son klavye ya da fare kullanımının ne zaman olduğuna bakar. Tuşları, ekranı ya da pencereleri okumaz. 3 dakika dokunmazsan uzakta sayılırsın."/>
                         </StackPanel>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xEC32;" FontSize="16" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Left"/>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xEC32;" FontSize="{StaticResource IconL}" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Left"/>
                             <TextBlock Text="2 · Önerir" Style="{StaticResource HowTitle}"/>
-                            <TextBlock Style="{StaticResource Body}" FontSize="12"
+                            <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}"
                                        Text="Ayarladığın süre boyunca ara vermeden çalışınca, yazmayı bıraktığın bir anda mola önerir. Tam ekran oyun, film ya da sunumda araya girmez; odaktayken susar."/>
                         </StackPanel>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE823;" FontSize="16" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Left"/>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE823;" FontSize="{StaticResource IconL}" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Left"/>
                             <TextBlock Text="3 · Hatırlatır" Style="{StaticResource HowTitle}"/>
-                            <TextBlock Style="{StaticResource Body}" FontSize="12"
+                            <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}"
                                        Text="Moladan dönünce hangi pencerede kaldığını söyler. Odak oturumu bitince günün özetini verir; her şey bu bilgisayarda kalır."/>
                         </StackPanel>
                     </ItemsControl>
-                    <TextBlock Style="{StaticResource Body}" FontSize="12" Foreground="{DynamicResource FaintBrush}" Margin="0,16,0,0" TextWrapping="Wrap"
+                    <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" Foreground="{DynamicResource FaintBrush}" Margin="0,16,0,0" TextWrapping="Wrap"
                                Text="Sesle: &quot;Mola ver&quot;, &quot;25 dakika odaklanacağım&quot;, &quot;Moladan döndüm&quot;, &quot;Nerede kalmıştım?&quot;, &quot;Bugün ne kadar çalıştım?&quot;, &quot;Bu hafta nasıl geçti?&quot;, &quot;Odak hedefim 3 saat&quot;, &quot;Hedefime ne kadar kaldı?&quot;"/>
                     </StackPanel>
                 </StackPanel>

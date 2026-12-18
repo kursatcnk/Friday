@@ -13,9 +13,9 @@
                 <Grid Margin="0,0,0,16">
                     <TextBlock Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,0,170,0" TextWrapping="Wrap"
                                Text=""/>
-                    <Button Style="{StaticResource AccentButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding NewRoutineCommand}" Padding="14,9">
+                    <Button AutomationProperties.Name="Yeni rutin" Style="{StaticResource AccentButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding NewRoutineCommand}" Padding="14,9">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="12" Margin="0,0,8,0" Foreground="{DynamicResource AccentInkBrush}"/>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="{StaticResource IconS}" Margin="0,0,8,0" Foreground="{DynamicResource AccentInkBrush}"/>
                             <TextBlock Text="Yeni rutin" FontWeight="SemiBold" Foreground="{DynamicResource AccentInkBrush}"/>
                         </StackPanel>
                     </Button>
@@ -31,7 +31,7 @@
                         </StackPanel>
                     </Grid>
                 </Border>
-                <TextBlock Text="{Binding RoutineMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="12" Margin="2,0,0,10">
+                <TextBlock Text="{Binding RoutineMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="{StaticResource TextCaption}" Margin="2,0,0,10">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Style.Triggers>
@@ -54,11 +54,11 @@
                             <Border x:Name="Card" Style="{StaticResource Section}">
                                 <DockPanel>
                                     <Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
-                                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Padding="10,4" MinHeight="28"
+                                        <Button AutomationProperties.Name="Çalıştır" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Padding="10,4" MinHeight="28"
                                                 Command="{Binding DataContext.RunRoutineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" FontSize="10" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"/>
+                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" FontSize="{StaticResource IconXS}" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"/>
                                                 <TextBlock Text="Çalıştır"/>
                                             </StackPanel>
                                         </Button>
@@ -66,12 +66,12 @@
                                             <Button Style="{StaticResource IconButton}" ToolTip="Düzenle" Margin="0,0,4,0"
                                                     Command="{Binding DataContext.EditRoutineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}">
-                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE70F;" FontSize="12"/>
+                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE70F;" FontSize="{StaticResource IconS}"/>
                                             </Button>
                                             <Button Style="{StaticResource IconButton}" ToolTip="Sil"
                                                     Command="{Binding DataContext.AskDeleteRoutineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}">
-                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="12"/>
+                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="{StaticResource IconS}"/>
                                             </Button>
                                         </StackPanel>
                                     </Grid>
@@ -90,7 +90,7 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate DataType="{x:Type local:RoutineStepView}">
                                                     <StackPanel Orientation="Horizontal" Margin="0,3">
-                                                        <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="12" Foreground="{DynamicResource FaintBrush}"
+                                                        <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="{StaticResource IconS}" Foreground="{DynamicResource FaintBrush}"
                                                                    Width="18" VerticalAlignment="Top" Margin="0,2,0,0"/>
                                                         <TextBlock x:Name="StepText" Text="{Binding Text}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
                                                                    Margin="8,0,0,0" LineHeight="19"/>
@@ -113,7 +113,7 @@
                 <Border Style="{StaticResource Section}" Padding="0,16,0,12">
                     <StackPanel>
                         <TextBlock Text="Şablondan başla" Style="{StaticResource SectionTitle}"/>
-                        <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Birine tıkla; düzenleyip kendine göre kaydet."/>
+                        <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" Text="Birine tıkla; düzenleyip kendine göre kaydet."/>
                     </StackPanel>
                 </Border>
                 <ItemsControl ItemsSource="{Binding RoutineTemplates}">
@@ -124,12 +124,12 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type core:RoutineTemplate}">
-                            <Button Style="{StaticResource GhostButton}" Margin="0" Padding="14,10" HorizontalContentAlignment="Left" Background="Transparent"
+                            <Button AutomationProperties.Name="{Binding Name}" Style="{StaticResource GhostButton}" Margin="0" Padding="14,10" HorizontalContentAlignment="Left" Background="Transparent"
                                     Command="{Binding DataContext.UseTemplateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}">
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="10" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="{StaticResource IconXS}" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"
                                                    VerticalAlignment="Center"/>
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
                                     </StackPanel>
@@ -147,19 +147,19 @@
             <Border Margin="{DynamicResource PageGutter}" MaxWidth="760" HorizontalAlignment="Left">
                 <StackPanel>
                     <Grid Margin="0,0,0,16">
-                        <TextBlock Text="{Binding EditorTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding EditorTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextHeading}" FontWeight="SemiBold"/>
                         <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" ToolTip="Kapat" Command="{Binding CancelRoutineCommand}">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="11"/>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="{StaticResource IconS}"/>
                         </Button>
                     </Grid>
 
                     <TextBlock Text="Adı" Style="{StaticResource Label}"/>
-                    <TextBox Text="{Binding RoutineName, UpdateSourceTrigger=PropertyChanged}" FontSize="14"/>
+                    <TextBox AutomationProperties.Name="Rutinin adı" Text="{Binding RoutineName, UpdateSourceTrigger=PropertyChanged}" FontSize="{StaticResource TextLead}"/>
                     <TextBlock Text="{Binding RoutinePhrase}" Style="{StaticResource Caption}" Margin="2,6,0,12"/>
                     <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsTriggerRoutine}" Margin="0,0,0,18">
                         <StackPanel>
                             <TextBlock Text="Özel komut: cümlenin içinde geçince çalışsın" FontWeight="SemiBold"/>
-                            <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,2,0,0"
+                            <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" Margin="0,2,0,0"
                                        Text="Açıksa adı tek başına söylemen gerekmez; &quot;Baha geldi&quot; gibi bir cümlede geçmesi yeter."/>
                         </StackPanel>
                     </CheckBox>
@@ -172,27 +172,27 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <ListBox Style="{StaticResource RoutinePills}" ItemsSource="{Binding ScheduleOptions}" SelectedItem="{Binding SelectedSchedule}"/>
+                            <ListBox AutomationProperties.Name="Ne zaman çalışsın" Style="{StaticResource RoutinePills}" ItemsSource="{Binding ScheduleOptions}" SelectedItem="{Binding SelectedSchedule}"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-                                <TextBox Text="{Binding RoutineTime, UpdateSourceTrigger=PropertyChanged}" Width="74" Margin="6,0,0,0" VerticalAlignment="Center"
+                                <TextBox AutomationProperties.Name="Saat" Text="{Binding RoutineTime, UpdateSourceTrigger=PropertyChanged}" Width="74" Margin="6,0,0,0" VerticalAlignment="Center"
                                          ToolTip="Saat, ör. 09:00" Visibility="{Binding ScheduleNeedsTime, Converter={StaticResource Visible}}"/>
-                                <TextBox Text="{Binding RoutineTriggerApp, UpdateSourceTrigger=PropertyChanged}" Width="140" Margin="6,0,0,0" VerticalAlignment="Center"
+                                <TextBox AutomationProperties.Name="Tetikleyen uygulama" Text="{Binding RoutineTriggerApp, UpdateSourceTrigger=PropertyChanged}" Width="140" Margin="6,0,0,0" VerticalAlignment="Center"
                                          ToolTip="Uygulamanın adı, ör. Spotify" Visibility="{Binding ScheduleNeedsApp, Converter={StaticResource Visible}}"/>
                             </StackPanel>
                         </Grid>
                         <TextBlock Text="Kısayol" Style="{StaticResource Label}" Margin="0,12,0,0"/>
-                        <ListBox Style="{StaticResource RoutinePills}" ItemsSource="{Binding RoutineHotkeyOptions}" SelectedItem="{Binding SelectedRoutineHotkey}"/>
-                        <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
+                        <ListBox AutomationProperties.Name="Rutinin kısayolu" Style="{StaticResource RoutinePills}" ItemsSource="{Binding RoutineHotkeyOptions}" SelectedItem="{Binding SelectedRoutineHotkey}"/>
+                        <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" Margin="0,4,0,0" TextWrapping="Wrap"
                                    Text="Kısayol Friday arka plandayken de çalışır. Zamanlanan rutin o saatte Friday açıksa çalışır; &quot;Friday açılınca&quot; Windows'la başlarken işe yarar."/>
                     </StackPanel>
 
                     <TextBlock Text="Adımlar (sırayla çalışır)" Style="{StaticResource Label}"/>
-                    <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,0,0,8" Text="Henüz adım yok; aşağıdan ekle."
+                    <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" Margin="0,0,0,8" Text="Henüz adım yok; aşağıdan ekle."
                                Visibility="{Binding EditorSteps.Count, Converter={StaticResource ZeroVisible}}"/>
                     <ItemsControl ItemsSource="{Binding EditorSteps}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type local:RoutineStepEditor}">
-                                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="4"
+                                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusControl}"
                                         Padding="10,6" Margin="0,0,0,6">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -201,36 +201,23 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="{StaticResource IconM}" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                                         <TextBlock Grid.Column="1" Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                         <Grid Grid.Column="2" Visibility="{Binding NeedsValue, Converter={StaticResource Visible}}">
-                                            <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Padding="10,6"/>
-                                            <TextBlock Text="{Binding Hint}" Foreground="{DynamicResource FaintBrush}" IsHitTestVisible="False" Margin="12,0,0,0"
-                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Value}" Value="">
-                                                                <Setter Property="Visibility" Value="Visible"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
+                                            <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Padding="10,6" local:Field.Placeholder="{Binding Hint}"/>
                                         </Grid>
                                         <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="8,0,0,0">
                                             <Button Style="{StaticResource IconButton}" Padding="6" ToolTip="Yukarı" Margin="0,0,2,0"
                                                     Command="{Binding DataContext.MoveStepUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE70E;" FontSize="10"/>
+                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE70E;" FontSize="{StaticResource IconXS}"/>
                                             </Button>
                                             <Button Style="{StaticResource IconButton}" Padding="6" ToolTip="Aşağı" Margin="0,0,2,0"
                                                     Command="{Binding DataContext.MoveStepDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="10"/>
+                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="{StaticResource IconXS}"/>
                                             </Button>
                                             <Button Style="{StaticResource IconButton}" Padding="6" ToolTip="Adımı sil"
                                                     Command="{Binding DataContext.RemoveStepCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="10"/>
+                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="{StaticResource IconXS}"/>
                                             </Button>
                                         </StackPanel>
                                     </Grid>
@@ -248,10 +235,10 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type core:RoutineStepKind}">
-                                <Button Style="{StaticResource ChipButton}" Padding="11,6"
+                                <Button AutomationProperties.Name="{Binding Label}" Style="{StaticResource ChipButton}" Padding="11,6"
                                         Command="{Binding DataContext.AddStepCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                        <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="{StaticResource IconS}" Margin="0,0,7,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="{Binding Label}"/>
                                     </StackPanel>
                                 </Button>
@@ -276,10 +263,10 @@
                             <Button Style="{StaticResource AccentButton}" Content="Kaydet" Command="{Binding SaveRoutineCommand}" Padding="18,9" Margin="0,0,8,0"/>
                             <Button Style="{StaticResource GhostButton}" Content="Vazgeç" Command="{Binding CancelRoutineCommand}" Padding="14,9"/>
                         </StackPanel>
-                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Right" Command="{Binding DeleteEditedRoutineCommand}" Padding="14,9"
+                        <Button AutomationProperties.Name="Rutini sil" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" Command="{Binding DeleteEditedRoutineCommand}" Padding="14,9"
                                 Visibility="{Binding CanDeleteEditedRoutine, Converter={StaticResource Visible}}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="11" Margin="0,0,8,0" Foreground="{DynamicResource WarningBrush}"/>
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="{StaticResource IconS}" Margin="0,0,8,0" Foreground="{DynamicResource WarningBrush}"/>
                                 <TextBlock Text="Rutini sil" Foreground="{DynamicResource WarningBrush}"/>
                             </StackPanel>
                         </Button>

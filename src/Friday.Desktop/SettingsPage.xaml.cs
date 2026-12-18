@@ -32,7 +32,6 @@ public partial class SettingsPage : UserControl
     private void OnSearch(object sender, TextChangedEventArgs e)
     {
         var words = Fold(SearchBox.Text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        SearchHint.Visibility = SearchBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         var shown = 0;
         foreach (var card in Sections.Children.OfType<Border>())
         {

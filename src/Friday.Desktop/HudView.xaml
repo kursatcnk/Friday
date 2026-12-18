@@ -34,13 +34,13 @@
             </Border.Effect>
             <StackPanel DataContext="{Binding Card}" Margin="22,16,22,18">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="{StaticResource IconM}" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Title}" FontSize="{StaticResource TextBody}" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="9,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding HasBig, Converter={StaticResource Visible}}">
-                    <TextBlock Text="{Binding Big}" FontFamily="{StaticResource DisplayFont}" FontSize="44" FontWeight="SemiBold"
+                    <TextBlock Text="{Binding Big}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextHero}" FontWeight="SemiBold"
                                Foreground="{DynamicResource TextBrush}" Typography.NumeralAlignment="Tabular"/>
-                    <TextBlock Text="{Binding BigCaption}" FontSize="14" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Bottom" Margin="14,0,0,11"/>
+                    <TextBlock Text="{Binding BigCaption}" FontSize="{StaticResource TextLead}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Bottom" Margin="14,0,0,11"/>
                 </StackPanel>
                 <ItemsControl ItemsSource="{Binding Gauges}" Margin="0,10,0,0" Visibility="{Binding HasGauges, Converter={StaticResource Visible}}">
                     <ItemsControl.ItemTemplate>
@@ -51,7 +51,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="104"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Label}" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Label}" FontSize="{StaticResource TextBody}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
                                 <Grid Grid.Column="1" Height="6" VerticalAlignment="Center">
                                     <Border CornerRadius="3" Background="#24FFFFFF"/>
                                     <Border x:Name="Bar" CornerRadius="3" RenderTransformOrigin="0,0.5" Background="{DynamicResource SpeakingBrush}">
@@ -60,7 +60,7 @@
                                         </Border.RenderTransform>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="Amount" Grid.Column="2" Text="{Binding Text}" FontSize="12.5" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Right"
+                                <TextBlock x:Name="Amount" Grid.Column="2" Text="{Binding Text}" FontSize="{StaticResource TextBody}" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Right"
                                            VerticalAlignment="Center" Typography.NumeralAlignment="Tabular"/>
                             </Grid>
                             <!-- Dolmak üzere olan disk, çok yüklü işlemci ya da sıcak ekran kartı uyarı renginde. -->
@@ -81,8 +81,8 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Label}" FontSize="13.5" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" LineHeight="19"/>
-                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="16,0,0,0"
+                                <TextBlock Text="{Binding Label}" FontSize="{StaticResource TextLead}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" LineHeight="19"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="{StaticResource TextBody}" Foreground="{DynamicResource MutedBrush}" Margin="16,0,0,0"
                                            VerticalAlignment="Top" Typography.NumeralAlignment="Tabular"/>
                             </Grid>
                         </DataTemplate>
@@ -119,12 +119,12 @@
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,16,0">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                        <TextBlock Text="{Binding StatusLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding StateBrush}" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding UserText, StringFormat='  “{0}”'}" FontSize="12" Foreground="{DynamicResource FaintBrush}"
+                        <TextBlock Text="{Binding StatusLabel}" FontSize="{StaticResource TextCaption}" FontWeight="SemiBold" Foreground="{Binding StateBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding UserText, StringFormat='  “{0}”'}" FontSize="{StaticResource TextCaption}" Foreground="{DynamicResource FaintBrush}"
                                    TextTrimming="CharacterEllipsis" MaxWidth="380" VerticalAlignment="Center"
                                    Visibility="{Binding HasUserText, Converter={StaticResource Visible}}"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding Caption}" FontFamily="{StaticResource DisplayFont}" FontSize="16" LineHeight="22"
+                    <TextBlock Text="{Binding Caption}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextTitle}" LineHeight="22"
                                Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" MaxHeight="44" TextTrimming="CharacterEllipsis"
                                Visibility="{Binding HasCaption, Converter={StaticResource Visible}}"/>
                 </StackPanel>
@@ -134,8 +134,8 @@
                     <Border CornerRadius="10" Padding="10,5" Background="#12FFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" Margin="0,2"
                             Visibility="{Binding HasTool, Converter={StaticResource Visible}}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="{Binding ToolGlyph}" FontSize="12" Foreground="{Binding StateBrush}" Margin="0,0,7,0"/>
-                            <TextBlock Text="{Binding ToolLabel}" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Style="{StaticResource Icon}" Text="{Binding ToolGlyph}" FontSize="{StaticResource IconS}" Foreground="{Binding StateBrush}" Margin="0,0,7,0"/>
+                            <TextBlock Text="{Binding ToolLabel}" FontSize="{StaticResource TextCaption}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
                     <!-- Mikrofon gerçekten açıkken. -->
@@ -143,7 +143,7 @@
                             Visibility="{Binding IsMicOpen, Converter={StaticResource Visible}}">
                         <StackPanel Orientation="Horizontal">
                             <Ellipse Width="6" Height="6" Fill="{DynamicResource ListeningBrush}" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                            <TextBlock Text="Mikrofon açık" FontSize="12" Foreground="{DynamicResource ListeningBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Mikrofon açık" FontSize="{StaticResource TextCaption}" Foreground="{DynamicResource ListeningBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>

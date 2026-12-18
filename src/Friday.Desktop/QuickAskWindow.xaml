@@ -4,9 +4,9 @@
         xmlns:local="clr-namespace:Friday.Desktop"
         Title="Friday" Width="660" SizeToContent="Height" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" ShowActivated="True"
-        FontFamily="{StaticResource TextFont}" Foreground="{DynamicResource TextBrush}" FontSize="13"
+        FontFamily="{StaticResource TextFont}" Foreground="{DynamicResource TextBrush}" FontSize="{StaticResource TextBody}"
         TextOptions.TextFormattingMode="Display">
-    <Border Margin="18" CornerRadius="8" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
+    <Border Margin="18" CornerRadius="{StaticResource RadiusContainer}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.28" Color="Black"/>
         </Border.Effect>
@@ -17,23 +17,16 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="16" Foreground="{DynamicResource FaintBrush}" Margin="0,0,14,0"/>
-                <Grid Grid.Column="1">
-                    <TextBox x:Name="Input" FontSize="18" Background="Transparent" BorderThickness="0" Padding="0,4" VerticalContentAlignment="Center"/>
-                    <TextBlock x:Name="Placeholder" Text="Sor ya da yaz…" FontSize="18" Foreground="{DynamicResource FaintBrush}"
-                               IsHitTestVisible="False" VerticalAlignment="Center" Margin="2,0,0,0"/>
-                </Grid>
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="{StaticResource IconL}" Foreground="{DynamicResource FaintBrush}" Margin="0,0,14,0"/>
+                <TextBox x:Name="Input" Grid.Column="1" FontSize="{StaticResource TextHeading}" Background="Transparent" BorderThickness="0" Padding="0,4"
+                         VerticalContentAlignment="Center" local:Field.Placeholder="Sor ya da yaz…"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                    <Border CornerRadius="6" BorderThickness="1,1,1,2" BorderBrush="{DynamicResource LineStrongBrush}" Background="{DynamicResource SurfaceRaisedBrush}" Padding="7,1">
-                        <TextBlock Text="Enter" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                    </Border>
-                    <Border CornerRadius="6" BorderThickness="1,1,1,2" BorderBrush="{DynamicResource LineStrongBrush}" Background="{DynamicResource SurfaceRaisedBrush}" Padding="7,1" Margin="5,0,0,0">
-                        <TextBlock Text="Esc" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                    </Border>
+                    <ContentControl Content="Enter" ContentTemplate="{StaticResource KeyCap}" Focusable="False"/>
+                    <ContentControl Content="Esc" ContentTemplate="{StaticResource KeyCap}" Focusable="False"/>
                 </StackPanel>
             </Grid>
             <Border x:Name="ListArea" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="8,6,8,8">
-                <ListBox x:Name="Suggestions" Background="Transparent" BorderThickness="0" MaxHeight="330" Focusable="False"
+                <ListBox x:Name="Suggestions" AutomationProperties.Name="Öneriler" Background="Transparent" BorderThickness="0" MaxHeight="330" Focusable="False"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
@@ -42,7 +35,7 @@
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
-                                        <Border x:Name="Back" CornerRadius="10" Padding="12,8" Background="Transparent">
+                                        <Border x:Name="Back" CornerRadius="{StaticResource RadiusControl}" Padding="12,8" Background="Transparent">
                                             <ContentPresenter/>
                                         </Border>
                                         <ControlTemplate.Triggers>
@@ -66,8 +59,8 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="13.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="{StaticResource IconM}" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="{StaticResource TextLead}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="2" Text="{Binding Kind}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                             </Grid>
                         </DataTemplate>

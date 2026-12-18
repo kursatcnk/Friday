@@ -5,7 +5,7 @@
              Background="{DynamicResource AppBackgroundBrush}"
              Foreground="{DynamicResource TextBrush}"
              FontFamily="{StaticResource TextFont}"
-             FontSize="13"
+             FontSize="{StaticResource TextBody}"
              TextOptions.TextFormattingMode="Display">
     <UserControl.Resources>
         <!-- Dar düzende PanelView bunları değiştirir (bkz. PanelView.xaml.cs). -->
@@ -35,10 +35,21 @@
             </Style.Triggers>
         </Style>
 
+        <!-- Gezinmede klavye odağı: seçili öğenin zeminiyle aynı yerde, onun çevresinde. -->
+        <Style x:Key="NavFocus">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border Margin="10,0" BorderThickness="2" CornerRadius="{StaticResource RadiusControl}" BorderBrush="{DynamicResource FocusBrush}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="NavItem" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource NavFocus}"/>
             <!-- Düğmeler ayrı panellerde durduğu için grup adıyla bağlanır; ad her pencere için ayrıdır. -->
             <Setter Property="GroupName" Value="{Binding NavGroup, RelativeSource={RelativeSource AncestorType=local:PanelView}}"/>
             <Setter Property="Margin" Value="0,1"/>
@@ -50,15 +61,15 @@
                     <ControlTemplate TargetType="RadioButton">
                         <Grid Background="Transparent" Height="32">
                             <Rectangle x:Name="Bar" Width="2" Height="16" HorizontalAlignment="Left" Fill="{DynamicResource AccentBrush}" Opacity="0"/>
-                            <Border x:Name="Pill" CornerRadius="4" Background="Transparent" Margin="10,0">
+                            <Border x:Name="Pill" CornerRadius="{StaticResource RadiusControl}" Background="Transparent" Margin="10,0">
                                 <Grid Margin="10,0,8,0" VerticalAlignment="Center">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock x:Name="Glyph" Text="{TemplateBinding Tag}" Style="{StaticResource Icon}" FontSize="15" Width="16"
+                                    <TextBlock x:Name="Glyph" Text="{TemplateBinding Tag}" Style="{StaticResource Icon}" FontSize="{StaticResource IconL}" Width="16"
                                                Foreground="{DynamicResource FaintBrush}"/>
-                                    <ContentPresenter x:Name="Text" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" TextElement.FontSize="13"/>
+                                    <ContentPresenter x:Name="Text" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" TextElement.FontSize="{StaticResource TextBody}"/>
                                 </Grid>
                             </Border>
                         </Grid>
@@ -105,7 +116,7 @@
                 <Grid DockPanel.Dock="Top" Margin="20,6,12,18" Height="24">
                     <StackPanel Orientation="Horizontal">
                         <local:AudioRing x:Name="NavRing" Width="20" Height="20" Level="{Binding Level}" State="{Binding State}" ToolTip="{Binding StatusText}"/>
-                        <TextBlock Text="{Binding AssistantName}" FontFamily="{StaticResource DisplayFont}" FontSize="15" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding AssistantName}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextTitle}" FontWeight="SemiBold"
                                    VerticalAlignment="Center" Margin="10,0,0,1"
                                    Visibility="{Binding Compact, RelativeSource={RelativeSource AncestorType=local:PanelView}, Converter={StaticResource Hidden}}"/>
                     </StackPanel>
@@ -116,12 +127,12 @@
                     <StackPanel>
                         <DockPanel>
                             <Ellipse Style="{StaticResource StatusDot}" Width="6" Height="6" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="0,1,9,0"/>
-                            <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding StatusText}" FontSize="{StaticResource TextCaption}" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis"/>
                         </DockPanel>
-                        <TextBlock Style="{StaticResource Caption}" FontSize="11" Margin="15,5,0,0" TextTrimming="CharacterEllipsis">
+                        <TextBlock Style="{StaticResource Caption}" FontSize="{StaticResource TextMicro}" Margin="15,5,0,0" TextTrimming="CharacterEllipsis">
                             <Run Text="{Binding SelectedHotkey, Mode=OneWay}"/><Run Text=" konuş"/>
                         </TextBlock>
-                        <TextBlock Text="Ctrl+K komutlar" Style="{StaticResource Caption}" FontSize="11" Margin="15,2,0,0"/>
+                        <TextBlock Text="Ctrl+K komutlar" Style="{StaticResource Caption}" FontSize="{StaticResource TextMicro}" Margin="15,2,0,0"/>
                     </StackPanel>
                 </Border>
                 <!-- Dar düzende durum yalnızca bir nokta: üstüne gelince ne yaptığı yazar. -->
@@ -170,23 +181,23 @@
                         <DockPanel Margin="0,3,0,0" Visibility="{Binding PageSubtitle, Converter={StaticResource TextVisible}}">
                             <Ellipse Width="6" Height="6" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="1,1,8,0"
                                      Visibility="{Binding IsChat, Converter={StaticResource Visible}}"/>
-                            <TextBlock Text="{Binding PageSubtitle}" Foreground="{DynamicResource MutedBrush}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding PageSubtitle}" Foreground="{DynamicResource MutedBrush}" FontSize="{StaticResource TextBody}" TextTrimming="CharacterEllipsis"/>
                         </DockPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Style="{StaticResource ChipButton}" Padding="9,3" Margin="0,0,12,0" MinHeight="24" ToolTip="Rahatsız etmeyi kapat"
+                            <Button AutomationProperties.Name="{Binding QuietBadge}" Style="{StaticResource ChipButton}" Padding="9,3" Margin="0,0,12,0" MinHeight="24" ToolTip="Rahatsız etmeyi kapat"
                                     Command="{Binding EndQuietNowCommand}" Visibility="{Binding QuietBadge, Converter={StaticResource TextVisible}}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE708;" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding QuietBadge}" FontSize="11" VerticalAlignment="Center"/>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE708;" FontSize="{StaticResource IconS}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding QuietBadge}" FontSize="{StaticResource TextMicro}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                             <!-- Ana ekranı düzenle: yalnızca Bugün'de, başlığın sağında sakin bir bağlantı. -->
                             <Button Style="{StaticResource LinkButton}" Content="{Binding HomeEditorLabel}" Command="{Binding ToggleHomeEditorCommand}"
                                     VerticalAlignment="Center" Visibility="{Binding IsToday, Converter={StaticResource Visible}}"/>
                         </StackPanel>
-                        <TextBlock Text="{Binding HotkeyNote}" Foreground="{DynamicResource WarningBrush}" FontSize="11" HorizontalAlignment="Right" Margin="0,4,0,0"
+                        <TextBlock Text="{Binding HotkeyNote}" Foreground="{DynamicResource WarningBrush}" FontSize="{StaticResource TextMicro}" HorizontalAlignment="Right" Margin="0,4,0,0"
                                    Visibility="{Binding HotkeyNote, Converter={StaticResource TextVisible}}"/>
                     </StackPanel>
                 </Grid>
@@ -217,11 +228,11 @@
                                                 </CheckBox>
                                                 <Button Grid.Column="1" Style="{StaticResource IconButton}" Padding="7" ToolTip="Yukarı taşı"
                                                         Command="{Binding DataContext.MoveHomeCardUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE70E;" FontSize="11"/>
+                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE70E;" FontSize="{StaticResource IconS}"/>
                                                 </Button>
                                                 <Button Grid.Column="2" Style="{StaticResource IconButton}" Padding="7" ToolTip="Aşağı taşı"
                                                         Command="{Binding DataContext.MoveHomeCardDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="11"/>
+                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="{StaticResource IconS}"/>
                                                 </Button>
                                             </Grid>
                                         </DataTemplate>
@@ -251,7 +262,7 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <!-- Sıradaki: 24 saat içindeki ilk hatırlatma ya da etkinlik, canlı geri sayımla. -->
-                                <Border Grid.Row="1" Grid.ColumnSpan="3" Margin="0,18,0,0" Padding="12,9" CornerRadius="4" Background="{DynamicResource SurfaceBrush}"
+                                <Border Grid.Row="1" Grid.ColumnSpan="3" Margin="0,18,0,0" Padding="12,9" CornerRadius="{StaticResource RadiusControl}" Background="{DynamicResource SurfaceBrush}"
                                         BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                                         Visibility="{Binding HasNextUp, Converter={StaticResource Visible}}">
                                     <Grid>
@@ -273,8 +284,8 @@
                                     </Grid>
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding TimeGreeting}" FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding TodaySummary}" Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap">
+                                    <TextBlock Text="{Binding TimeGreeting}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextDisplay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding TodaySummary}" Foreground="{DynamicResource MutedBrush}" FontSize="{StaticResource TextBody}" Margin="0,4,0,0" TextWrapping="Wrap">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Style.Triggers>
@@ -288,7 +299,7 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="20,0,0,0"
                                             Visibility="{Binding HasWeather, Converter={StaticResource Visible}}">
-                                    <TextBlock Text="{Binding WeatherTemperature}" FontFamily="{StaticResource DisplayFont}" FontSize="30" FontWeight="Normal"
+                                    <TextBlock Text="{Binding WeatherTemperature}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextDisplay}" FontWeight="Normal"
                                                HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular"/>
                                     <TextBlock Text="{Binding WeatherSummary}" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Right"/>
                                     <TextBlock Text="{Binding WeatherDetail}" Style="{StaticResource Caption}" HorizontalAlignment="Right" Margin="0,3,0,0"/>
@@ -312,18 +323,18 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="Adın" Style="{StaticResource Label}"/>
-                                        <TextBox Text="{Binding IntroName, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBox AutomationProperties.Name="Adın" Text="{Binding IntroName, UpdateSourceTrigger=PropertyChanged}"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Text="Şehrin" Style="{StaticResource Label}"/>
-                                        <TextBox Text="{Binding IntroCity, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBox AutomationProperties.Name="Şehrin" Text="{Binding IntroCity, UpdateSourceTrigger=PropertyChanged}"/>
                                     </StackPanel>
                                     <Button Grid.Column="3" Style="{StaticResource AccentButton}" Content="Kaydet" Command="{Binding SaveIntroCommand}"
                                             VerticalAlignment="Bottom" Margin="12,0,0,0" Padding="18,10"/>
                                 </Grid>
-                                <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,14,0,0" Command="{Binding GoToCommand}" CommandParameter="import">
+                                <Button AutomationProperties.Name="ChatGPT, Claude ya da Gemini hafızamı aktar" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,14,0,0" Command="{Binding GoToCommand}" CommandParameter="import">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8B5;" FontSize="12" Margin="0,0,8,0"/>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8B5;" FontSize="{StaticResource IconS}" Margin="0,0,8,0"/>
                                         <TextBlock Text="ChatGPT, Claude ya da Gemini hafızamı aktar"/>
                                     </StackPanel>
                                 </Button>
@@ -334,7 +345,7 @@
                             <Border local:CardFlowPanel.Key="upcoming" Style="{StaticResource TodaySection}">
                                 <StackPanel>
                                     <TextBlock Text="Yaklaşanlar" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
-                                    <TextBlock Style="{StaticResource Body}" FontSize="12" Visibility="{Binding HasUpcoming, Converter={StaticResource Hidden}}"
+                                    <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" Visibility="{Binding HasUpcoming, Converter={StaticResource Hidden}}"
                                                Text="Yaklaşan bir şey yok. &quot;Yarın 9'da doktoru hatırlat&quot; ya da &quot;10 dakika sonra çayı hatırlat&quot; diyebilirsin."/>
                                     <ItemsControl ItemsSource="{Binding Upcoming}" Grid.IsSharedSizeScope="True">
                                         <ItemsControl.ItemTemplate>
@@ -352,11 +363,14 @@
                                                             Visibility="{Binding IsReminder, Converter={StaticResource Visible}}"
                                                             Command="{Binding DataContext.DeleteReminderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding ReminderId}">
-                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="10"/>
+                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="{StaticResource IconXS}"/>
                                                     </Button>
                                                 </Grid>
                                                 <DataTemplate.Triggers>
                                                     <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Remove" Property="Opacity" Value="1"/>
+                                                    </Trigger>
+                                                    <Trigger SourceName="Row" Property="IsKeyboardFocusWithin" Value="True">
                                                         <Setter TargetName="Remove" Property="Opacity" Value="1"/>
                                                     </Trigger>
                                                 </DataTemplate.Triggers>
@@ -372,7 +386,7 @@
                                         <TextBlock Text="Günün planı" Style="{StaticResource SectionTitle}"/>
                                         <TextBlock Text="{Binding PlanSummary}" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                     </Grid>
-                                    <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,6,0,0" Visibility="{Binding PlanRows.Count, Converter={StaticResource ZeroVisible}}"
+                                    <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" Margin="0,6,0,0" Visibility="{Binding PlanRows.Count, Converter={StaticResource ZeroVisible}}"
                                                Text="Planlanacak bir iş yok. &quot;Yapılacaklara ekle: cumaya kadar raporu bitir&quot; de; işlerini takvimin arasına yerleştireyim."/>
                                     <ItemsControl ItemsSource="{Binding PlanRows}" Margin="0,8,0,0">
                                         <ItemsControl.ItemTemplate>
@@ -399,7 +413,7 @@
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding IsNow}" Value="True">
                                                         <Setter TargetName="What" Property="FontWeight" Value="SemiBold"/>
-                                                        <Setter TargetName="When" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                                        <Setter TargetName="When" Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
                                                     </DataTrigger>
                                                 </DataTemplate.Triggers>
                                             </DataTemplate>
@@ -417,7 +431,7 @@
                                         <TextBlock Text="Ritim" Style="{StaticResource SectionTitle}"/>
                                         <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Padding="4" ToolTip="Ritim sayfası"
                                                 Command="{Binding GoToCommand}" CommandParameter="rhythm">
-                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="11"/>
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="{StaticResource IconS}"/>
                                         </Button>
                                     </Grid>
                                     <Grid Margin="0,6,0,0">
@@ -427,15 +441,15 @@
                                         </Grid.ColumnDefinitions>
                                         <Grid Width="64" Height="64" Margin="0,0,14,0">
                                             <local:ProgressDial Progress="{Binding DialProgress}" Color="{Binding DialColor}" Thickness="4"/>
-                                            <TextBlock Text="{Binding DialClock}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12.5"
+                                            <TextBlock Text="{Binding DialClock}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="{StaticResource TextBody}"
                                                        FontWeight="SemiBold" Typography.NumeralAlignment="Tabular"/>
                                         </Grid>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding DialLabel}" FontFamily="{StaticResource DisplayFont}" FontSize="18" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding DialLabel}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextHeading}" FontWeight="SemiBold"/>
                                             <TextBlock Text="{Binding RhythmActive, StringFormat='Bugün {0} bilgisayar başında'}" Style="{StaticResource Caption}" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Grid>
-                                    <TextBlock Text="{Binding DialSentence}" Style="{StaticResource Body}" FontSize="12" Margin="0,10,0,12"/>
+                                    <TextBlock Text="{Binding DialSentence}" Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" Margin="0,10,0,12"/>
                                     <WrapPanel Visibility="{Binding IsWorkMode, Converter={StaticResource Visible}}">
                                         <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Content="Mola ver" Command="{Binding ControlCommand}" CommandParameter="mola"/>
                                         <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" Content="25 dk odak" Command="{Binding ControlCommand}" CommandParameter="odak:25"/>
@@ -466,7 +480,7 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding ChronoClock}" FontFamily="{StaticResource DisplayFont}" FontSize="32" FontWeight="Normal"
+                                        <TextBlock Text="{Binding ChronoClock}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextDisplay}" FontWeight="Normal"
                                                    VerticalAlignment="Center" MinWidth="132" Typography.NumeralAlignment="Tabular"/>
                                         <WrapPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,8,0,0">
                                             <Button Style="{StaticResource GhostButton}" Margin="0,0,8,8" MinWidth="86" Content="{Binding ChronoToggleLabel}" Command="{Binding ChronoToggleCommand}"/>
@@ -485,9 +499,9 @@
                                                         <ColumnDefinition Width="90"/>
                                                         <ColumnDefinition Width="*"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding Number, StringFormat='{}{0} tur'}" Foreground="{DynamicResource MutedBrush}" FontSize="12.5"/>
-                                                    <TextBlock Grid.Column="1" Text="{Binding Split}" FontSize="12.5"/>
-                                                    <TextBlock Grid.Column="2" Text="{Binding Total, StringFormat='toplam {0}'}" Foreground="{DynamicResource MutedBrush}" FontSize="12.5"/>
+                                                    <TextBlock Text="{Binding Number, StringFormat='{}{0} tur'}" Foreground="{DynamicResource MutedBrush}" FontSize="{StaticResource TextBody}"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Split}" FontSize="{StaticResource TextBody}"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding Total, StringFormat='toplam {0}'}" Foreground="{DynamicResource MutedBrush}" FontSize="{StaticResource TextBody}"/>
                                                 </Grid>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
@@ -498,13 +512,9 @@
                                         <Button Style="{StaticResource GhostButton}" Margin="0,0,6,6" Padding="10,4" MinHeight="28" Content="5 dk" Command="{Binding AddCountdownCommand}" CommandParameter="5"/>
                                         <Button Style="{StaticResource GhostButton}" Margin="0,0,6,6" Padding="10,4" MinHeight="28" Content="10 dk" Command="{Binding AddCountdownCommand}" CommandParameter="10"/>
                                         <Button Style="{StaticResource GhostButton}" Margin="0,0,6,6" Padding="10,4" MinHeight="28" Content="25 dk" Command="{Binding AddCountdownCommand}" CommandParameter="25"/>
-                                        <Grid Width="180" Margin="4,0,0,6">
-                                            <TextBox Text="{Binding CountdownLabel, UpdateSourceTrigger=PropertyChanged}" Padding="8,5" FontSize="12"
-                                                     ToolTip="Yazarsan dolunca bu adla haber veririm"/>
-                                            <TextBlock Text="Ne için? (isteğe bağlı)" Foreground="{DynamicResource FaintBrush}" FontSize="12" Margin="10,0,0,0"
-                                                       VerticalAlignment="Center" IsHitTestVisible="False"
-                                                       Visibility="{Binding CountdownLabel, Converter={StaticResource TextHidden}}"/>
-                                        </Grid>
+                                        <TextBox Text="{Binding CountdownLabel, UpdateSourceTrigger=PropertyChanged}" Width="180" Margin="4,0,0,6" Padding="8,4"
+                                                 MinHeight="{StaticResource ControlHeightSmall}" ToolTip="Yazarsan dolunca bu adla haber veririm"
+                                                 AutomationProperties.Name="Zamanlayıcının adı" local:Field.Placeholder="Ne için? (isteğe bağlı)"/>
                                     </WrapPanel>
                                     <ItemsControl ItemsSource="{Binding Countdowns}" Margin="0,8,0,0" Visibility="{Binding HasCountdowns, Converter={StaticResource Visible}}">
                                         <ItemsControl.ItemTemplate>
@@ -516,21 +526,21 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel>
-                                                        <TextBlock Text="{Binding Label}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding Label}" FontSize="{StaticResource TextBody}" TextTrimming="CharacterEllipsis"/>
                                                         <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="1" Height="3" Margin="0,4,12,0"
                                                                      Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource TrackBrush}" BorderThickness="0"/>
                                                     </StackPanel>
-                                                    <TextBlock Grid.Column="1" Text="{Binding Left}" FontFamily="{StaticResource DisplayFont}" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Left}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextTitle}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                                     <Button Grid.Column="2" Style="{StaticResource IconButton}" ToolTip="İptal et" Padding="5" VerticalAlignment="Center"
                                                             Command="{Binding DataContext.CancelCountdownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}">
-                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="9"/>
+                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="{StaticResource IconXS}"/>
                                                     </Button>
                                                 </Grid>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <TextBlock Text="{Binding CountdownNote}" Foreground="{DynamicResource CalmBrush}" FontSize="12" Margin="0,6,0,0"
+                                    <TextBlock Text="{Binding CountdownNote}" Foreground="{DynamicResource CalmBrush}" FontSize="{StaticResource TextCaption}" Margin="0,6,0,0"
                                                Visibility="{Binding CountdownNote, Converter={StaticResource TextVisible}}"/>
                                 </StackPanel>
                             </Border>
@@ -562,12 +572,12 @@
                                                         <Button x:Name="Focus" Style="{StaticResource IconButton}" ToolTip="Bu işe 25 dakika odaklan" Padding="5"
                                                                 Command="{Binding DataContext.FocusTodoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                 CommandParameter="{Binding}">
-                                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" FontSize="9"/>
+                                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" FontSize="{StaticResource IconXS}"/>
                                                         </Button>
                                                         <Button x:Name="Remove" Style="{StaticResource IconButton}" ToolTip="Sil" Padding="5"
                                                                 Command="{Binding DataContext.RemoveTodoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                 CommandParameter="{Binding}">
-                                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="9"/>
+                                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="{StaticResource IconXS}"/>
                                                         </Button>
                                                     </StackPanel>
                                                 </Grid>
@@ -578,9 +588,12 @@
                                                         <Setter TargetName="Focus" Property="Visibility" Value="Collapsed"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding IsUrgent}" Value="True">
-                                                        <Setter TargetName="Due" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                                        <Setter TargetName="Due" Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
                                                     </DataTrigger>
                                                     <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Actions" Property="Opacity" Value="1"/>
+                                                    </Trigger>
+                                                    <Trigger SourceName="Row" Property="IsKeyboardFocusWithin" Value="True">
                                                         <Setter TargetName="Actions" Property="Opacity" Value="1"/>
                                                     </Trigger>
                                                 </DataTemplate.Triggers>
@@ -588,24 +601,11 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <Grid Margin="0,8,0,0">
-                                        <TextBox Text="{Binding NewTodo, UpdateSourceTrigger=PropertyChanged}" Padding="12,7" FontSize="12.5" AutomationProperties.Name="Yeni iş">
+                                        <TextBox Text="{Binding NewTodo, UpdateSourceTrigger=PropertyChanged}" Padding="12,7" FontSize="{StaticResource TextBody}" AutomationProperties.Name="Yeni iş" local:Field.Placeholder="Yeni iş ekle, Enter'a bas">
                                             <TextBox.InputBindings>
                                                 <KeyBinding Key="Enter" Command="{Binding AddTodoCommand}"/>
                                             </TextBox.InputBindings>
                                         </TextBox>
-                                        <TextBlock Text="Yeni iş ekle, Enter'a bas" Foreground="{DynamicResource FaintBrush}" IsHitTestVisible="False" Margin="14,0,0,0"
-                                                   VerticalAlignment="Center" FontSize="12.5">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding NewTodo}" Value="">
-                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -616,7 +616,7 @@
                                         <TextBlock Text="Alışkanlıklar" Style="{StaticResource SectionTitle}"/>
                                         <TextBlock Text="{Binding HabitSummary}" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                     </Grid>
-                                    <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,6,0,0" Visibility="{Binding HabitRows.Count, Converter={StaticResource ZeroVisible}}"
+                                    <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" Margin="0,6,0,0" Visibility="{Binding HabitRows.Count, Converter={StaticResource ZeroVisible}}"
                                                Text="Her gün yapmak istediğin şeyleri ekle; &quot;bugün spor yaptım&quot; deyince işaretleyip serini sayarım."/>
                                     <ItemsControl ItemsSource="{Binding HabitRows}" Margin="0,8,0,0">
                                         <ItemsControl.ItemTemplate>
@@ -659,11 +659,14 @@
                                                     <Button Grid.Column="3" x:Name="Remove" Style="{StaticResource IconButton}" ToolTip="Takipten çıkar" Opacity="0" Padding="5" Margin="4,0,0,0"
                                                             Command="{Binding DataContext.RemoveHabitCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}">
-                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="9"/>
+                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="{StaticResource IconXS}"/>
                                                     </Button>
                                                 </Grid>
                                                 <DataTemplate.Triggers>
                                                     <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Remove" Property="Opacity" Value="1"/>
+                                                    </Trigger>
+                                                    <Trigger SourceName="Row" Property="IsKeyboardFocusWithin" Value="True">
                                                         <Setter TargetName="Remove" Property="Opacity" Value="1"/>
                                                     </Trigger>
                                                 </DataTemplate.Triggers>
@@ -671,24 +674,11 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <Grid Margin="0,8,0,0">
-                                        <TextBox Text="{Binding NewHabit, UpdateSourceTrigger=PropertyChanged}" Padding="12,7" FontSize="12.5" AutomationProperties.Name="Yeni alışkanlık">
+                                        <TextBox Text="{Binding NewHabit, UpdateSourceTrigger=PropertyChanged}" Padding="12,7" FontSize="{StaticResource TextBody}" AutomationProperties.Name="Yeni alışkanlık" local:Field.Placeholder="Yeni alışkanlık, ör. kitap okumak">
                                             <TextBox.InputBindings>
                                                 <KeyBinding Key="Enter" Command="{Binding AddHabitCommand}"/>
                                             </TextBox.InputBindings>
                                         </TextBox>
-                                        <TextBlock Text="Yeni alışkanlık, ör. kitap okumak" Foreground="{DynamicResource FaintBrush}" IsHitTestVisible="False" Margin="14,0,0,0"
-                                                   VerticalAlignment="Center" FontSize="12.5">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding NewHabit}" Value="">
-                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -699,7 +689,7 @@
                                         <TextBlock Text="Harcamalar" Style="{StaticResource SectionTitle}"/>
                                         <TextBlock Text="{Binding SpendingCaption}" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                     </Grid>
-                                    <TextBlock Text="{Binding SpendingTotal}" FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="SemiBold" Margin="0,6,0,0"
+                                    <TextBlock Text="{Binding SpendingTotal}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextDisplay}" FontWeight="SemiBold" Margin="0,6,0,0"
                                                Typography.NumeralAlignment="Tabular"/>
                                     <StackPanel Visibility="{Binding HasBudget, Converter={StaticResource Visible}}" Margin="0,6,0,2">
                                         <Grid Height="6">
@@ -736,7 +726,7 @@
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
-                                    <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,6,0,0" Visibility="{Binding HasSpending, Converter={StaticResource Hidden}}"
+                                    <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" Margin="0,6,0,0" Visibility="{Binding HasSpending, Converter={StaticResource Hidden}}"
                                                Text="&quot;Kahveye 80 lira harcadım&quot; de, kaydedeyim. &quot;Aylık bütçem 15 bin lira&quot; dersen bütçeyi de takip ederim."/>
                                     <ItemsControl ItemsSource="{Binding SpendingRows}" Margin="0,10,0,0">
                                         <ItemsControl.ItemTemplate>
@@ -772,16 +762,19 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding Text}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                                                    <TextBlock Grid.Column="1" Text="{Binding Amount}" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                                    <TextBlock Text="{Binding Text}" FontSize="{StaticResource TextCaption}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Amount}" FontSize="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                                     <Button Grid.Column="2" x:Name="Remove" Style="{StaticResource IconButton}" ToolTip="Harcamayı sil" Opacity="0" Padding="5" Margin="2,0,0,0"
                                                             Command="{Binding DataContext.RemoveExpenseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}">
-                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="9"/>
+                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="{StaticResource IconXS}"/>
                                                     </Button>
                                                 </Grid>
                                                 <DataTemplate.Triggers>
                                                     <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Remove" Property="Opacity" Value="1"/>
+                                                    </Trigger>
+                                                    <Trigger SourceName="Row" Property="IsKeyboardFocusWithin" Value="True">
                                                         <Setter TargetName="Remove" Property="Opacity" Value="1"/>
                                                     </Trigger>
                                                 </DataTemplate.Triggers>
@@ -797,10 +790,10 @@
                                         <TextBlock Text="Notlar" Style="{StaticResource SectionTitle}"/>
                                         <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Padding="4" ToolTip="notes.md'yi aç"
                                                 Command="{Binding OpenNotesCommand}">
-                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8A7;" FontSize="11"/>
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8A7;" FontSize="{StaticResource IconS}"/>
                                         </Button>
                                     </Grid>
-                                    <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,6,0,0" Visibility="{Binding HasNotes, Converter={StaticResource Hidden}}"
+                                    <TextBlock Style="{StaticResource Body}" FontSize="{StaticResource TextCaption}" Margin="0,6,0,0" Visibility="{Binding HasNotes, Converter={StaticResource Hidden}}"
                                                Text="Aşağıya yaz ya da &quot;not al: süt ve ekmek&quot; de. &quot;Notlarımı oku&quot; deyince okurum."/>
                                     <ItemsControl ItemsSource="{Binding RecentNotes}" Margin="0,6,0,0">
                                         <ItemsControl.ItemTemplate>
@@ -818,24 +811,11 @@
                                     </ItemsControl>
                                     <!-- Hızlı not: yazıp Enter; notes.md'ye saatle eklenir, Ctrl+Z geri alır. -->
                                     <Grid Margin="0,8,0,0">
-                                        <TextBox Text="{Binding NewNote, UpdateSourceTrigger=PropertyChanged}" Padding="12,7" FontSize="12.5" AutomationProperties.Name="Yeni not">
+                                        <TextBox Text="{Binding NewNote, UpdateSourceTrigger=PropertyChanged}" Padding="12,7" FontSize="{StaticResource TextBody}" AutomationProperties.Name="Yeni not" local:Field.Placeholder="Not yaz, Enter'a bas">
                                             <TextBox.InputBindings>
                                                 <KeyBinding Key="Enter" Command="{Binding AddNoteCommand}"/>
                                             </TextBox.InputBindings>
                                         </TextBox>
-                                        <TextBlock Text="Not yaz, Enter'a bas" Foreground="{DynamicResource FaintBrush}" IsHitTestVisible="False" Margin="14,0,0,0"
-                                                   VerticalAlignment="Center" FontSize="12.5">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding NewNote}" Value="">
-                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -892,7 +872,7 @@
                                     <TextBlock Text="Rutinler" Style="{StaticResource SectionTitle}"/>
                                     <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Padding="4" ToolTip="Rutinler sayfası"
                                             Command="{Binding GoToCommand}" CommandParameter="routines">
-                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="11"/>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="{StaticResource IconS}"/>
                                     </Button>
                                 </Grid>
                                 <TextBlock Style="{StaticResource Caption}" Text="Henüz rutin yok; Rutinler sayfasından ekleyebilirsin." TextWrapping="Wrap"
@@ -905,11 +885,11 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Button Style="{StaticResource ChipButton}" Padding="11,6"
+                                            <Button AutomationProperties.Name="{Binding Name}" Style="{StaticResource ChipButton}" Padding="11,6"
                                                     Command="{Binding DataContext.RunRoutineHereCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" FontSize="10" Margin="0,0,7,0" VerticalAlignment="Center"
+                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" FontSize="{StaticResource IconXS}" Margin="0,0,7,0" VerticalAlignment="Center"
                                                                Foreground="{DynamicResource AccentBrush}"/>
                                                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
                                                 </StackPanel>
@@ -981,35 +961,35 @@
                     <StackPanel Margin="0,0,0,8">
                         <TextBlock Text="{Binding MemorySummary}" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
                         <WrapPanel>
-                            <Button Style="{StaticResource GhostButton}" Command="{Binding ToggleMemoryMapCommand}" Margin="0,0,8,8"
+                            <Button AutomationProperties.Name="Haritada gör" Style="{StaticResource GhostButton}" Command="{Binding ToggleMemoryMapCommand}" Margin="0,0,8,8"
                                     ToolTip="Bildiklerini kişilere göre bir harita olarak göster">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE909;" FontSize="12" Margin="0,0,8,0"/>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE909;" FontSize="{StaticResource IconS}" Margin="0,0,8,0"/>
                                     <TextBlock Text="Haritada gör"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource GhostButton}" Command="{Binding ImportFileCommand}" Margin="0,0,8,8"
+                            <Button AutomationProperties.Name="Dosyadan aktar" Style="{StaticResource GhostButton}" Command="{Binding ImportFileCommand}" Margin="0,0,8,8"
                                     ToolTip="ChatGPT, Claude ya da Gemini'den .txt, .md ya da .json">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8B5;" FontSize="12" Margin="0,0,8,0"/>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8B5;" FontSize="{StaticResource IconS}" Margin="0,0,8,0"/>
                                     <TextBlock Text="Dosyadan aktar"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource GhostButton}" Command="{Binding TogglePasteCommand}" Margin="0,0,8,8">
+                            <Button AutomationProperties.Name="Metin yapıştır" Style="{StaticResource GhostButton}" Command="{Binding TogglePasteCommand}" Margin="0,0,8,8">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE77F;" FontSize="12" Margin="0,0,8,0"/>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE77F;" FontSize="{StaticResource IconS}" Margin="0,0,8,0"/>
                                     <TextBlock Text="Metin yapıştır"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource GhostButton}" Command="{Binding CopyForAiCommand}" Margin="0,0,8,8"
+                            <Button AutomationProperties.Name="Başka bir AI'ya taşı" Style="{StaticResource GhostButton}" Command="{Binding CopyForAiCommand}" Margin="0,0,8,8"
                                     ToolTip="Başka bir yapay zekâya yapıştırılacak mesajı panoya koyar">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8C8;" FontSize="12" Margin="0,0,8,0"/>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8C8;" FontSize="{StaticResource IconS}" Margin="0,0,8,0"/>
                                     <TextBlock Text="Başka bir AI'ya taşı"/>
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource IconButton}" Command="{Binding ExportMemoryCommand}" ToolTip="Markdown olarak dışa aktar" Margin="0,0,8,8">
-                                <TextBlock Style="{StaticResource Icon}" Text="&#xEDE1;" FontSize="13"/>
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xEDE1;" FontSize="{StaticResource IconM}"/>
                             </Button>
                         </WrapPanel>
                     </StackPanel>
@@ -1020,7 +1000,7 @@
                         <StackPanel>
                             <TextBlock Style="{StaticResource Body}" Margin="2,0,0,10"
                                        Text="ChatGPT'de Ayarlar › Kişiselleştirme › Hafızayı yönet listesini, Claude ya da Gemini'nin kayıtlı bilgilerini buraya yapıştır."/>
-                            <TextBox Text="{Binding PasteText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
+                            <TextBox AutomationProperties.Name="Aktarılacak bilgiler" Text="{Binding PasteText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
                                      Height="130" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
                                 <Button Style="{StaticResource GhostButton}" Content="Vazgeç" Command="{Binding TogglePasteCommand}" Margin="0,0,8,0"/>
@@ -1031,24 +1011,11 @@
 
                     <!-- Elle ekleme. -->
                     <Grid Grid.Row="2" Margin="0,0,0,8">
-                        <TextBox Text="{Binding NewMemory, UpdateSourceTrigger=PropertyChanged}" Padding="16,11,110,11">
+                        <TextBox Text="{Binding NewMemory, UpdateSourceTrigger=PropertyChanged}" Padding="16,11,110,11" local:Field.Placeholder="Bir bilgi ekle: ör. Kahveyi şekersiz içerim.">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Enter" Command="{Binding AddMemoryCommand}"/>
                             </TextBox.InputBindings>
                         </TextBox>
-                        <TextBlock Text="Bir bilgi ekle: ör. Kahveyi şekersiz içerim." Foreground="{DynamicResource FaintBrush}" IsHitTestVisible="False"
-                                   Margin="18,0,0,0" VerticalAlignment="Center">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding NewMemory}" Value="">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
                         <Button Style="{StaticResource AccentButton}" Content="Hatırla" Command="{Binding AddMemoryCommand}"
                                 HorizontalAlignment="Right" Margin="0,0,5,0" Height="32"/>
                     </Grid>
@@ -1056,13 +1023,10 @@
                     <Grid Grid.Row="3">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding HasImport, Converter={StaticResource Hidden}}">
                             <StackPanel>
-                                <TextBlock Text="{Binding MemoryMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="12" Margin="2,2,0,10"/>
+                                <TextBlock Text="{Binding MemoryMessage}" Foreground="{DynamicResource CalmBrush}" FontSize="{StaticResource TextCaption}" Margin="2,2,0,10"/>
                                 <!-- Bilgiler çoğalınca süzme kutusu: yazdıkça liste daralır. -->
                                 <Grid Margin="0,0,0,6" MaxWidth="320" HorizontalAlignment="Left" Visibility="{Binding HasManyMemories, Converter={StaticResource Visible}}">
-                                    <TextBox Text="{Binding MemoryFilter, UpdateSourceTrigger=PropertyChanged}" Padding="30,6,10,6" FontSize="12.5" Width="320" AutomationProperties.Name="Hafızada ara"/>
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="11" Foreground="{DynamicResource FaintBrush}" Margin="11,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                                    <TextBlock Text="Hafızada ara" Foreground="{DynamicResource FaintBrush}" FontSize="12.5" Margin="31,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
-                                               Visibility="{Binding MemoryFilter, Converter={StaticResource TextHidden}}"/>
+                                    <TextBox Style="{StaticResource SearchField}" Text="{Binding MemoryFilter, UpdateSourceTrigger=PropertyChanged}" Width="320" local:Field.Placeholder="Hafızada ara"/>
                                 </Grid>
                                 <TextBlock Text="Henüz bir şey hatırlamıyorum. &quot;Unutma, …&quot; demen ya da başka bir yapay zekâdan aktarman yeter."
                                            Foreground="{DynamicResource FaintBrush}" Margin="0,24,0,0" HorizontalAlignment="Center"
@@ -1078,22 +1042,25 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13.5" LineHeight="20"/>
+                                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="{StaticResource TextLead}" LineHeight="20"/>
                                                         <TextBlock Text="{Binding Meta}" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
                                                     </StackPanel>
                                                     <Border Grid.Column="1" VerticalAlignment="Center"
                                                             Margin="12,0,6,0" Visibility="{Binding HasCountdown, Converter={StaticResource Visible}}">
-                                                        <TextBlock Text="{Binding Countdown}" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
+                                                        <TextBlock Text="{Binding Countdown}" Foreground="{DynamicResource MutedBrush}" FontSize="{StaticResource TextCaption}"/>
                                                     </Border>
                                                     <Button Grid.Column="2" x:Name="Forget" Style="{StaticResource IconButton}" ToolTip="Unut" Opacity="0"
                                                             Command="{Binding DataContext.ForgetMemoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding Id}">
-                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="12"/>
+                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="{StaticResource IconS}"/>
                                                     </Button>
                                                 </Grid>
                                             </Border>
                                             <DataTemplate.Triggers>
                                                 <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Forget" Property="Opacity" Value="1"/>
+                                                </Trigger>
+                                                <Trigger SourceName="Row" Property="IsKeyboardFocusWithin" Value="True">
                                                     <Setter TargetName="Forget" Property="Opacity" Value="1"/>
                                                 </Trigger>
                                             </DataTemplate.Triggers>
@@ -1156,7 +1123,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <StackPanel Margin="0,0,0,24" MaxWidth="980" HorizontalAlignment="Left">
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="13" LineHeight="20">
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="{StaticResource TextBody}" LineHeight="20">
                             <Run Text="Mikrofon:"/> <Run Text="{Binding MicrophoneSummary, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
                             <Run Text="  ·  Bilgisayarda kalan:"/> <Run Text="{Binding LocalCount, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
                             <Run Text="  ·  Dışarı giden:"/> <Run Text="{Binding OutboundCount, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
@@ -1240,12 +1207,12 @@
                 <StackPanel>
                     <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Margin="-12,-4,-12,8" Padding="16,2,16,8">
                         <Grid>
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Left" Foreground="{DynamicResource FaintBrush}"/>
-                            <TextBox x:Name="PaletteBox" Margin="22,0,0,0" FontSize="15" BorderThickness="0" Background="Transparent"
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="{StaticResource IconM}" VerticalAlignment="Center" HorizontalAlignment="Left" Foreground="{DynamicResource FaintBrush}"/>
+                            <TextBox AutomationProperties.Name="Komut ya da sayfa ara" x:Name="PaletteBox" Margin="22,0,0,0" FontSize="{StaticResource TextTitle}" BorderThickness="0" Background="Transparent"
                                      Text="{Binding PaletteQuery, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="OnPaletteKey"/>
                         </Grid>
                     </Border>
-                    <ListBox ItemsSource="{Binding PaletteResults}" SelectedItem="{Binding SelectedPaletteItem}" Background="Transparent" BorderThickness="0"
+                    <ListBox AutomationProperties.Name="Komutlar" ItemsSource="{Binding PaletteResults}" SelectedItem="{Binding SelectedPaletteItem}" Background="Transparent" BorderThickness="0"
                              MaxHeight="420" ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="OnPaletteClick"
                              ItemContainerStyle="{StaticResource ListRow}">
                         <ListBox.ItemTemplate>
@@ -1255,7 +1222,7 @@
                                         <ColumnDefinition Width="28"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Left" Foreground="{DynamicResource MutedBrush}"/>
+                                    <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="{StaticResource IconM}" VerticalAlignment="Center" HorizontalAlignment="Left" Foreground="{DynamicResource MutedBrush}"/>
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>

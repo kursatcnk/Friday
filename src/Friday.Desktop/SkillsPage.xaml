@@ -33,13 +33,13 @@
                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     <Border x:Name="Ring" Grid.ColumnSpan="2" Width="44" Height="44" CornerRadius="22" HorizontalAlignment="Center" VerticalAlignment="Center"
                             Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1">
-                        <TextBlock x:Name="Glyph" Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="17" Foreground="{DynamicResource MutedBrush}"
+                        <TextBlock x:Name="Glyph" Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="{StaticResource IconXL}" Foreground="{DynamicResource MutedBrush}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                 </Grid>
-                <TextBlock x:Name="Title" Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" Margin="0,10,0,2"
+                <TextBlock x:Name="Title" Text="{Binding Title}" FontWeight="SemiBold" FontSize="{StaticResource TextBody}" HorizontalAlignment="Center" Margin="0,10,0,2"
                            Foreground="{DynamicResource MutedBrush}"/>
-                <TextBlock Text="{Binding Name}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" Margin="6,0"/>
+                <TextBlock Text="{Binding Name}" FontSize="{StaticResource TextCaption}" TextAlignment="Center" TextWrapping="Wrap" Margin="6,0"/>
                 <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Foreground="{DynamicResource FaintBrush}" TextAlignment="Center"
                            TextWrapping="Wrap" Margin="6,2,6,0"/>
             </StackPanel>
@@ -86,7 +86,7 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="{DynamicResource PageGutter}" MaxWidth="1180" HorizontalAlignment="Left">
-            <TextBlock Text="{Binding SkillsHeadline}" FontFamily="{StaticResource DisplayFont}" FontSize="22" TextWrapping="Wrap" Margin="0,0,0,6"/>
+            <TextBlock Text="{Binding SkillsHeadline}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextHeadline}" TextWrapping="Wrap" Margin="0,0,0,6"/>
             <TextBlock Text="{Binding SkillsSummary}" Style="{StaticResource Body}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
                        MaxWidth="760" HorizontalAlignment="Left" LineHeight="21" Margin="0,0,0,24"/>
 
@@ -144,7 +144,7 @@
                     <!-- Bu bilgisayar: bütün halkalar burada. -->
                     <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Margin="0,18,0,0" Padding="0,12,0,0">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE7F8;" FontSize="12" Foreground="{DynamicResource FaintBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE7F8;" FontSize="{StaticResource IconS}" Foreground="{DynamicResource FaintBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding SkillsLocalNote}" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
@@ -207,10 +207,10 @@
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{Binding TourProgress}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0"/>
                             <Button Style="{StaticResource LinkButton}" Content="Baştan" Command="{Binding ResetTourCommand}" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                            <Button Style="{StaticResource GhostButton}" Padding="12,6" Command="{Binding PlayTourCommand}" VerticalAlignment="Center"
+                            <Button AutomationProperties.Name="{Binding TourPlayLabel}" Style="{StaticResource GhostButton}" Padding="12,6" Command="{Binding PlayTourCommand}" VerticalAlignment="Center"
                                     ToolTip="Friday her adımı cevaplayıp susunca sıradakine kendisi geçer. Sunum kumandası: Sayfa Aşağı / Yukarı.">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Style="{StaticResource Icon}" Text="{Binding TourPlayGlyph}" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Style="{StaticResource Icon}" Text="{Binding TourPlayGlyph}" FontSize="{StaticResource IconS}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="{Binding TourPlayLabel}"/>
                                 </StackPanel>
                             </Button>
@@ -231,15 +231,16 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type local:TourStepView}">
                                 <Button Command="{Binding DataContext.SelectTourCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        CommandParameter="{Binding}" Cursor="Hand" Margin="0,0,8,0" ToolTip="{Binding Say}" FocusVisualStyle="{x:Null}">
+                                        CommandParameter="{Binding}" Cursor="Hand" Margin="0,0,8,0" ToolTip="{Binding Say}" FocusVisualStyle="{StaticResource FocusRingRound}"
+                                        AutomationProperties.Name="{Binding Say}">
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Border x:Name="Dot" Width="30" Height="30" CornerRadius="15" Background="Transparent"
                                                     BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1">
                                                 <Grid>
-                                                    <TextBlock x:Name="Number" Text="{Binding Number}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                    <TextBlock x:Name="Number" Text="{Binding Number}" FontSize="{StaticResource TextCaption}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                Foreground="{DynamicResource MutedBrush}"/>
-                                                    <TextBlock x:Name="Check" Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="11" HorizontalAlignment="Center"
+                                                    <TextBlock x:Name="Check" Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="{StaticResource IconS}" HorizontalAlignment="Center"
                                                                VerticalAlignment="Center" Foreground="{DynamicResource CalmBrush}" Visibility="Collapsed"/>
                                                 </Grid>
                                             </Border>
@@ -273,7 +274,7 @@
                                 </Border>
                                 <TextBlock Text="Söyle ya da Çalıştır'a bas" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
                             </DockPanel>
-                            <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="24" TextWrapping="Wrap" Margin="0,0,0,8">
+                            <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextHeadline}" TextWrapping="Wrap" Margin="0,0,0,8">
                                 <Run Text="“"/><Run Text="{Binding Say, Mode=OneWay}"/><Run Text="”"/>
                             </TextBlock>
                             <TextBlock Text="{Binding Shows}" Style="{StaticResource Body}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,16"/>
@@ -287,34 +288,34 @@
                                 </StackPanel>
                             </Border>
                             <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource AccentButton}" Padding="14,8"
+                                <Button AutomationProperties.Name="Çalıştır" Style="{StaticResource AccentButton}" Padding="14,8"
                                         Command="{Binding DataContext.RunTourCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" FontSize="11" Margin="0,0,8,0" Foreground="{DynamicResource AccentInkBrush}"/>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" FontSize="{StaticResource IconS}" Margin="0,0,8,0" Foreground="{DynamicResource AccentInkBrush}"/>
                                         <TextBlock Text="Çalıştır" FontWeight="SemiBold" Foreground="{DynamicResource AccentInkBrush}"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Style="{StaticResource GhostButton}" Margin="10,0,0,0" Padding="12,8"
+                                <Button AutomationProperties.Name="Önceki" Style="{StaticResource GhostButton}" Margin="10,0,0,0" Padding="12,8"
                                         Command="{Binding DataContext.PreviousTourCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                         IsEnabled="{Binding DataContext.TourHasPrevious, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE76B;" FontSize="10" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE76B;" FontSize="{StaticResource IconXS}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="Önceki"/>
                                     </StackPanel>
                                 </Button>
-                                <Button Style="{StaticResource GhostButton}" Margin="6,0,0,0" Padding="12,8"
+                                <Button AutomationProperties.Name="Sonraki" Style="{StaticResource GhostButton}" Margin="6,0,0,0" Padding="12,8"
                                         Command="{Binding DataContext.NextTourCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                         IsEnabled="{Binding DataContext.TourHasNext, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="Sonraki"/>
-                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="10" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="{StaticResource IconXS}" Margin="6,0,0,0" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
                         </StackPanel>
                     </Border>
                     <DockPanel Margin="2,12,0,0" Visibility="{Binding TourSummary, Converter={StaticResource TextVisible}}">
-                        <TextBlock Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="12" Foreground="{DynamicResource CalmBrush}" Margin="0,1,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="{StaticResource IconS}" Foreground="{DynamicResource CalmBrush}" Margin="0,1,8,0" VerticalAlignment="Center"/>
                         <TextBlock Text="{Binding TourSummary}" Style="{StaticResource Caption}" Foreground="{DynamicResource CalmBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
                     </DockPanel>
                 </StackPanel>
@@ -325,7 +326,7 @@
                 <StackPanel>
                     <TextBlock Text="Neler yapabilir" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
                     <TextBlock Text="Örnek cümleye tıkla, Friday hemen cevaplasın. Aynısını sesle de söyleyebilirsin." Style="{StaticResource Caption}" Margin="0,0,0,14"/>
-                    <ListBox Style="{StaticResource SkillPills}" ItemsSource="{x:Static core:SkillCatalog.Categories}" SelectedItem="{Binding SkillCategory}" Margin="0,0,0,14"/>
+                    <ListBox AutomationProperties.Name="Yetenek türleri" Style="{StaticResource SkillPills}" ItemsSource="{x:Static core:SkillCatalog.Categories}" SelectedItem="{Binding SkillCategory}" Margin="0,0,0,14"/>
                     <ItemsControl ItemsSource="{Binding SkillCards}" Focusable="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -340,16 +341,16 @@
                                             <Border DockPanel.Dock="Right" Style="{StaticResource Tag}" Margin="8,0,0,0">
                                                 <TextBlock Text="{Binding Badge}" Style="{StaticResource SkillBadge}"/>
                                             </Border>
-                                            <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="15" Foreground="{DynamicResource MutedBrush}"
+                                            <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="{StaticResource IconL}" Foreground="{DynamicResource MutedBrush}"
                                                        Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{StaticResource TextLead}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                         </DockPanel>
                                         <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="25,0,0,10" MinHeight="32"/>
-                                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Padding="10,5" MinHeight="28" Margin="25,0,0,0"
+                                        <Button AutomationProperties.Name="{Binding Example}" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Padding="10,5" MinHeight="28" Margin="25,0,0,0"
                                                 Command="{Binding DataContext.TrySkillCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding Example}" ToolTip="Friday'e sor">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" FontSize="9" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"
+                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" FontSize="{StaticResource IconXS}" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"
                                                            VerticalAlignment="Center"/>
                                                 <TextBlock TextTrimming="CharacterEllipsis">
                                                     <Run Text="“"/><Run Text="{Binding Example, Mode=OneWay}"/><Run Text="”"/>

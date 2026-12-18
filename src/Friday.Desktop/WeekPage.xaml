@@ -10,7 +10,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Name}" FontSize="{StaticResource TextBody}" TextTrimming="CharacterEllipsis"/>
                     <Border Background="{DynamicResource MutedBrush}" Height="3" CornerRadius="1.5" Width="{Binding Width}"
                             HorizontalAlignment="Left" Margin="0,5,0,0" Opacity="0.7"/>
                 </StackPanel>
@@ -21,7 +21,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="{DynamicResource PageGutter}" MaxWidth="1180" HorizontalAlignment="Left">
             <TextBlock Text="{Binding WeekRange}" Style="{StaticResource Caption}" Margin="0,0,0,4"/>
-            <TextBlock Text="{Binding WeekComment}" FontFamily="{StaticResource DisplayFont}" FontSize="18" TextWrapping="Wrap" LineHeight="25" Margin="0,0,0,24"/>
+            <TextBlock Text="{Binding WeekComment}" FontFamily="{StaticResource DisplayFont}" FontSize="{StaticResource TextHeading}" TextWrapping="Wrap" LineHeight="25" Margin="0,0,0,24"/>
 
             <!-- Haftanın sayıları: kutu yerine solunda ince çizgi; dar pencerede ikişer satıra iner. -->
             <ItemsControl Margin="0,0,0,28" Focusable="False">
