@@ -1,0 +1,119 @@
+<!--
+    Friday'in tasarım ölçüleri: bütün sayfalar renk, yazı boyu, köşe ve boşluk için yalnızca bu adları kullanır. Sayfa
+    XAML'inde sayı olarak yazı boyu ya da köşe yarıçapı yazılmaz (DesignSystemTests bunu denetler).
+
+    Renkler: ThemePalette (Friday.Core) açık ve koyu tema için okunabilirlik kurallarıyla türetir, Theme.cs fırçaları
+    uygulama kaynaklarına boyar. Buradaki değerler yalnızca ilk çizim ve tasarımcı içindir; anahtar adları aynıdır.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- ================= Renk (ilk çizim; Theme.Apply üstüne boyar) ================= -->
+    <Color x:Key="AccentColor">#DAD6CF</Color>
+    <Color x:Key="ListeningColor">#DAD6CF</Color>
+    <Color x:Key="ThinkingColor">#A9A59E</Color>
+    <Color x:Key="SpeakingColor">#EDEBE7</Color>
+    <Color x:Key="WarningColor">#E2A35E</Color>
+    <Color x:Key="CalmColor">#78C29E</Color>
+
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#1C1B1A"/>
+    <SolidColorBrush x:Key="SidebarBrush" Color="#171615"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#232221"/>
+    <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#292827"/>
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#31302E"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#17FFFFFF"/>
+    <SolidColorBrush x:Key="LineStrongBrush" Color="#2BFFFFFF"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#1CFFFFFF"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#EDEBE7"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#A9A59E"/>
+    <SolidColorBrush x:Key="FaintBrush" Color="#939089"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#E0DDD7"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#24DAD6CF"/>
+    <SolidColorBrush x:Key="AccentInkBrush" Color="#1A1918"/>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="{StaticResource AccentColor}"/>
+    <SolidColorBrush x:Key="FocusBrush" Color="{StaticResource AccentColor}"/>
+    <SolidColorBrush x:Key="SelectedLineBrush" Color="#99DAD6CF"/>
+    <SolidColorBrush x:Key="UserBubbleBrush" Color="#2A2928"/>
+    <SolidColorBrush x:Key="ListeningBrush" Color="{StaticResource ListeningColor}"/>
+    <SolidColorBrush x:Key="SpeakingBrush" Color="{StaticResource SpeakingColor}"/>
+    <SolidColorBrush x:Key="ThinkingBrush" Color="{StaticResource ThinkingColor}"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}"/>
+    <SolidColorBrush x:Key="WarningSoftBrush" Color="#1CE2A35E"/>
+    <SolidColorBrush x:Key="WarningLineBrush" Color="#40E2A35E"/>
+    <SolidColorBrush x:Key="CalmBrush" Color="{StaticResource CalmColor}"/>
+    <SolidColorBrush x:Key="CalmSoftBrush" Color="#1C78C29E"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#E76C5D"/>
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#1CE76C5D"/>
+    <SolidColorBrush x:Key="DisabledBrush" Color="#2C2B29"/>
+    <SolidColorBrush x:Key="SelectedBrush" Color="#2C2B29"/>
+    <SolidColorBrush x:Key="TrackBrush" Color="#393836"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#474543"/>
+    <SolidColorBrush x:Key="OverlayBrush" Color="#99000000"/>
+    <SolidColorBrush x:Key="HoverWashBrush" Color="#0FFFFFFF"/>
+    <SolidColorBrush x:Key="ControlBrush" Color="#201F1E"/>
+    <SolidColorBrush x:Key="ControlBorderBrush" Color="#26FFFFFF"/>
+
+    <!-- ================= Yazı tipi ================= -->
+    <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="TextFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="SmallFont">Segoe UI Variable Small, Segoe UI</FontFamily>
+    <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
+
+    <!--
+        ================= Yazı ölçeği =================
+        11 küçük etiket · 12 açıklama · 13 gövde · 14 öne çıkan gövde ve bölüm adı · 16 alt başlık · 20 başlık ·
+        24 sayfa başlığı ve büyük sayı · 30 gösterge (saat, sıcaklık) · 44 tek büyük sayaç.
+    -->
+    <sys:Double x:Key="TextMicro">11</sys:Double>
+    <sys:Double x:Key="TextCaption">12</sys:Double>
+    <sys:Double x:Key="TextBody">13</sys:Double>
+    <sys:Double x:Key="TextLead">14</sys:Double>
+    <sys:Double x:Key="TextTitle">16</sys:Double>
+    <sys:Double x:Key="TextHeading">20</sys:Double>
+    <sys:Double x:Key="TextHeadline">24</sys:Double>
+    <sys:Double x:Key="TextDisplay">30</sys:Double>
+    <sys:Double x:Key="TextHero">44</sys:Double>
+
+    <!-- ================= Simge ölçeği (Segoe Fluent Icons) ================= -->
+    <sys:Double x:Key="IconXS">10</sys:Double>
+    <sys:Double x:Key="IconS">12</sys:Double>
+    <sys:Double x:Key="IconM">14</sys:Double>
+    <sys:Double x:Key="IconL">16</sys:Double>
+    <sys:Double x:Key="IconXL">18</sys:Double>
+
+    <!--
+        ================= Köşe =================
+        3 küçük işaretler (etiket, tuş, onay kutusu) · 4 kontroller (düğme, giriş, seçenek, satır) · 6 kaplar (kart, yazma
+        alanı, açılır kart). Daire ve çubuk uçları boyunun yarısıdır; onlar ölçüye bağlanmaz.
+    -->
+    <CornerRadius x:Key="RadiusSmall">3</CornerRadius>
+    <CornerRadius x:Key="RadiusControl">4</CornerRadius>
+    <CornerRadius x:Key="RadiusContainer">6</CornerRadius>
+
+    <!--
+        ================= Boşluk =================
+        4'ün katları: 4 · 8 · 12 · 16 · 24 · 32. Paneller ve ızgaralar (Gap) bu sayıları, kaplar aşağıdaki kalınlıkları kullanır.
+    -->
+    <sys:Double x:Key="SpaceXS">4</sys:Double>
+    <sys:Double x:Key="SpaceS">8</sys:Double>
+    <sys:Double x:Key="SpaceM">12</sys:Double>
+    <sys:Double x:Key="SpaceL">16</sys:Double>
+    <sys:Double x:Key="SpaceXL">24</sys:Double>
+    <sys:Double x:Key="SpaceXXL">32</sys:Double>
+
+    <!-- Sayfa kenar boşluğu; dar düzende PanelView kendi kopyasını küçültür. -->
+    <Thickness x:Key="PageGutter">32,20,32,32</Thickness>
+    <!-- Bölüm: üstte ince çizgi, altında nefes. -->
+    <Thickness x:Key="SectionPadding">0,16,0,24</Thickness>
+    <Thickness x:Key="CardPadding">16</Thickness>
+    <Thickness x:Key="ControlPadding">12,6</Thickness>
+    <Thickness x:Key="InputPadding">10,6</Thickness>
+    <Thickness x:Key="NoticePadding">12,8</Thickness>
+
+    <!-- Kontrollerin ortak yüksekliği: düğme, giriş kutusu ve seçenekler aynı hizada durur. -->
+    <sys:Double x:Key="ControlHeight">32</sys:Double>
+    <sys:Double x:Key="ControlHeightSmall">28</sys:Double>
+</ResourceDictionary>
